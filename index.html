@@ -96,6 +96,8 @@ input { font: inherit; font-size: 18px; color: var(--ink); background: var(--foa
 .sheet { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--top) var(--right) var(--bottom) var(--left); background: rgba(7, 60, 58, .62); } .sheet > div { width: min(370px, 100%); max-height: 100%; overflow: auto; padding: 18px; border-radius: 22px; background: var(--lagoon); border: 4px solid var(--foam); display: grid; gap: 10px; touch-action: pan-y; }
 .sheet h2 { font-size: 30px; line-height: 1; text-align: center; } .sheet label { font-size: 15px; } .sheet p { font-size: 15px; line-height: 1.4; } .sheet button { min-height: 48px; width: 100%; border-radius: 12px; background: var(--deep); font-size: 17px; } .sheet button.main { background: var(--coral); font-size: 21px; } .sheet button:disabled { background: #3c7d7a; cursor: default; }
 .sheet ul { list-style: none; padding: 0; display: grid; gap: 7px; } .sheet li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; padding: 8px 8px 8px 13px; border-radius: 13px; background: var(--deep); font-size: 16px; line-height: 1.25; } .sheet li button { width: auto; min-width: 82px; min-height: 44px; background: var(--mango); color: #40240a; }
+#oCode { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } #codeIn { text-transform: uppercase; letter-spacing: .18em; text-align: center; } #codeIn::placeholder { letter-spacing: 0; text-transform: none; color: #5d7a78; }
+#invite { position: absolute; left: var(--left); top: calc(var(--top) + 164px); min-height: 48px; padding: 5px 14px 7px; border-radius: 13px; background: var(--coral); border: 3px solid var(--foam); box-shadow: 0 4px 0 var(--drop); font-size: 16px; line-height: 1.15; pointer-events: auto; text-align: left; } #invite b { letter-spacing: .1em; }
 claude-share { display: block; } #mates { min-width: 210px; min-height: 52px; padding: 6px 18px 8px; border-radius: 16px; background: var(--lagoon); border: 3px solid var(--foam); box-shadow: 0 5px 0 var(--deep); font-size: 19px; line-height: 1.15; } #mates small { display: block; font-size: 14px; } #mates:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--deep); }
 #who { list-style: none; padding: 2px 2px 0; display: grid; gap: 5px; font-size: 15px; } #who li { display: flex; align-items: center; gap: 8px; } #menu #who button { margin-left: auto; min-height: 36px; padding: 0 12px; font-size: 14px; width: auto; } #menu claude-share button { width: 100%; } #who i { width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--foam); flex: none; }
 
@@ -130,7 +132,7 @@ claude-share { display: block; } #mates { min-width: 210px; min-height: 52px; pa
   #bag, #talk { bottom: calc(var(--bottom) + 6px); left: 45%; } #hud.bagon #act, #hud.bagon #jump { opacity: 0; pointer-events: none; } #hud.keys #bag, #hud.keys #talk { bottom: calc(var(--bottom) + 6px); } #tip, #hud.keys #tip { bottom: calc(var(--bottom) + 4px); max-width: 40vw; } #hud.keys #tip { bottom: calc(var(--bottom) + 58px); }
   #shop { left: auto; right: 0; top: 0; bottom: 0; width: min(440px, 56vw); max-height: none; border-width: 0 0 0 4px; border-radius: 24px 0 0 24px; box-shadow: -8px 0 0 var(--drop); } #shop header { padding-top: 12px; padding-left: 16px; } #shop ul { padding-left: 14px; } }
 @media (max-width: 374px) { :root { --rim: 146px; } #gas { width: 66px; } #brake { right: calc(var(--right) + 76px); width: 80px; } #hand { right: calc(var(--right) + 78px); width: 76px; height: 76px; } #pedals { width: calc(var(--right) + 166px); } #bag { gap: 5px; padding: 7px; } .slot { width: 68px; } #act { right: calc(var(--right) + 84px); font-size: 18px; } #talk button { padding: 6px 10px; font-size: 15px; } }
-@media (max-height: 420px) { #how svg { height: 28px; } .go { min-height: 56px; font-size: 29px; } #pop { top: 14%; } #menu > div { width: min(580px, 100%); grid-template-columns: 1fr 1fr; padding: 14px; } #menu h2, #menu dl { grid-column: 1 / -1; } #feed { left: calc(var(--left) + 182px); top: var(--top); } #say { left: calc(var(--left) + 182px); top: var(--top); width: 430px; grid-template-columns: repeat(4, 1fr); } .sheet > div { width: min(620px, 100%); grid-template-columns: 1fr 1fr; padding: 14px; } .sheet h2, .sheet p, .sheet ul { grid-column: 1 / -1; } .sheet label { align-self: center; } .sheet claude-share, .sheet button { align-self: end; } }
+@media (max-height: 420px) { #invite { left: calc(var(--left) + 182px); top: var(--top); } #oCode { grid-column: 1 / -1; } #how svg { height: 28px; } .go { min-height: 56px; font-size: 29px; } #pop { top: 14%; } #menu > div { width: min(580px, 100%); grid-template-columns: 1fr 1fr; padding: 14px; } #menu h2, #menu dl { grid-column: 1 / -1; } #feed { left: calc(var(--left) + 182px); top: var(--top); } #say { left: calc(var(--left) + 182px); top: var(--top); width: 430px; grid-template-columns: repeat(4, 1fr); } .sheet > div { width: min(620px, 100%); grid-template-columns: 1fr 1fr; padding: 14px; } .sheet h2, .sheet p, .sheet ul { grid-column: 1 / -1; } .sheet label { align-self: center; } .sheet claude-share, .sheet button { align-self: end; } }
 @media (max-width: 350px) { :root { --rim: 132px; } #camBtn { top: calc(var(--top) + 60px); } #sayBtn { top: calc(var(--top) + 110px); } #stick { width: 104px; height: 104px; left: calc(var(--left) + 4px); } #act { bottom: calc(var(--bottom) + 156px); } #jump { right: calc(var(--right) + 102px); width: 58px; height: 58px; } #hand { right: calc(var(--right) + 74px); } }
 @media (max-height: 372px) { #place { top: var(--top); left: calc(var(--left) + 182px); } }
 @media (max-height: 339px) { :root { --top: max(6px, env(safe-area-inset-top)); --right: max(8px, env(safe-area-inset-right)); --left: max(8px, env(safe-area-inset-left)); --bottom: max(8px, env(safe-area-inset-bottom)); --rim: 142px; }
@@ -154,6 +156,7 @@ claude-share { display: block; } #mates { min-width: 210px; min-height: 52px; pa
   <button id="camBtn" class="dr tc" aria-label="Change the camera"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.500"/></svg></button>
   <button id="sayBtn" class="ol" aria-label="Say something"><svg viewBox="0 0 24 24"><path d="M4 5h16v11h-9l-5 4v-4H4zM8 9.500h8M8 12.500h5"/></svg></button>
   <div id="feed" class="ol"></div>
+  <button id="invite" class="ol" hidden></button>
   <div id="say" class="ol" hidden></div>
   <div id="purse"><div id="cash" class="big">$0</div><div id="gain" class="big"></div>
     <div id="life" aria-label="Health"><svg class="fo" viewBox="0 0 24 24" style="fill:#ff5f3d;stroke:#fffaf0"><path d="M12 20.5C5 15.6 2.5 12 2.5 8.4 2.5 5.500 4.700 3.500 7.300 3.500c2 0 3.700 1.100 4.700 3 1-1.900 2.700-3 4.700-3 2.600 0 4.800 2 4.800 4.900 0 3.600-2.500 7.200-9.500 12.100z"/></svg><svg class="dr" viewBox="0 0 24 24"><path d="M3 16v-4l2-5h12l4 5v4zM3 12h18"/><circle cx="7.500" cy="17" r="2"/><circle cx="16.500" cy="17" r="2"/></svg><i><b id="hp"></b></i></div></div>
@@ -192,6 +195,7 @@ claude-share { display: block; } #mates { min-width: 210px; min-height: 52px; pa
     <input id="nick" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false">
     <p id="oText"></p>
     <ul id="oList"></ul>
+    <div id="oCode" hidden><input id="codeIn" maxlength="4" placeholder="Code" aria-label="The code of your friend's city" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="oJoin">Join</button></div>
     <button id="oGo" class="main big">Start a city</button>
     <claude-share hidden><button>Invite friends</button></claude-share>
     <button id="oBack">Back</button>
@@ -205,6 +209,7 @@ claude-share { display: block; } #mates { min-width: 210px; min-height: 52px; pa
     <button id="mFriends">Play with friends</button>
     <button id="mFights" hidden></button>
     <div id="mShare" hidden><claude-share hidden><button>Invite friends</button></claude-share></div>
+    <button id="mInvite" hidden>Invite friends</button>
     <button id="mLeave" hidden>Leave the others</button>
     <button id="mRoad">Back to the road with a fresh car</button>
     <button id="mSteer"></button>
@@ -3350,7 +3355,8 @@ const Police = {
     this.tick -= dt; if (this.tick <= 0) { this.tick = 0.7; let n = 0; for (const v of this.cars()) { const d = hypot(v.x - px, v.z - pz); if (d < 60) this.met = true; if (v.wreck || v.sunk) continue; if (d > 135 && this.seenT > 3 && !Inside.on) { Fleet.remove(v); continue; } n++; } // one that fell far behind is replaced by one ahead
       if (!Inside.on && n < [0, 1, 3, 5][S]) this.spawn(px, pz); }
     this.look -= dt; if (this.look <= 0) { this.look = 0.22; if (!Inside.on ? this.watches(px, pz) : People.list.some(p => p.cop && p.state !== 'down')) { this.seenT = 0; this.last = [px, pz]; } }
-    this.wait += dt; if (this.seenT < 1) { Wanted.hidden = 0; this.met = true; } else if (this.met || this.wait > 15) Wanted.hidden += dt; // the search only starts once they have been here const b = Wanted.hidden > 1.6; if (b !== Wanted.blink) { Wanted.blink = b; Hud.stars(); } if (Wanted.hidden > 9 + S * 4) { Wanted.clear(); return; }
+    this.wait += dt; if (this.seenT < 1) { Wanted.hidden = 0; this.met = true; } else if (this.met || this.wait > 15) Wanted.hidden += dt; // the search only starts once they have been here
+    const b = Wanted.hidden > 1.6; if (b !== Wanted.blink) { Wanted.blink = b; Hud.stars(); } if (Wanted.hidden > 9 + S * 4) { Wanted.clear(); return; }
     this.fieldT -= dt; if (this.fieldT <= 0) { this.fieldT = 0.5; this.flood(this.last[0], this.last[1]); }
     // caught when standing still with police right next to you
     let near = 0; for (const p of People.list) if (p.cop && !['fly', 'down', 'rise'].includes(p.state) && hypot(p.x - Player.x, p.z - Player.z) < (Player.mode === 'car' ? 4.4 : 1.9)) near = 2; const c = Player.car, still = Player.mode === 'car' ? c.speed < 2.2 : near === 2; if (Player.mode === 'car' && !near) for (const v of Fleet.near) if (v.mode === 'cop' && hypot(v.x - c.x, v.z - c.z) < 7.5) near = 1;
@@ -3737,13 +3743,102 @@ class Mate {
 // short name for a player, so shared things can be told apart
 function tagOf(peer) { let h = 5381; for (let i = 0; i < peer.length; i++) h = (Math.imul(h, 33) ^ peer.charCodeAt(i)) >>> 0; return int64(h % 262144, 3); }
 
+// ── Rooms for the website: the first player holds the room, the others connect to him (PeerJS) ──
+// Same calls as the room on claude.ai: join, peers, onPeers, presence, leave. When the holder leaves, another player takes the room over.
+const PEER_SERVER = {}; // empty: the free PeerJS server. Own server: { host: '...', port: 443, path: '/peerjs', secure: true }
+const ROOM_MAX = 8, ROOM_KEYS = { g: 8, n: 60, c: 0, k: 8, p: 80, v: 1500, w: 1200, e: 1200, b: 400, q: 120 };
+const wait = ms => new Promise(r => setTimeout(r, ms)), oops = code => Object.assign(new Error(code), { code });
+const cleanPatch = p => { const o = {}; if (p && typeof p === 'object') for (const k in ROOM_KEYS) { const v = p[k]; if (v === null || Number.isInteger(v) || typeof v === 'string' && v.length <= ROOM_KEYS[k]) o[k] = v; } return o; };
+const applyPatch = (to, p) => { for (const k in p) if (p[k] === null) delete to[k]; else to[k] = p[k]; };
+class WebLink {
+  constructor(c) { this.c = c; this.id = ''; this.out = new Map(); this.heard = this.sent = performance.now(); }
+  raw(m) { if (this.c.open) try { this.c.send(m); this.sent = performance.now(); } catch (e) { /* closing */ } }
+  push(id, p) { const q = this.out.get(id); if (q) Object.assign(q, p); else this.out.set(id, Object.assign({}, p)); this.flush(); }
+  // on a slow line only the newest state is sent, so nothing piles up
+  flush() { const d = this.c.dataChannel; if (!this.out.size || !this.c.open || d && d.bufferedAmount > 24000) return; for (const [i, p] of this.out) this.raw({ t: 'p', i, p }); this.out.clear(); }
+}
+class WebRoom {
+  constructor(peer, me, birth, up) {
+    Object.assign(this, { peer, me, birth, up, mine: {}, all: new Map(), links: new Set(), subs: new Set(), dead: false, last: performance.now() });
+    if (up) this.links.add(up); else { peer.on('connection', c => this.guest(c)); peer.on('disconnected', () => this.redial()); peer.on('error', e => { if (e.type === 'unavailable-id') this.fail(); }); }
+    this.timer = setInterval(() => this.beat(), 250); this.bye = () => { this.leave(true); }; this.back = e => { if (e.persisted) this.fail(true); }; addEventListener('pagehide', this.bye); addEventListener('pageshow', this.back);
+  }
+  redial() { if (this.dead) return; setTimeout(() => { if (this.dead || !this.peer.disconnected) return; try { this.peer.reconnect(); } catch (e) { this.fail(); } setTimeout(() => this.redialCheck(), 6000); }, 1500); }
+  redialCheck() { if (!this.dead && this.peer.disconnected) this.redial(); }
+  // the holder's side: somebody knocks
+  guest(c) {
+    const L = new WebLink(c), out = () => { if (!this.links.delete(L) || !this.all.has(L.id)) return; this.all.delete(L.id); for (const k of this.links) { k.out.delete(L.id); k.raw({ t: 'bye', i: L.id }); } this.tell(); };
+    L.drop = () => { out(); try { c.close(); } catch (e) { /* gone */ } }; c.on('close', out); c.on('error', out);
+    c.on('data', m => {
+      if (this.dead || !m || typeof m !== 'object') return; L.heard = performance.now();
+      if (m.t === 'hi' && !L.id) {
+        const id = String(m.i); if (!/^[a-z0-9]{8,16}$/.test(id) || id === this.me) { c.close(); return; }
+        for (const k of [...this.links]) if (k.id === id) k.drop(); if (this.all.size >= ROOM_MAX - 1) { L.raw({ t: 'full' }); setTimeout(() => c.close(), 500); return; }
+        L.id = id; L.raw({ t: 'ok', birth: this.birth, n: this.all.size + 1 }); L.raw({ t: 'p', i: this.me, p: this.mine }); for (const [i, p] of this.all) L.raw({ t: 'p', i, p }); L.raw({ t: 'go' }); this.all.set(id, {}); this.links.add(L); this.tell();
+      } else if (m.t === 'p' && L.id && this.links.has(L)) { const p = cleanPatch(m.p); applyPatch(this.all.get(L.id), p); for (const k of this.links) if (k !== L) k.push(L.id, p); this.tell(); }
+      else if (m.t === 'bye') L.drop();
+    });
+  }
+  // the guest's side: news from the holder
+  news(m) {
+    if (this.dead || !m || typeof m !== 'object') return; this.up.heard = performance.now();
+    if (m.t === 'p' && typeof m.i === 'string' && m.i !== this.me) { let q = this.all.get(m.i); if (!q) { if (this.all.size >= ROOM_MAX) return; this.all.set(m.i, q = {}); } applyPatch(q, cleanPatch(m.p)); this.tell(); }
+    else if (m.t === 'bye') { if (m.i === undefined) this.fail(); else { this.all.delete(m.i); this.tell(); } }
+  }
+  beat() {
+    const now = performance.now(), slept = now - this.last > 4000; this.last = now;
+    for (const L of [...this.links]) { if (slept) L.heard = now; L.flush(); if (now - L.sent > 2000) L.raw({ t: 'z' }); if (now - L.heard > 14000) { if (this.up) this.fail(); else L.drop(); } }
+  }
+  peers() { return [{ peer: this.me, sameTab: true, presence: this.mine }, ...[...this.all].map(([peer, presence]) => ({ peer, presence, sameTab: false }))]; }
+  tell() { if (!this.dead) for (const s of this.subs) s.f({ peers: this.peers() }); }
+  onPeers(f, err) { const s = { f, err }; this.subs.add(s); setTimeout(() => { if (this.subs.has(s) && !this.dead) f({ peers: this.peers() }); }, 3000); return () => this.subs.delete(s); }
+  async presence(p) { if (this.dead) return; p = cleanPatch(p); const d = {}; for (const k in p) if (p[k] !== this.mine[k]) d[k] = p[k]; applyPatch(this.mine, d); for (const L of this.links) L.push(this.me, d); }
+  close() { this.dead = true; clearInterval(this.timer); removeEventListener('pagehide', this.bye); try { this.peer.destroy(); } catch (e) { /* gone */ } }
+  fail(late) { if (this.dead && !late) return; this.close(); removeEventListener('pageshow', this.back); const S = [...this.subs]; this.subs.clear(); for (const s of S) if (s.err) s.err({ code: 'upstream_error' }); }
+  async leave(now) { if (this.dead) return; for (const L of this.links) L.raw({ t: 'bye' }); if (!now) { this.subs.clear(); removeEventListener('pageshow', this.back); this.dead = true; await wait(200); } this.close(); }
+}
+const WebRooms = {
+  web: true, me: Array.from(crypto.getRandomValues(new Uint8Array(10)), b => (b % 36).toString(36)).join(''), lib: null, ice: null,
+  peers() { return []; }, presence() { return Promise.resolve(); }, onPeers() { return () => {}; },
+  code() { return Array.from(crypto.getRandomValues(new Uint8Array(4)), b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join(''); },
+  load() {
+    if (!this.lib) this.lib = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'; s.integrity = 'sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR'; s.crossOrigin = 'anonymous'; s.onload = () => ok(window.Peer); s.onerror = () => { this.lib = null; no(oops('offline')); }; document.head.append(s); });
+    // the relay of BrickSpeed Online helps phones that cannot reach each other directly
+    if (!this.ice) this.ice = Promise.race([fetch('/relay.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).then(j => Array.isArray(j.iceServers) ? j.iceServers.slice(0, 4) : []).catch(() => []), wait(2500).then(() => [])]).then(l => [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }, ...l]);
+    return Promise.all([this.lib, this.ice]);
+  },
+  // a connection to the server that brings players together
+  open(id) { return this.load().then(([P, iceServers]) => new Promise((ok, no) => { const o = Object.assign({ config: { iceServers } }, PEER_SERVER), p = id ? new P(id, o) : new P(o), t = setTimeout(() => { p.destroy(); no(oops('offline')); }, 10000); p.on('open', () => { clearTimeout(t); ok(p); }); p.on('error', e => { clearTimeout(t); if (!p.open) { p.destroy(); no(oops(e.type === 'unavailable-id' ? 'taken' : 'offline')); } }); })); },
+  // knock at a room; the answer brings everybody who is in it
+  async knock(id) {
+    const peer = await this.open(); return new Promise((ok, no) => {
+      const c = peer.connect(id, { reliable: true, serialization: 'json' }), L = new WebLink(c), first = new Map(); let R = null, birth = 0; const bad = w => { if (R) { R.fail(); return; } clearTimeout(t); peer.destroy(); no(oops(w)); }, t = setTimeout(() => bad('silent'), 11000);
+      c.on('open', () => L.raw({ t: 'hi', i: this.me })); c.on('close', () => bad('silent')); c.on('error', () => bad('silent')); peer.on('error', e => { if (e.type === 'peer-unavailable') bad('missing'); });
+      c.on('data', m => { if (R) { R.news(m); return; } if (!m || typeof m !== 'object') return; if (m.t === 'full') bad('full'); else if (m.t === 'ok') birth = m.birth | 0; else if (m.t === 'p' && typeof m.i === 'string' && first.size < ROOM_MAX) first.set(m.i, cleanPatch(m.p)); else if (m.t === 'go') { clearTimeout(t); R = new WebRoom(peer, this.me, birth, L); for (const [i, p] of first) R.all.set(i, p); ok(R); } });
+    });
+  },
+  // make: 'new' starts a room, 'any' goes back into one (or takes it over), nothing: only join
+  async join(name, make, birth = 0) {
+    const id = 'brickspeed-heatcity-' + name.replace(/^city-/, ''), end = performance.now() + (make === 'any' ? 45000 : 32000); let miss = 0;
+    for (;;) {
+      let why = '';
+      if (make) try { return new WebRoom(await this.open(id), this.me, birth, null); } catch (e) { why = e.code; if (make === 'new' || why !== 'taken') { if (make === 'new' || performance.now() > end) throw e; await wait(2000); continue; } }
+      try { return await this.knock(id); } catch (e) { why = e.code; if (why === 'full' || why === 'offline' && make !== 'any' || why === 'missing' && !make && ++miss > 2 || performance.now() > end) throw e; }
+      await wait(500 + Math.random() * 900); // the holder may just be sending the invitation: his game sleeps for a moment
+    }
+  }
+};
+const ROOM_WHY = { full: 'That city is full.', missing: 'No city with that code. Check it, or ask your friend for a new one.', silent: 'Your friend\'s game does not answer. It has to be open on the screen. Then try again.', offline: 'Cannot reach the room server. Check your internet and try again.' };
+
 const Net = {
   api: null, tried: false, R: null, filter: false, on: false, joining: false, code: '', me: '', tag: '', mates: new Map(), tick: 0, slow: 0, seq: 0, evs: [], hits: new Map(), broke: [], late: new Map(), fire: 0, quiet: false, fights: store.get('fights', true), menu: false, lastHit: null, slot: 0, hidden: false,
   name: cleanName(store.get('name', '')) || FIRST[floor(Math.random() * FIRST.length)] + ' ' + SECOND[floor(Math.random() * SECOND.length)], col: 0, face: store.get('face', -1),
 
   // ── the lobby: everyone who has this page open ──
   async init() {
-    try { this.api = window.claude && window.claude.use ? await window.claude.use('room') : null; } catch (e) { this.api = null; } this.tried = true; if (!this.api) { Hud.online(); return; }
+    try { this.api = window.claude && window.claude.use ? await window.claude.use('room') : null; } catch (e) { this.api = null; }
+    if (!this.api && !window.claude && window.RTCPeerConnection && /^http/.test(location.protocol)) { this.api = WebRooms; const w = (new URLSearchParams(location.search).get('city') || '').toLowerCase(); if (/^[a-z0-9]{4}$/.test(w)) this.want = w; }
+    this.tried = true; if (!this.api) { Hud.online(); return; }
     this.api.onPeers(() => { if (this.filter && this.on) this.peersNow(this.api.peers()); if (!this.lobbyT) this.lobbyT = setTimeout(() => { this.lobbyT = 0; Hud.online(); }, 200); }, () => { this.api = null; this.stop(); Hud.online(); }); this.hello(); Hud.online();
   },
   hello() { if (this.api) this.api.presence({ n: this.name, g: this.on || this.joining ? this.code : '' }).catch(() => {}); },
@@ -3752,19 +3847,25 @@ const Net = {
   games() { const G = new Map(); for (const p of this.others()) { const g = p.presence && p.presence.g; if (typeof g !== 'string' || !/^[a-z0-9]{3,8}$/.test(g)) continue; const q = G.get(g) || { code: g, names: [] }; q.names.push(cleanName(p.presence.n) || 'Someone'); G.set(g, q); } return [...G.values()].sort((a, b) => b.names.length - a.names.length); },
 
   async start(code) {
-    if (!this.api || this.joining || this.on) return; this.joining = true; this.code = code || (floor(Date.now() / 10000) % 1679616).toString(36).padStart(4, '0') + Math.random().toString(36).slice(2, 5).padEnd(3, 'x'); this.birth = parseInt(this.code.slice(0, 4), 36) || 0; Hud.online(); let R = null;
-    try { R = await this.api.join('city-' + this.code); this.filter = false; } catch (e) { R = this.api; this.filter = true; } // no separate rooms here: use the lobby and look at the city code
+    if (!this.api || this.joining || this.on) return; this.joining = true; this.msg = ''; const web = !!this.api.web; this.code = code || web && WebRooms.code() || (floor(Date.now() / 10000) % 1679616).toString(36).padStart(4, '0') + Math.random().toString(36).slice(2, 5).padEnd(3, 'x'); this.birth = parseInt(this.code.slice(0, 4), 36) || 0; Hud.online(); let R = null;
+    try { R = await (web ? this.api.join('city-' + this.code, code ? '' : 'new', floor(Date.now() / 10000) % 1679616) : this.api.join('city-' + this.code)); this.filter = false; if (web) this.birth = R.birth; } catch (e) { if (web) { this.joining = false; this.code = ''; this.msg = ROOM_WHY[e && e.code] || ROOM_WHY.offline; Hud.online(); return; } R = this.api; this.filter = true; } // no separate rooms here: use the lobby and look at the city code
     this.R = R; this.mates.clear(); this.evs = []; this.broke = []; this.late.clear(); this.seq = floor(Math.random() * 1000); if (this.face < 0) { this.face = floor(Math.random() * FACES.length); store.set('face', this.face); }
     // see who is there already: take a free colour and a free place at the start. The others answer one by one.
     const who = () => R.peers().filter(p => !p.sameTab && p.kind !== 'agent' && (!this.filter || p.presence.g === this.code)); for (let k = 0; k < (code ? 24 : 5) && !who().some(p => p.presence.p); k++) await new Promise(r => setTimeout(r, 100)); if (code) await new Promise(r => setTimeout(r, 250)); const used = new Set(), here = who(); for (const p of here) used.add(p.presence.c | 0); this.col = [0, 1, 2, 3, 4, 5, 6, 7].find(k => !used.has(k)) || 0; this.slot = min(7, here.length); const mine = R.peers().find(p => p.sameTab); this.me = mine ? mine.peer : 'me' + Math.random().toString(36).slice(2); this.tag = tagOf(this.me);
     this.joining = false; this.on = true; this.hello(); R.presence({ g: this.code, n: this.name, c: this.col, k: this.kit() }).catch(() => {}); this.listen(); this.peersNow(R.peers()); Player.look = playerLook(this.face, Player.outfit | 0, TEAM[this.col]);
-    this.auto = true; $('menu').hidden = true; $('hud').hidden = true; $('online').hidden = true; $('start').hidden = false; $('how').hidden = true; $('go').disabled = true; $('go').textContent = 'Building the city'; $('mates').hidden = true; state = 'load'; Snd.hush(false); let h = 2166136261; for (const ch of this.code) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; newCity(h); this.menu = false; Hud.online();
+    this.auto = true; this.want = ''; $('menu').hidden = true; $('hud').hidden = true; $('online').hidden = true; $('start').hidden = false; $('how').hidden = true; $('go').disabled = true; $('go').textContent = 'Building the city'; $('mates').hidden = true; state = 'load'; Snd.hush(false); let h = 2166136261; for (const ch of this.code) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; newCity(h); this.menu = false; Hud.online();
   },
   listen() { if (this.filter) return; const R = this.R, code = this.code; this.unsub = R.onPeers(c => { if (this.R === R) this.peersNow(c.peers); }, e => { if (this.R === R) this.again(code, e && e.code, 0); }); },
   // the room closed under us: try to get back in, the game goes on meanwhile
   async again(code, why, n) {
     if (!this.on || this.code !== code) return; if (!this.api || !['limit_reached', 'upstream_error'].includes(why) || n > 4) { this.stop('The connection ended'); return; } await new Promise(r => setTimeout(r, 800 + n * 1500)); if (!this.on || this.code !== code) return;
-    try { const R = await this.api.join('city-' + code); if (!this.on || this.code !== code) return; this.R = R; R.presence({ g: code, n: this.name, c: this.col, k: this.kit() }).catch(() => {}); this.listen(); } catch (e) { this.again(code, e && e.code, n + 1); }
+    try { const R = await (this.api.web ? this.api.join('city-' + code, 'any', this.birth) : this.api.join('city-' + code)); if (!this.on || this.code !== code) { if (R.leave) R.leave(); return; } this.R = R; R.presence({ g: code, n: this.name, c: this.col, k: this.kit() }).catch(() => {}); this.listen(); } catch (e) { this.again(code, e && e.code, n + 1); }
+  },
+  link() { return location.origin + location.pathname + '?city=' + this.code; },
+  async invite() {
+    if (!this.on) return; const url = this.link(), code = this.code.toUpperCase();
+    if (navigator.share && Input.touchMode) { try { await navigator.share({ title: 'Heat City', text: 'Play Heat City with me! Code: ' + code, url }); } catch (e) { /* closed again */ } return; }
+    try { await navigator.clipboard.writeText(url); Hud.tip('Link copied. Send it to your friend. Code: ' + code, 5); } catch (e) { Hud.tip('Your friend taps Play with friends and types ' + code, 7); }
   },
   // the friend to start next to: somebody who is out and about
   buddy() { let b = null; for (const m of this.mates.values()) if (m.here && m.px !== undefined && (!b || b.mode === 'i')) b = m; return b; },
@@ -4103,8 +4204,10 @@ const Hud = {
   online() {
     const n = Net.others().length, G = Net.api ? Net.games() : [], b = $('mates'); b.hidden = !Net.tried || state !== 'title' || Net.on || Net.joining; $('matesN').textContent = n ? (n === 1 ? '1 friend is here' : n + ' friends are here') : ''; $('matesN').hidden = !n;
     const names = l => l.length > 2 ? l.slice(0, 2).join(', ') + ' and ' + (l.length - 2) + ' more' : l.join(' and '), text = $('oText'), list = $('oList'), go = $('oGo'); list.innerHTML = '';
-    if (!Net.api) { text.textContent = 'You can only play together when the game is open on claude.ai and you are signed in. The owner has to invite each friend by name first. A public link is not enough.'; go.hidden = true; }
+    const web = !!(Net.api && Net.api.web), alone = web && Net.on && !Net.mates.size; $('oCode').hidden = !web || Net.joining; $('oJoin').classList.toggle('main', !!Net.want); $('mInvite').hidden = !web || !Net.on; $('mInvite').textContent = 'Invite friends (code ' + Net.code.toUpperCase() + ')'; $('invite').hidden = !alone; if (alone) $('invite').innerHTML = 'Invite a friend<br>Code <b>' + Net.code.toUpperCase().replace(/[^A-Z0-9]/g, '') + '</b>';
+    if (!Net.api) { text.textContent = 'This browser cannot connect players. Try Chrome or Safari.'; go.hidden = true; }
     else if (Net.joining) { text.textContent = 'Connecting…'; go.hidden = false; go.disabled = true; }
+    else if (web) { go.hidden = false; go.disabled = false; go.textContent = 'Start a city'; go.classList.toggle('main', !Net.want); text.textContent = Net.msg || (Net.want ? 'Your friend is waiting for you. Tap Join.' : 'Start a city and send your friend the link. Or type the code your friend gave you.'); }
     else {
       go.hidden = false; go.disabled = false; for (const g of G) { const li = document.createElement('li'), s = document.createElement('span'), j = document.createElement('button'); s.textContent = names(g.names) + (g.names.length === 1 ? ' is' : ' are') + ' playing'; j.textContent = g.names.length > 9 ? 'Full' : 'Join'; j.disabled = g.names.length > 9; j.addEventListener('click', () => { this.nick(); Net.start(g.code); }); li.append(s, j); list.append(li); }
       go.textContent = G.length ? 'Start another city' : 'Start a city'; go.classList.toggle('main', !G.length); text.textContent = G.length ? 'Join a city, or start your own.' : n ? 'Your friends are looking at this screen too. Start a city and they can join you.' : 'Nobody else is here yet. Start a city, then invite friends: they open this page and tap Play with friends. Each friend needs a Claude account.';
@@ -4113,7 +4216,7 @@ const Hud = {
     for (const [id, on] of [['mFriends', !Net.on], ['mFights', Net.on], ['mLeave', Net.on], ['mShare', Net.on], ['mCity', !Net.on], ['mTime', !Net.on]]) $(id).hidden = !on; $('mTitle').textContent = Net.on ? 'Menu' : 'Paused'; $('mFights').textContent = 'Fights with friends: ' + (Net.fights ? 'on' : 'off');
   },
   nick() { const v = cleanName($('nick').value); if (v) Net.name = v; $('nick').value = Net.name; store.set('name', Net.name); Net.hello(); },
-  panel(on) { $('online').hidden = !on; if (on) { $('nick').value = Net.name; this.online(); } else if (Net.api) this.nick(); },
+  panel(on) { $('online').hidden = !on; if (on) { $('nick').value = Net.name; if (Net.want) $('codeIn').value = Net.want.toUpperCase(); this.online(); } else if (Net.api) this.nick(); },
   // put the closest gun shop on the edge of the map; false when it is already right here
   markGun() { let b = null, bd = 1e9; for (const q of plan.guns.values()) { const d = hypot(q[0] - Player.px(), q[1] - Player.pz()); if (d < bd) { bd = d; b = q; } } if (!b || bd < 45 || this.mark === b) return false; this.mark = b; return true; },
   place(name) { const e = $('place'); e.textContent = name; e.classList.remove('off'); this.placeOff = 3.2; this.place_ = name; },
@@ -4340,7 +4443,7 @@ function loadStep() {
   { const t = new THREE.WebGLRenderTarget(16, 16); nearMode(true); Crowd.begin(); Player.mode = 'foot'; Player.draw(); Player.mode = 'car'; Crowd.flush(); Fleet.draw(c.x, c.z); Fleet.drawBlobs(); renderer.setRenderTarget(t); renderer.render(scene, camera); renderer.setRenderTarget(null); nearMode(false); t.dispose(); } // the same for the street view
   if (!Icons.done) { Icons.done = true; Icons.make(); Hud.items(); }
   for (let k = 0; k < 40; k++) { People.tick = 0; Traffic.tick = 0; Fleet.update(0.016, c.x, c.z); People.update(0.016, c.x, c.z, false); } // somebody is already out on the street
-  state = 'title'; const b = $('go'); b.textContent = 'Drive'; b.disabled = false; Hud.how(); $('how').hidden = false; $('start').hidden = false; Hud.online(); if (Net.auto) { Net.auto = false; play(); if (Net.straight) { Net.straight = false; Cam.k = 1; Cam.snap(c); } } return false;
+  state = 'title'; const b = $('go'); b.textContent = 'Drive'; b.disabled = false; Hud.how(); $('how').hidden = false; $('start').hidden = false; Hud.online(); if (Net.want && !Net.on && !Net.asked) { Net.asked = true; Hud.panel(true); } if (Net.auto) { Net.auto = false; play(); if (Net.straight) { Net.straight = false; Cam.k = 1; Cam.snap(c); } } return false;
 }
 function play() {
   if (state !== 'title') return; state = 'play'; Snd.start(); $('start').hidden = true; $('hud').hidden = false; Hud.mode(); Hud.money(0); Quality.wait = 3; acc = 0; Game.hints.length = 0; spinTip = 0;
@@ -4374,7 +4477,7 @@ function boot() {
   click('go', play); click('pauseBtn', () => pause(true)); Input.tap($('camBtn'), () => { Cam.mode = Cam.mode === 'behind' ? 'chase' : 'behind'; store.set('cam', Cam.mode); Hud.tip('Camera: ' + CAMS[Cam.mode], 1.8); Snd.click(); }); click('mResume', () => pause(false)); click('mCity', restart); click('mRoad', () => { pause(false); Game.reset(); Player.ko = null; Game.road('thunderpeach'); });
   click('mCam', () => { setCam(); Hud.menu(); }); click('mSound', () => { Snd.mute(Snd.on); Hud.menu(); }); click('mTime', () => { Sky.t = U.uNight.value > 0.5 ? 0.33 : 0.86; if (!Inside.on) Sky.update(0, Cam.x, Cam.z); Hud.menu(); });
   click('mSteer', () => { Input.scheme = Input.scheme === 'wheel' ? 'halves' : 'wheel'; store.set('scheme', Input.scheme); Hud.mode(); Hud.menu(); }); click('mGas', () => { Input.auto = !Input.auto; store.set('autogas', Input.auto); Hud.menu(); });
-  click('mates', () => Hud.panel(true)); click('mFriends', () => Hud.panel(true)); click('oBack', () => Hud.panel(false)); click('oGo', () => { Hud.nick(); Snd.start(); Net.start(); }); $('nick').addEventListener('change', () => Hud.nick()); $('oList').addEventListener('click', () => Snd.start());
+  click('mates', () => Hud.panel(true)); click('mFriends', () => Hud.panel(true)); click('oBack', () => Hud.panel(false)); click('oGo', () => { Hud.nick(); Snd.start(); Net.start(); }); $('nick').addEventListener('change', () => Hud.nick()); click('oJoin', () => { const c = $('codeIn').value.trim().toLowerCase(); if (!/^[a-z0-9]{4}$/.test(c)) { Net.msg = 'The code has 4 letters or numbers.'; Hud.online(); return; } Hud.nick(); Snd.start(); Net.start(c); }); click('invite', () => Net.invite()); click('mInvite', () => { pause(false); Net.invite(); }); $('oList').addEventListener('click', () => Snd.start());
   click('mFights', () => { Net.fights = !Net.fights; store.set('fights', Net.fights); Hud.online(); }); click('mLeave', () => { Net.stop(); $('menu').hidden = true; Hud.mode(); Hud.tip('You are on your own now', 2.5); }); Input.tap($('sayBtn'), () => Hud.sayOn());
   document.addEventListener('visibilitychange', () => { if (!Net.on) { if (document.hidden) pause(true); return; } Net.hidden = document.hidden; Snd.hush(document.hidden); if (!document.hidden) last = performance.now(); if (state === 'play') Net.send(); }); for (const n of ['touchmove']) $('hud').addEventListener(n, e => { if (!e.target.closest('#shop ul')) e.preventDefault(); }, { passive: false });
   Net.init(); newCity(); Sky.update(0, Player.x, Player.z); last = performance.now(); requestAnimationFrame(frameStep);
