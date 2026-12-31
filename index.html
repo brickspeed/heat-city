@@ -6,6 +6,11 @@
 <meta name="claude:search" content="Heat City is an original low-poly 3D open-world game in a sunny beach city that is built fresh every game. Drive with an on-screen steering wheel, gas, brake and reverse pedals and a handbrake for drifting, then get out and walk around in third person. Take other cars, talk to people, go into shops, homes and bars, buy cartoon guns, carry four items and lose the police. Play alone or together with invited friends in the same city, live, each with an own house and garage. Touch controls on phones, WASD on a keyboard.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Heat City">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#0b6f6c">
 <style>
 :root { color-scheme: only light; --foam: #fffaf0; --ink: #10302f; --lagoon: #0b6f6c; --deep: #075452; --mango: #ffc23d; --coral: #ff5f3d; --drop: rgba(16, 48, 47, .35);
@@ -119,7 +124,8 @@ input { font: inherit; font-size: 18px; color: var(--ink); background: var(--foa
 .sheet h2 { font-size: 30px; line-height: 1; text-align: center; } .sheet label { font-size: 15px; } .sheet p { font-size: 15px; line-height: 1.4; } .sheet button { min-height: 48px; width: 100%; border-radius: 12px; background: var(--deep); font-size: 17px; } .sheet button.main { background: var(--coral); font-size: 21px; } .sheet button:disabled { background: #3c7d7a; cursor: default; }
 .sheet ul { list-style: none; padding: 0; display: grid; gap: 7px; } .sheet li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; padding: 8px 8px 8px 13px; border-radius: 13px; background: var(--deep); font-size: 16px; line-height: 1.25; } .sheet li button { width: auto; min-width: 82px; min-height: 44px; background: var(--mango); color: #40240a; }
 #oCode { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } #codeIn { text-transform: uppercase; letter-spacing: .18em; text-align: center; } #codeIn::placeholder { letter-spacing: 0; text-transform: none; color: #5d7a78; }
-claude-share { display: block; } #mates { min-width: 210px; min-height: 52px; padding: 6px 18px 8px; border-radius: 16px; background: var(--lagoon); border: 3px solid var(--foam); box-shadow: 0 5px 0 var(--deep); font-size: 19px; line-height: 1.15; } #mates small { display: block; font-size: 14px; } #mates:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--deep); }
+claude-share { display: block; } #mates { min-width: 210px; min-height: 52px; padding: 6px 18px 8px; border-radius: 16px; background: var(--lagoon); border: 3px solid var(--foam); box-shadow: 0 5px 0 var(--deep); font-size: 19px; line-height: 1.15; } #mates small { display: block; font-size: 14px; } .row { display: flex; gap: 8px; } #getApp { display: grid; grid-auto-flow: column; align-items: center; gap: 5px; padding: 6px 14px 8px 10px; border-radius: 16px; background: var(--mango); color: #40240a; border: 3px solid var(--foam); box-shadow: 0 5px 0 #b9821a; font-size: 19px; } #getApp svg { width: 26px; height: 26px; } #getApp.on, #getApp:active { transform: translateY(3px); box-shadow: 0 2px 0 #b9821a; } .row #getApp:not([hidden]) { min-width: 84px; } #mates.on { transform: translateY(3px); box-shadow: 0 2px 0 var(--deep); }
+#appHow { padding: 0; display: grid; gap: 7px; list-style: none; counter-reset: n; } #appHow li { counter-increment: n; display: block; position: relative; padding: 11px 12px 11px 50px; border-radius: 13px; background: var(--deep); font-size: 16px; line-height: 1.3; } #appHow li::before { content: counter(n); position: absolute; left: 11px; top: 50%; width: 28px; height: 28px; margin-top: -14px; border-radius: 9px; background: var(--mango); color: #40240a; text-align: center; line-height: 28px; } #appHow b { color: var(--mango); } .sheet ol { grid-column: 1 / -1; } #mates:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--deep); }
 #who { list-style: none; padding: 2px 2px 0; display: grid; gap: 5px; font-size: 15px; } #who li { display: flex; align-items: center; gap: 8px; } #menu #who button { margin-left: auto; min-height: 36px; padding: 0 12px; font-size: 14px; width: auto; } #menu claude-share button { width: 100%; } #who i { width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--foam); flex: none; }
 
 /* Talking, shops */
@@ -146,7 +152,7 @@ claude-share { display: block; } #mates { min-width: 210px; min-height: 52px; pa
 #how { display: flex; gap: 8px; }
 #how div { width: 108px; padding: 9px 7px 10px; border-radius: 12px; background: rgba(7, 84, 82, .9); font-size: 14px; line-height: 1.2; }
 #how svg { width: 40px; height: 36px; margin: 0 auto 6px; stroke-width: 2.2; } #how kbd { margin: 0 1px 5px; }
-@media (min-width: 700px) and (min-height: 560px) { #start { flex-flow: row wrap; align-content: flex-end; align-items: center; justify-content: center; gap: 15px 16px; } #start .go { order: 1; } #mates { order: 2; min-height: 64px; } #how { order: 3; flex: 0 0 100%; justify-content: center; } #how div { width: auto; display: flex; align-items: center; gap: 7px; padding: 6px 13px 7px; font-size: 15px; } #how br { display: none; } #how kbd { margin: 0; } #how kbd + kbd { margin-left: -2px; } #how svg { width: 27px; height: 25px; margin: 0; } }
+@media (min-width: 700px) and (min-height: 560px) { #start { flex-flow: row wrap; align-content: flex-end; align-items: center; justify-content: center; gap: 15px 16px; } #start .go { order: 1; } .row { order: 2; } #mates, #getApp { min-height: 64px; } #how { order: 3; flex: 0 0 100%; justify-content: center; } #how div { width: auto; display: flex; align-items: center; gap: 7px; padding: 6px 13px 7px; font-size: 15px; } #how br { display: none; } #how kbd { margin: 0; } #how kbd + kbd { margin-left: -2px; } #how svg { width: 27px; height: 25px; margin: 0; } }
 #menu { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--top) var(--right) var(--bottom) var(--left); background: rgba(7, 60, 58, .55); }
 #menu > div { width: min(350px, 100%); max-height: 100%; overflow: auto; padding: 18px; border-radius: 22px; background: var(--lagoon); border: 4px solid var(--foam); display: grid; gap: 9px; touch-action: pan-y; }
 #menu h2 { font-size: 30px; line-height: 1; text-align: center; margin-bottom: 4px; }
@@ -154,12 +160,12 @@ claude-share { display: block; } #mates { min-width: 210px; min-height: 52px; pa
 #menu button.main { background: var(--coral); font-size: 21px; }
 #mCode { display: flex; align-items: center; justify-content: space-between; padding: 5px 16px 6px; border-radius: 12px; background: var(--foam); color: var(--ink); font-size: 17px; } #mCode b { font-size: 30px; line-height: 1.2; letter-spacing: .16em; margin-right: -.16em; }
 #menu dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 15px; padding: 4px 4px 0; } #menu dd { font-variant-numeric: tabular-nums; }
-@media (orientation: landscape) and (max-height: 559px) { #side, #hud.nofull #side { top: calc(var(--top) + 59px); flex-direction: row-reverse; align-items: center; gap: 9px; } #fullBtn { top: var(--top); right: calc(var(--right) + 57px); } #hud.nofull #purse { right: calc(var(--right) + 115px); } #start { align-items: flex-end; justify-content: center; gap: 12px; padding: 0 calc(var(--right) + 14px) 0 0; } #how { flex-direction: column; gap: 7px; } #how div { width: 236px; display: flex; align-items: center; gap: 12px; text-align: left; padding: 7px 14px; } #how svg { margin: 0; flex: none; } #how br { display: none; } #how kbd { margin: 0; } #start .go, #mates { width: 236px; min-width: 0; } #mates { min-height: 50px; padding: 4px 12px 6px; font-size: 17px; line-height: 1.1; } #mates small { font-size: 12.5px; }
+@media (orientation: landscape) and (max-height: 559px) { #side, #hud.nofull #side { top: calc(var(--top) + 59px); flex-direction: row-reverse; align-items: center; gap: 9px; } #fullBtn { top: var(--top); right: calc(var(--right) + 57px); } #hud.nofull #purse { right: calc(var(--right) + 115px); } #start { align-items: flex-end; justify-content: center; gap: 12px; padding: 0 calc(var(--right) + 14px) 0 0; } #how { flex-direction: column; gap: 7px; } #how div { width: 236px; display: flex; align-items: center; gap: 12px; text-align: left; padding: 7px 14px; } #how svg { margin: 0; flex: none; } #how br { display: none; } #how kbd { margin: 0; } #start .go, .row { width: 236px; min-width: 0; } #mates { flex: 1; min-width: 0; } .row #getApp:not([hidden]) { min-width: 0; gap: 2px; padding: 4px 9px 6px 5px; font-size: 16px; } #getApp svg { width: 22px; height: 22px; } #mates { min-height: 50px; padding: 4px 12px 6px; font-size: 17px; line-height: 1.1; } #mates small { font-size: 12.5px; }
   #job { top: var(--top); left: calc(var(--left) + 182px); max-width: 300px; } #hud.jobon #feed { margin-top: 0; } #card, #hud.nofull #card { top: auto; bottom: calc(var(--bottom) + 2px); left: 46%; width: min(330px, 41vw); padding: 7px 9px 8px; gap: 3px 9px; } #card p { font-size: 13.5px; line-height: 1.22; } #cardGo { min-height: 46px; } #hud.keys #card, #hud.keys.nofull #card { bottom: auto; top: calc(var(--top) + 122px); width: 330px; }
   #bag, #talk { bottom: calc(var(--bottom) + 6px); left: 45%; } #hud.bagon #act, #hud.bagon #jump { opacity: 0; pointer-events: none; } #hud.keys #bag, #hud.keys #talk { bottom: calc(var(--bottom) + 6px); } #tip, #hud.keys #tip { bottom: calc(var(--bottom) + 4px); max-width: 40vw; } #hud.keys #tip { bottom: calc(var(--bottom) + 58px); }
   #shop { left: auto; right: 0; top: 0; bottom: 0; width: min(440px, 56vw); max-height: none; border-width: 0 0 0 4px; border-radius: 24px 0 0 24px; box-shadow: -8px 0 0 var(--drop); } #shop header { padding-top: 12px; padding-left: 16px; } #shop ul { padding-left: 14px; } }
 @media (max-width: 374px) { :root { --rim: 146px; } #gas { width: 66px; } #brake { right: calc(var(--right) + 76px); width: 80px; } #hand { right: calc(var(--right) + 78px); width: 76px; height: 76px; } #pedals { width: calc(var(--right) + 166px); } #bag { gap: 5px; padding: 7px; } .slot { width: 68px; } #act { right: calc(var(--right) + 84px); font-size: 18px; } #talk button { padding: 6px 10px; font-size: 15px; } }
-@media (max-height: 420px) { #oCode { grid-column: 1 / -1; } #how svg { height: 28px; } .go { min-height: 56px; font-size: 29px; } #pop { top: 14%; } #menu > div { width: min(580px, 100%); grid-template-columns: 1fr 1fr; padding: 14px; } #menu h2, #menu dl { grid-column: 1 / -1; } #feed { left: calc(var(--left) + 182px); top: var(--top); } #say { left: calc(var(--left) + 182px); top: var(--top); width: 430px; grid-template-columns: repeat(4, 1fr); } .sheet > div { width: min(620px, 100%); grid-template-columns: 1fr 1fr; padding: 14px; } .sheet h2, .sheet p, .sheet ul { grid-column: 1 / -1; } .sheet label { align-self: center; } .sheet claude-share, .sheet button { align-self: end; } }
+@media (max-height: 420px) { #oCode { grid-column: 1 / -1; } #how svg { height: 28px; } .go { min-height: 56px; font-size: 29px; } #pop { top: 14%; } #menu > div { width: min(580px, 100%); grid-template-columns: 1fr 1fr; padding: 14px; } #menu h2, #menu dl { grid-column: 1 / -1; } #feed { left: calc(var(--left) + 182px); top: var(--top); } #say { left: calc(var(--left) + 182px); top: var(--top); width: 430px; grid-template-columns: repeat(4, 1fr); } .sheet > div { width: min(620px, 100%); grid-template-columns: 1fr 1fr; padding: 14px; } .sheet h2, .sheet p, .sheet ul, #appX { grid-column: 1 / -1; } #appHow { grid-template-columns: repeat(3, 1fr); } #appHow li { font-size: 15px; } .sheet label { align-self: center; } .sheet claude-share, .sheet button { align-self: end; } }
 @media (max-width: 350px) { #how div { width: 94px; padding: 7px 5px 8px; font-size: 13px; } #start { gap: 13px; } #how svg { height: 27px; margin-bottom: 3px; } :root { --rim: 132px; } #camBtn { top: calc(var(--top) + 60px); } #sayBtn { top: calc(var(--top) + 110px); } #stick { width: 104px; height: 104px; left: calc(var(--left) + 4px); } #act { bottom: calc(var(--bottom) + 156px); } #jump { right: calc(var(--right) + 102px); width: 58px; height: 58px; } #hand { right: calc(var(--right) + 74px); } }
 @media (max-height: 372px) { #place { top: var(--top); left: calc(var(--left) + 182px); } }
 @media (max-height: 339px) { :root { --top: max(6px, env(safe-area-inset-top)); --right: max(8px, env(safe-area-inset-right)); --left: max(8px, env(safe-area-inset-left)); --bottom: max(8px, env(safe-area-inset-bottom)); --rim: 142px; }
@@ -221,7 +227,7 @@ claude-share { display: block; } #mates { min-width: 210px; min-height: 52px; pa
   <h1>Heat City</h1>
   <div id="how"></div>
   <button id="go" class="go big" disabled>Building the city</button>
-  <button id="mates" hidden>Play with friends<small id="matesN"></small></button>
+  <div class="row"><button id="mates" hidden>Play with friends<small id="matesN"></small></button><button id="getApp" hidden aria-label="Put the game on your home screen"><svg viewBox="0 0 24 24"><path d="M6.500 2.500h11v19h-11zM12 6.500v7.500M9 11.300l3 3 3-3M10.500 18.300h3"/></svg>App</button></div>
   <button id="fullGo" hidden aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
 </div>
 <div id="online" class="sheet" hidden>
@@ -251,6 +257,7 @@ claude-share { display: block; } #mates { min-width: 210px; min-height: 52px; pa
     <button id="mQuit" hidden>Give the job back</button>
     <button id="mCars">Car shop: buy and drive</button>
     <button id="mRoad">Back to the road with a fresh car</button>
+    <button id="mApp" hidden>Put the game on your home screen</button>
     <button id="mFull" hidden></button>
     <button id="mSteer"></button>
     <button id="mGas"></button>
@@ -260,6 +267,14 @@ claude-share { display: block; } #mates { min-width: 210px; min-height: 52px; pa
     <button id="mTime"></button>
     <button id="mCity">New city</button>
     <dl><dt>Best drift</dt><dd id="rDrift">0</dd><dt>Longest jump</dt><dd id="rAir">0</dd><dt>Things smashed</dt><dd id="rSmash">0</dd><dt>Jobs done</dt><dd id="rJobs">0</dd><dt>Rank</dt><dd id="rRank"></dd></dl>
+  </div>
+</div>
+<div id="appHelp" class="sheet" hidden>
+  <div role="dialog" aria-label="Heat City as an app">
+    <h2 class="big">Heat City as an app</h2>
+    <p>With its own icon and no browser around it.</p>
+    <ol id="appHow"></ol>
+    <button id="appX" class="main big">Got it</button>
   </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -6096,7 +6111,7 @@ const Full = {
   init() {
     for (const n of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(n, () => { Input.drop(); this.show(); }); document.addEventListener('click', e => { if (this.on && e.target.closest && e.target.closest('claude-share')) this.go(false); }, true); // the page around the game shows its own window for that
     Input.tap($('fullBtn'), () => this.toggle()); Input.tap($('fullGo'), () => this.toggle());
-    $('mFull').addEventListener('click', () => { if (this.can) this.toggle(); else $('mFull').textContent = this.phone ? 'In Safari tap Share, then Add to Home Screen' : 'Open the game in Chrome for full screen'; }); this.show();
+    $('mFull').addEventListener('click', () => { if (this.can) this.toggle(); else $('mFull').textContent = 'Open the game in Chrome for full screen'; }); this.show(); App.init();
   },
   toggle() { this.want = !this.on; store.set('full', this.want); this.go(this.want); },
   auto() { if (!this.android || !this.want || !this.off) return; this.quiet = true; this.go(true); },
@@ -6104,8 +6119,24 @@ const Full = {
     const d = document, e = d.documentElement, no = () => { if (on && !this.quiet) Hud.tip('This browser keeps its bars. Try Chrome', 3); this.quiet = false; };
     try { const p = on ? e.requestFullscreen ? e.requestFullscreen({ navigationUI: 'hide' }) : e.webkitRequestFullscreen() : d.exitFullscreen ? d.exitFullscreen() : d.webkitExitFullscreen(); if (p && p.then) p.then(() => { this.quiet = false; }, no); } catch (x) { no(); }
   },
-  show() { $('fullGo').hidden = !this.off; $('hud').classList.toggle('nofull', this.off); const b = $('mFull'); b.hidden = this.app || !this.can && !(this.android || this.phone && !window.claude); b.textContent = this.can ? 'Full screen: ' + (this.on ? 'on' : 'off') : 'Full screen'; }
+  show() { $('fullGo').hidden = !this.off; $('hud').classList.toggle('nofull', this.off); const b = $('mFull'); b.hidden = this.app || !this.can && !this.android; App.show(); b.textContent = this.can ? 'Full screen: ' + (this.on ? 'on' : 'off') : 'Full screen'; }
 };
+
+// ── the game as an app: an own icon on the home screen, and no browser around the picture ──
+const App = {
+  ask: null, got: store.get('app', false), // Chrome hands over a question that one tap may show
+  set(v) { this.got = v; store.set('app', v); this.show(); },
+  // only on phones, only on the website, and not when this is the app already
+  get able() { return !Full.app && !this.got && !window.claude && /^http/.test(location.protocol) && (Full.android || Full.phone); },
+  init() { Input.tap($('getApp'), () => this.get()); $('mApp').addEventListener('click', () => this.get()); $('appX').addEventListener('click', () => { $('appHelp').hidden = true; }); this.show(); },
+  show() { for (const id of ['getApp', 'mApp']) $(id).hidden = !this.able; },
+  get() {
+    const q = this.ask; this.ask = null; if (q) { q.prompt(); if (q.userChoice) q.userChoice.then(c => { if (c && c.outcome === 'accepted') this.set(true); }).catch(() => {}); return; }
+    $('appHow').innerHTML = (Full.phone ? ['Open this page in <b>Safari</b>', 'Tap <b>Share</b>, the square with the arrow', 'Tap <b>Add to Home Screen</b>'] : ['Open this page in <b>Chrome</b>', 'Tap the <b>three dots</b> at the top right', 'Tap <b>Add to Home screen</b>, then <b>Install</b>']).map(t => `<li>${t}</li>`).join(''); $('appHelp').hidden = false; if (Full.on) Full.go(false); // the browser's own buttons are needed now
+  }
+};
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); App.ask = e; if (App.got) App.set(false); }); addEventListener('appinstalled', () => App.set(true)); // the browser only offers it while it is not there
+if (!window.claude && /^http/.test(location.protocol) && navigator.serviceWorker) navigator.serviceWorker.register('sw.js').catch(() => {}); // opens without internet too
 
 // ── Rooms for the website: the first player holds the room, the others connect to him (PeerJS) ──
 // Same calls as the room on claude.ai: join, peers, onPeers, presence, leave. When the holder leaves, another player takes the room over.
