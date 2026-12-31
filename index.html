@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Heat City</title>
-<meta name="claude:search" content="Heat City is an original low-poly 3D open-world game in a sunny beach city that is built fresh every game. Drive with an on-screen steering wheel, gas, brake and reverse pedals and a handbrake for drifting, then get out and walk around in third person. Take other cars, talk to people, go into shops, homes and bars, buy cartoon guns, carry four items and lose the police. Play alone or together with invited friends in the same city, live. Touch controls on phones, WASD on a keyboard.">
+<meta name="claude:search" content="Heat City is an original low-poly 3D open-world game in a sunny beach city that is built fresh every game. Drive with an on-screen steering wheel, gas, brake and reverse pedals and a handbrake for drifting, then get out and walk around in third person. Take other cars, talk to people, go into shops, homes and bars, buy cartoon guns, carry four items and lose the police. Play alone or together with invited friends in the same city, live, each with an own house and garage. Touch controls on phones, WASD on a keyboard.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0b6f6c">
@@ -18,6 +18,7 @@ canvas { display: block; }
 [hidden] { display: none !important; }
 .big { font-family: "Avenir Next Condensed", "HelveticaNeue-CondensedBlack", "Arial Narrow", "Roboto Condensed", Impact, sans-serif; font-weight: 800; }
 button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
+button * { pointer-events: none; } /* icons get redrawn, the button under the finger stays */
 button:focus-visible { outline: 3px solid var(--mango); outline-offset: 3px; }
 svg { display: block; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -34,13 +35,17 @@ svg { display: block; fill: none; stroke: currentColor; stroke-width: 2.4; strok
 #place.off { opacity: 0; transform: translateX(-14px); }
 #pauseBtn { position: absolute; top: var(--top); right: var(--right); width: 48px; height: 48px; border-radius: 14px; background: var(--lagoon); border: 3px solid var(--foam); pointer-events: auto; display: grid; place-content: center; grid-auto-flow: column; gap: 6px; box-shadow: 0 4px 0 var(--drop); }
 #pauseBtn i { width: 6px; height: 18px; background: var(--foam); border-radius: 2px; }
+#fullBtn { position: absolute; top: calc(var(--top) + 58px); right: var(--right); width: 48px; height: 46px; border-radius: 14px; background: rgba(11, 111, 108, .9); border: 3px solid var(--foam); display: grid; place-content: center; box-shadow: 0 4px 0 var(--drop); } #fullBtn svg, #fullGo svg { width: 25px; height: 25px; stroke-width: 2.8; }
+#hud:not(.nofull) #fullBtn { display: none; } #hud.nofull #side { top: calc(var(--top) + 114px); } #hud.nofull #card { top: calc(var(--top) + 152px); }
+#pauseBtn.on, #fullBtn.on, #camBtn.on, #sayBtn.on, #fullGo.on { transform: translateY(3px); box-shadow: 0 1px 0 var(--drop); background: #128a85; }
+.btn::after, #pauseBtn::after, #fullBtn::after, #camBtn::after, #sayBtn::after { content: ""; position: absolute; inset: -8px; } #exit::after { inset: -8px -8px -8px -3px; } /* a thumb is wider than a button */
 #camBtn { position: absolute; top: calc(var(--top) + 2px); left: calc(var(--left) + 124px); width: 46px; height: 44px; border-radius: 13px; background: rgba(11, 111, 108, .9); border: 3px solid var(--foam); pointer-events: auto; display: grid; place-content: center; box-shadow: 0 4px 0 var(--drop); } #camBtn svg { width: 24px; height: 24px; }
 #purse { position: absolute; top: var(--top); right: calc(var(--right) + 58px); display: grid; justify-items: end; gap: 5px; }
-#cash { font-size: 29px; line-height: 1; color: var(--foam); text-shadow: 0 2px 0 var(--ink), 0 0 8px rgba(16, 48, 47, .5); font-variant-numeric: tabular-nums; }
+#cash { font-size: 29px; line-height: 1; color: var(--foam); text-shadow: 0 2px 0 var(--ink), 0 0 8px rgba(16, 48, 47, .5); font-variant-numeric: tabular-nums; } #cash.long { font-size: 21px; padding: 4px 0; }
 #gain { position: absolute; right: calc(100% + 8px); top: 4px; font-size: 19px; line-height: 1; white-space: nowrap; text-shadow: 0 2px 0 var(--ink); opacity: 0; } #gain.show { animation: gain 1.3s both; } #gain.less { color: #ffb8a6; }
 @keyframes gain { 0% { opacity: 0; transform: translateY(8px); } 15% { opacity: 1; transform: none; } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-8px); } }
 #life { display: flex; align-items: center; gap: 5px; } #life svg { width: 17px; height: 17px; filter: drop-shadow(0 1px 0 var(--ink)); } #life > i { display: block; width: 92px; height: 13px; padding: 2px; border-radius: 7px; background: var(--ink); border: 2px solid var(--foam); }
-#life b { display: block; height: 100%; width: 100%; border-radius: 3px; background: #5ed08a; transform-origin: left; transition: background .3s; } #life.low b { background: var(--coral); } #life.low { animation: blink .7s infinite; }
+#life b { display: block; height: 100%; width: 100%; border-radius: 3px; background: #5ed08a; transform-origin: left; transition: background .3s; } #life:not(.hot) .lock, #life.hot .car { display: none; } #life .lock { fill: var(--mango); stroke: var(--ink); } #life.low b { background: var(--coral); } #life.low { animation: blink .7s infinite; }
 #side { position: absolute; top: calc(var(--top) + 59px); right: var(--right); display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 #stars { display: flex; gap: 2px; } #stars svg { width: 29px; height: 29px; stroke: var(--ink); stroke-width: 1.6; fill: rgba(16, 48, 47, .45); } #stars svg.on { fill: var(--mango); } #stars.blink svg.on { animation: blink .5s infinite; }
 @keyframes blink { 50% { opacity: .35; } }
@@ -90,7 +95,7 @@ kbd { display: inline-block; min-width: 26px; padding: 3px 7px; border-radius: 6
 #job { position: absolute; top: calc(var(--top) + 126px); left: calc(var(--left) - 4px); max-width: min(270px, 66vw); display: grid; grid-template-columns: auto 1fr auto; gap: 1px 9px; align-items: center; padding: 6px 11px 7px 7px; border-radius: 13px; background: rgba(7, 84, 82, .94); border: 3px solid var(--foam); box-shadow: 0 4px 0 var(--drop); font-size: 16px; line-height: 1.15; }
 #job > i, #card > i { width: 34px; height: 34px; border-radius: 10px; display: grid; place-content: center; border: 2px solid var(--foam); color: #10302f; } #job > i svg, #card > i svg { width: 24px; height: 24px; } #job div > b { display: block; } #job small { display: block; font-size: 14px; font-weight: 500; } #jobC { font-size: 24px; min-width: 34px; text-align: right; font-variant-numeric: tabular-nums; } #jobC.hot { color: #ff9f88; }
 #jobB { grid-column: 1 / -1; display: block; height: 9px; margin-top: 4px; padding: 2px; border-radius: 5px; background: var(--ink); text-decoration: none; } #jobB b { display: block; height: 100%; border-radius: 3px; background: #5ed08a; transform-origin: left; } #jobB.hot b { background: var(--coral); }
-#hud.jobon #place { display: none; } #hud.jobon #feed { margin-top: 44px; } #hud.jobon #invite { margin-top: 44px; }
+#hud.jobon #place { display: none; } #hud.jobon #feed { margin-top: 44px; }
 #card { position: absolute; left: 50%; top: calc(var(--top) + 122px); transform: translateX(-50%); width: min(360px, 94vw); display: grid; grid-template-columns: auto 1fr auto; gap: 4px 11px; align-items: center; padding: 10px 11px 11px; border-radius: 18px; background: rgba(7, 84, 82, .96); border: 4px solid var(--foam); box-shadow: 0 6px 0 var(--drop); pointer-events: auto; animation: stay2 .22s both; } @keyframes stay2 { 0% { opacity: 0; transform: translateX(-50%) scale(.94); } 100% { opacity: 1; transform: translateX(-50%); } }
 #card > i { width: 42px; height: 42px; } #card > i svg { width: 30px; height: 30px; } #card strong { display: block; font-size: 23px; line-height: 1.05; } #card small { font-size: 14px; line-height: 1.2; font-weight: 600; } #card small b { color: var(--mango); letter-spacing: .06em; } #card p { grid-column: 1 / -1; font-size: 14.5px; line-height: 1.3; font-weight: 500; }
 #cardGo { min-width: 96px; min-height: 52px; padding: 4px 14px 7px; border-radius: 14px; background: var(--coral); border: 3px solid var(--foam); box-shadow: 0 4px 0 #b93a20; font-size: 22px; line-height: 1.05; } #cardGo:active, #cardGo.on { transform: translateY(3px); box-shadow: 0 1px 0 #b93a20; } #cardGo.no { background: #3c7d7a; box-shadow: 0 4px 0 #1f5553; font-size: 15px; max-width: 110px; } #cardGo kbd { font-size: 13px; margin-right: 5px; vertical-align: 3px; }
@@ -105,7 +110,7 @@ kbd { display: inline-block; min-width: 26px; padding: 3px 7px; border-radius: 6
 /* Playing together */
 #hud:not(.online) .ol { display: none !important; } #hud.ride .own { display: none !important; }
 #hud.ride #speed { left: 50%; bottom: var(--bottom); width: auto; display: flex; align-items: baseline; gap: 5px; text-shadow: 0 2px 0 var(--ink), 0 0 8px rgba(16, 48, 47, .45); } #hud.ride #speed b { font-size: 44px; } #hud.ride #exit { bottom: calc(var(--bottom) + 6px); }
-#tags div { position: absolute; left: 0; top: 0; padding: 1px 8px 2px; border-radius: 8px; border: 2px solid var(--foam); color: #10302f; font-size: 14px; line-height: 1.25; white-space: nowrap; will-change: transform; box-shadow: 0 2px 0 var(--drop); }
+#tags div { position: absolute; left: 0; top: 0; padding: 1px 8px 2px; border-radius: 8px; border: 2px solid var(--foam); color: #10302f; font-size: 14px; line-height: 1.25; white-space: nowrap; will-change: transform; box-shadow: 0 2px 0 var(--drop); } #tags .plate { padding: 2px 11px 4px; border-radius: 7px; font-size: 15px; }
 #feed { position: absolute; left: var(--left); top: calc(var(--top) + 162px); width: min(236px, 58vw); display: grid; gap: 5px; justify-items: start; } #feed div { padding: 3px 9px 4px; border-radius: 8px; background: rgba(16, 48, 47, .82); border-left: 5px solid var(--foam); font-size: 14px; line-height: 1.3; transition: opacity .4s; }
 #sayBtn { position: absolute; top: calc(var(--top) + 54px); left: calc(var(--left) + 124px); width: 46px; height: 44px; border-radius: 13px; background: rgba(11, 111, 108, .9); border: 3px solid var(--foam); pointer-events: auto; display: grid; place-content: center; box-shadow: 0 4px 0 var(--drop); } #sayBtn svg { width: 24px; height: 24px; }
 #say { position: absolute; left: var(--left); top: calc(var(--top) + 124px); width: 240px; display: grid; grid-template-columns: 1fr 1fr; gap: 7px; padding: 8px; border-radius: 16px; background: rgba(7, 84, 82, .95); border: 3px solid var(--foam); pointer-events: auto; } #say button { min-height: 44px; border-radius: 11px; background: var(--lagoon); font-size: 16px; } #say button:active { background: #128a85; }
@@ -114,7 +119,6 @@ input { font: inherit; font-size: 18px; color: var(--ink); background: var(--foa
 .sheet h2 { font-size: 30px; line-height: 1; text-align: center; } .sheet label { font-size: 15px; } .sheet p { font-size: 15px; line-height: 1.4; } .sheet button { min-height: 48px; width: 100%; border-radius: 12px; background: var(--deep); font-size: 17px; } .sheet button.main { background: var(--coral); font-size: 21px; } .sheet button:disabled { background: #3c7d7a; cursor: default; }
 .sheet ul { list-style: none; padding: 0; display: grid; gap: 7px; } .sheet li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; padding: 8px 8px 8px 13px; border-radius: 13px; background: var(--deep); font-size: 16px; line-height: 1.25; } .sheet li button { width: auto; min-width: 82px; min-height: 44px; background: var(--mango); color: #40240a; }
 #oCode { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } #codeIn { text-transform: uppercase; letter-spacing: .18em; text-align: center; } #codeIn::placeholder { letter-spacing: 0; text-transform: none; color: #5d7a78; }
-#invite { position: absolute; left: var(--left); top: calc(var(--top) + 164px); min-height: 38px; padding: 3px 12px 5px; border-radius: 11px; background: rgba(7, 84, 82, .88); border: 2px solid var(--foam); font-size: 15px; line-height: 1.15; pointer-events: auto; text-align: left; } #invite b { letter-spacing: .1em; } #invite:not([hidden]) + #feed { margin-top: 46px; }
 claude-share { display: block; } #mates { min-width: 210px; min-height: 52px; padding: 6px 18px 8px; border-radius: 16px; background: var(--lagoon); border: 3px solid var(--foam); box-shadow: 0 5px 0 var(--deep); font-size: 19px; line-height: 1.15; } #mates small { display: block; font-size: 14px; } #mates:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--deep); }
 #who { list-style: none; padding: 2px 2px 0; display: grid; gap: 5px; font-size: 15px; } #who li { display: flex; align-items: center; gap: 8px; } #menu #who button { margin-left: auto; min-height: 36px; padding: 0 12px; font-size: 14px; width: auto; } #menu claude-share button { width: 100%; } #who i { width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--foam); flex: none; }
 
@@ -136,7 +140,8 @@ claude-share { display: block; } #mates { min-width: 210px; min-height: 52px; pa
 #start { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 18px; padding: 0 var(--right) calc(var(--bottom) + 18px) var(--left); text-align: center; }
 #start h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .go { min-width: 210px; min-height: 64px; padding: 10px 40px 13px; border-radius: 18px; background: var(--coral); color: #fff; font-size: 34px; line-height: 1.1; border: 4px solid var(--foam); box-shadow: 0 7px 0 #b93a20, 0 14px 26px var(--drop); }
-.go:active { transform: translateY(5px); box-shadow: 0 2px 0 #b93a20; }
+.go:active, .go.on { transform: translateY(5px); box-shadow: 0 2px 0 #b93a20; }
+#fullGo { position: absolute; top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); width: 48px; height: 46px; border-radius: 14px; background: rgba(11, 111, 108, .9); border: 3px solid var(--foam); display: grid; place-content: center; box-shadow: 0 4px 0 var(--drop); }
 .go:disabled { background: #6f9a97; box-shadow: 0 7px 0 #4c7370; font-size: 22px; cursor: default; }
 #how { display: flex; gap: 8px; }
 #how div { width: 108px; padding: 9px 7px 10px; border-radius: 12px; background: rgba(7, 84, 82, .9); font-size: 14px; line-height: 1.2; }
@@ -147,18 +152,19 @@ claude-share { display: block; } #mates { min-width: 210px; min-height: 52px; pa
 #menu h2 { font-size: 30px; line-height: 1; text-align: center; margin-bottom: 4px; }
 #menu button { min-height: 46px; border-radius: 12px; background: var(--deep); font-size: 17px; }
 #menu button.main { background: var(--coral); font-size: 21px; }
+#mCode { display: flex; align-items: center; justify-content: space-between; padding: 5px 16px 6px; border-radius: 12px; background: var(--foam); color: var(--ink); font-size: 17px; } #mCode b { font-size: 30px; line-height: 1.2; letter-spacing: .16em; margin-right: -.16em; }
 #menu dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 15px; padding: 4px 4px 0; } #menu dd { font-variant-numeric: tabular-nums; }
-@media (orientation: landscape) and (max-height: 559px) { #side { flex-direction: row-reverse; align-items: center; gap: 9px; } #start { align-items: flex-end; justify-content: center; gap: 12px; padding: 0 calc(var(--right) + 14px) 0 0; } #how { flex-direction: column; gap: 7px; } #how div { width: 236px; display: flex; align-items: center; gap: 12px; text-align: left; padding: 7px 14px; } #how svg { margin: 0; flex: none; } #how br { display: none; } #how kbd { margin: 0; } #start .go, #mates { width: 236px; min-width: 0; } #mates { min-height: 50px; padding: 4px 12px 6px; font-size: 17px; line-height: 1.1; } #mates small { font-size: 12.5px; }
-  #job { top: var(--top); left: calc(var(--left) + 182px); max-width: 300px; } #hud.jobon #feed, #hud.jobon #invite { margin-top: 0; } #card { top: auto; bottom: calc(var(--bottom) + 2px); left: 46%; width: min(330px, 41vw); padding: 7px 9px 8px; gap: 3px 9px; } #card p { font-size: 13.5px; line-height: 1.22; } #cardGo { min-height: 46px; } #hud.keys #card { bottom: auto; top: calc(var(--top) + 122px); width: 330px; }
+@media (orientation: landscape) and (max-height: 559px) { #side, #hud.nofull #side { top: calc(var(--top) + 59px); flex-direction: row-reverse; align-items: center; gap: 9px; } #fullBtn { top: var(--top); right: calc(var(--right) + 57px); } #hud.nofull #purse { right: calc(var(--right) + 115px); } #start { align-items: flex-end; justify-content: center; gap: 12px; padding: 0 calc(var(--right) + 14px) 0 0; } #how { flex-direction: column; gap: 7px; } #how div { width: 236px; display: flex; align-items: center; gap: 12px; text-align: left; padding: 7px 14px; } #how svg { margin: 0; flex: none; } #how br { display: none; } #how kbd { margin: 0; } #start .go, #mates { width: 236px; min-width: 0; } #mates { min-height: 50px; padding: 4px 12px 6px; font-size: 17px; line-height: 1.1; } #mates small { font-size: 12.5px; }
+  #job { top: var(--top); left: calc(var(--left) + 182px); max-width: 300px; } #hud.jobon #feed { margin-top: 0; } #card, #hud.nofull #card { top: auto; bottom: calc(var(--bottom) + 2px); left: 46%; width: min(330px, 41vw); padding: 7px 9px 8px; gap: 3px 9px; } #card p { font-size: 13.5px; line-height: 1.22; } #cardGo { min-height: 46px; } #hud.keys #card, #hud.keys.nofull #card { bottom: auto; top: calc(var(--top) + 122px); width: 330px; }
   #bag, #talk { bottom: calc(var(--bottom) + 6px); left: 45%; } #hud.bagon #act, #hud.bagon #jump { opacity: 0; pointer-events: none; } #hud.keys #bag, #hud.keys #talk { bottom: calc(var(--bottom) + 6px); } #tip, #hud.keys #tip { bottom: calc(var(--bottom) + 4px); max-width: 40vw; } #hud.keys #tip { bottom: calc(var(--bottom) + 58px); }
   #shop { left: auto; right: 0; top: 0; bottom: 0; width: min(440px, 56vw); max-height: none; border-width: 0 0 0 4px; border-radius: 24px 0 0 24px; box-shadow: -8px 0 0 var(--drop); } #shop header { padding-top: 12px; padding-left: 16px; } #shop ul { padding-left: 14px; } }
 @media (max-width: 374px) { :root { --rim: 146px; } #gas { width: 66px; } #brake { right: calc(var(--right) + 76px); width: 80px; } #hand { right: calc(var(--right) + 78px); width: 76px; height: 76px; } #pedals { width: calc(var(--right) + 166px); } #bag { gap: 5px; padding: 7px; } .slot { width: 68px; } #act { right: calc(var(--right) + 84px); font-size: 18px; } #talk button { padding: 6px 10px; font-size: 15px; } }
-@media (max-height: 420px) { #invite { left: calc(var(--left) + 182px); top: calc(var(--top) + 38px); } #invite:not([hidden]) + #feed { margin-top: 0; } #oCode { grid-column: 1 / -1; } #how svg { height: 28px; } .go { min-height: 56px; font-size: 29px; } #pop { top: 14%; } #menu > div { width: min(580px, 100%); grid-template-columns: 1fr 1fr; padding: 14px; } #menu h2, #menu dl { grid-column: 1 / -1; } #feed { left: calc(var(--left) + 182px); top: var(--top); } #say { left: calc(var(--left) + 182px); top: var(--top); width: 430px; grid-template-columns: repeat(4, 1fr); } .sheet > div { width: min(620px, 100%); grid-template-columns: 1fr 1fr; padding: 14px; } .sheet h2, .sheet p, .sheet ul { grid-column: 1 / -1; } .sheet label { align-self: center; } .sheet claude-share, .sheet button { align-self: end; } }
+@media (max-height: 420px) { #oCode { grid-column: 1 / -1; } #how svg { height: 28px; } .go { min-height: 56px; font-size: 29px; } #pop { top: 14%; } #menu > div { width: min(580px, 100%); grid-template-columns: 1fr 1fr; padding: 14px; } #menu h2, #menu dl { grid-column: 1 / -1; } #feed { left: calc(var(--left) + 182px); top: var(--top); } #say { left: calc(var(--left) + 182px); top: var(--top); width: 430px; grid-template-columns: repeat(4, 1fr); } .sheet > div { width: min(620px, 100%); grid-template-columns: 1fr 1fr; padding: 14px; } .sheet h2, .sheet p, .sheet ul { grid-column: 1 / -1; } .sheet label { align-self: center; } .sheet claude-share, .sheet button { align-self: end; } }
 @media (max-width: 350px) { #how div { width: 94px; padding: 7px 5px 8px; font-size: 13px; } #start { gap: 13px; } #how svg { height: 27px; margin-bottom: 3px; } :root { --rim: 132px; } #camBtn { top: calc(var(--top) + 60px); } #sayBtn { top: calc(var(--top) + 110px); } #stick { width: 104px; height: 104px; left: calc(var(--left) + 4px); } #act { bottom: calc(var(--bottom) + 156px); } #jump { right: calc(var(--right) + 102px); width: 58px; height: 58px; } #hand { right: calc(var(--right) + 74px); } }
 @media (max-height: 372px) { #place { top: var(--top); left: calc(var(--left) + 182px); } }
 @media (max-height: 339px) { :root { --top: max(6px, env(safe-area-inset-top)); --right: max(8px, env(safe-area-inset-right)); --left: max(8px, env(safe-area-inset-left)); --bottom: max(8px, env(safe-area-inset-bottom)); --rim: 142px; }
-  #map, #map canvas { width: 84px; height: 84px; } #map { top: calc(var(--top) + 3px); left: calc(var(--left) + 3px); } #camBtn, #sayBtn { left: calc(var(--left) + 98px); height: 40px; } #camBtn { top: var(--top); } #sayBtn { top: calc(var(--top) + 46px); } #place { top: var(--top); left: calc(var(--left) + 152px); } #feed { left: calc(var(--left) + 152px); top: calc(var(--top) + 34px); } #invite { left: calc(var(--left) + 152px); top: calc(var(--top) + 66px); } #say { left: calc(var(--left) + 152px); width: 410px; }
-  #way { top: calc(var(--top) + 72px); left: calc(var(--left) + 45px); font-size: 13px; } #pauseBtn { width: 46px; height: 44px; } #side { top: calc(var(--top) + 52px); } #stars svg { width: 26px; height: 26px; } #bust { width: 132px; }
+  #map, #map canvas { width: 84px; height: 84px; } #map { top: calc(var(--top) + 3px); left: calc(var(--left) + 3px); } #camBtn, #sayBtn { left: calc(var(--left) + 98px); height: 40px; } #camBtn { top: var(--top); } #sayBtn { top: calc(var(--top) + 46px); } #place { top: var(--top); left: calc(var(--left) + 152px); } #feed { left: calc(var(--left) + 152px); top: calc(var(--top) + 34px); } #say { left: calc(var(--left) + 152px); width: 410px; }
+  #way { top: calc(var(--top) + 72px); left: calc(var(--left) + 45px); font-size: 13px; } #pauseBtn, #fullBtn { width: 46px; height: 44px; } #fullBtn { right: calc(var(--right) + 54px); } #hud.nofull #purse { right: calc(var(--right) + 110px); } #side, #hud.nofull #side { top: calc(var(--top) + 52px); } #stars svg { width: 26px; height: 26px; } #bust { width: 132px; }
   #gas { width: 74px; height: 116px; } #brake { right: calc(var(--right) + 84px); width: 86px; height: 86px; } #hand { right: calc(var(--right) + 90px); bottom: calc(var(--bottom) + 101px); width: 74px; height: 74px; font-size: 16px; } #hand svg { width: 26px; height: 26px; } #exit { bottom: calc(var(--bottom) + 131px); width: 74px; height: 50px; } #exit svg { width: 23px; height: 23px; } #hud.ride #exit { bottom: calc(var(--bottom) + 6px); } #pedals { width: calc(var(--right) + 180px); height: calc(var(--bottom) + 178px); }
   #stick { width: 108px; height: 108px; left: calc(var(--left) + 10px); bottom: calc(var(--bottom) + 10px); } #use { width: 84px; height: 84px; } #use img { width: 58px; height: 58px; } #jump { right: calc(var(--right) + 94px); width: 58px; height: 58px; } #bagBtn { bottom: calc(var(--bottom) + 101px); height: 54px; } #act { right: calc(var(--right) + 90px); bottom: calc(var(--bottom) + 70px); height: 52px; font-size: 18px; }
   #pop { top: 15%; font-size: 32px; } #how { gap: 5px; } #how div { padding: 4px 12px; font-size: 13px; } #how svg { height: 24px; width: 30px; } #start { gap: 9px; } .go { min-height: 48px; font-size: 26px; padding: 6px 30px 9px; } #mates { min-height: 44px; } .slot { height: 84px; } }
@@ -170,6 +176,8 @@ claude-share { display: block; } #mates { min-width: 210px; min-height: 52px; pa
 <div id="ouch"></div>
 <div id="hud" class="drive touch" hidden>
   <div class="press l hv" id="pl"></div><div class="press r hv" id="pr"></div>
+  <div id="wheel" class="dr tc wh own"><svg id="rim" viewBox="0 0 200 200"><circle cx="100" cy="100" r="82" stroke="#fffaf0" stroke-width="34" /><path d="M30 104h140v18c-24 0-34 8-42 32l-10 28h-36l-10-28c-8-24-18-32-42-32z" fill="#fffaf0"/><path d="M36 109h128v9c-22 2-33 12-41 34l-9 24H86l-9-24c-8-22-19-32-41-34z" fill="#1d4745"/><circle cx="100" cy="100" r="82" stroke="#17403e" stroke-width="25"/><path d="M59 29a82 82 0 0 1 82 0" stroke="#ffc23d" stroke-width="25"/><path d="M20 82a82 82 0 0 0 4 50M180 82a82 82 0 0 1-4 50" stroke="#2f6d69" stroke-width="25"/><circle cx="100" cy="100" r="43" fill="#fffaf0"/><circle cx="100" cy="100" r="38" fill="#0b6f6c"/></svg></div>
+  <div id="pedals" class="dr tc wh own"><div id="hand" class="big"><svg viewBox="0 0 24 24"><path d="M4 20C4 12 9 8 19 8M14 3l5 5-5 5M9 20c0-4 3-6 6-6"/></svg>Drift</div><div id="brake" class="ped big"><span id="brakeT">Brake</span></div><div id="gas" class="ped big">Gas</div></div>
   <div id="tags"></div>
   <div id="bubbles"></div>
   <button id="map" aria-label="Open the map"><canvas id="mini" width="224" height="224"></canvas></button>
@@ -179,12 +187,12 @@ claude-share { display: block; } #mates { min-width: 210px; min-height: 52px; pa
   <div id="card" hidden><i id="cardI"></i><div><strong id="cardN" class="big"></strong><small id="cardS"></small></div><button id="cardGo" class="big"></button><p id="cardP"></p></div>
   <button id="camBtn" class="dr tc" aria-label="Change the camera"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.500"/></svg></button>
   <button id="sayBtn" class="ol" aria-label="Say something"><svg viewBox="0 0 24 24"><path d="M4 5h16v11h-9l-5 4v-4H4zM8 9.500h8M8 12.500h5"/></svg></button>
-  <button id="invite" class="ol" hidden></button>
   <div id="feed" class="ol"></div>
   <div id="say" class="ol" hidden></div>
   <div id="purse"><div id="cash" class="big">$0</div><div id="gain" class="big"></div>
-    <div id="life" aria-label="Health"><svg class="fo" viewBox="0 0 24 24" style="fill:#ff5f3d;stroke:#fffaf0"><path d="M12 20.5C5 15.6 2.5 12 2.5 8.4 2.5 5.500 4.700 3.500 7.300 3.500c2 0 3.700 1.100 4.700 3 1-1.900 2.700-3 4.700-3 2.600 0 4.800 2 4.800 4.900 0 3.600-2.500 7.200-9.500 12.100z"/></svg><svg class="dr" viewBox="0 0 24 24"><path d="M3 16v-4l2-5h12l4 5v4zM3 12h18"/><circle cx="7.500" cy="17" r="2"/><circle cx="16.500" cy="17" r="2"/></svg><i><b id="hp"></b></i></div></div>
+    <div id="life" aria-label="Health"><svg class="fo" viewBox="0 0 24 24" style="fill:#ff5f3d;stroke:#fffaf0"><path d="M12 20.5C5 15.6 2.5 12 2.5 8.4 2.5 5.500 4.700 3.500 7.300 3.500c2 0 3.700 1.100 4.700 3 1-1.900 2.700-3 4.700-3 2.600 0 4.800 2 4.800 4.900 0 3.600-2.500 7.200-9.500 12.100z"/></svg><svg class="dr lock" viewBox="0 0 24 24"><path d="M5.500 11h13v9.500h-13zM8.500 11V7.500a3.500 3.500 0 0 1 7 0V11"/></svg><svg class="dr car" viewBox="0 0 24 24"><path d="M3 16v-4l2-5h12l4 5v4zM3 12h18"/><circle cx="7.500" cy="17" r="2"/><circle cx="16.500" cy="17" r="2"/></svg><i><b id="hp"></b></i></div></div>
   <button id="pauseBtn" class="btn-p" aria-label="Pause"><i></i><i></i></button>
+  <button id="fullBtn" class="tc" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
   <div id="side">
     <div id="loot" class="big" hidden><svg viewBox="0 0 24 24"><path d="M9 3h6l-1.500 4h-3zM10.500 7C5 10 3.500 14 3.500 17c0 3 2 4 8.500 4s8.500-1 8.500-4c0-3-1.500-7-7-10z"/></svg><b>$0</b></div>
     <div id="stars" hidden></div>
@@ -194,9 +202,7 @@ claude-share { display: block; } #mates { min-width: 210px; min-height: 52px; pa
   <div id="pop" class="big"></div>
   <div id="tip" class="off"></div>
 
-  <div id="wheel" class="dr tc wh own"><svg id="rim" viewBox="0 0 200 200"><circle cx="100" cy="100" r="82" stroke="#fffaf0" stroke-width="34" /><path d="M30 104h140v18c-24 0-34 8-42 32l-10 28h-36l-10-28c-8-24-18-32-42-32z" fill="#fffaf0"/><path d="M36 109h128v9c-22 2-33 12-41 34l-9 24H86l-9-24c-8-22-19-32-41-34z" fill="#1d4745"/><circle cx="100" cy="100" r="82" stroke="#17403e" stroke-width="25"/><path d="M59 29a82 82 0 0 1 82 0" stroke="#ffc23d" stroke-width="25"/><path d="M20 82a82 82 0 0 0 4 50M180 82a82 82 0 0 1-4 50" stroke="#2f6d69" stroke-width="25"/><circle cx="100" cy="100" r="43" fill="#fffaf0"/><circle cx="100" cy="100" r="38" fill="#0b6f6c"/></svg></div>
   <div id="speed" class="big dr"><b id="kmh">0</b><span>km/h</span></div>
-  <div id="pedals" class="dr tc wh own"><div id="hand" class="big"><svg viewBox="0 0 24 24"><path d="M4 20C4 12 9 8 19 8M14 3l5 5-5 5M9 20c0-4 3-6 6-6"/></svg>Drift</div><div id="brake" class="ped big"><span id="brakeT">Brake</span></div><div id="gas" class="ped big">Gas</div></div>
   <button id="exit" class="btn dr tc"><svg viewBox="0 0 24 24"><path d="M13 4H5v16h8M10 12h11M17 8l4 4-4 4"/></svg>Get out</button>
 
   <div id="stick" class="fo tc"><i></i></div>
@@ -216,6 +222,7 @@ claude-share { display: block; } #mates { min-width: 210px; min-height: 52px; pa
   <div id="how"></div>
   <button id="go" class="go big" disabled>Building the city</button>
   <button id="mates" hidden>Play with friends<small id="matesN"></small></button>
+  <button id="fullGo" hidden aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
 </div>
 <div id="online" class="sheet" hidden>
   <div role="dialog" aria-label="Play with friends">
@@ -234,6 +241,7 @@ claude-share { display: block; } #mates { min-width: 210px; min-height: 52px; pa
   <div role="dialog" aria-label="Paused">
     <h2 id="mTitle" class="big">Paused</h2>
     <button id="mResume" class="main big">Keep playing</button>
+    <p id="mCode" hidden>Room code <b class="big"></b></p>
     <ul id="who" hidden></ul>
     <button id="mFriends">Play with friends</button>
     <button id="mFights" hidden></button>
@@ -243,6 +251,7 @@ claude-share { display: block; } #mates { min-width: 210px; min-height: 52px; pa
     <button id="mQuit" hidden>Give the job back</button>
     <button id="mCars">Car shop: buy and drive</button>
     <button id="mRoad">Back to the road with a fresh car</button>
+    <button id="mFull" hidden></button>
     <button id="mSteer"></button>
     <button id="mGas"></button>
     <button id="mCam"></button>
@@ -1292,8 +1301,13 @@ function makePlan(seed) {
     const add = (kind, n, best, gap) => { let b = null, bs = -1e9; for (const q of c) { if (used.includes(q)) continue; const near = used.length ? min(...used.map(u => hypot(u[2] - q[2], u[3] - q[3]))) : 400, s = min(near, gap) - abs(hypot(q[2] - S[0], q[3] - S[1]) - best) * (best < 500 ? 1 : 0.12) + q[4] * 90; if (s > bs) { bs = s; b = q; } } if (b) { used.push(b); P.spots.set(b[0] * 100 + b[1], { kind, n, x: b[2], z: b[3] }); } };
     add('bank', 0, 260, 200); add('gems', 3, 360, 240); add('police', 6, 420, 200); add('bank', 1, 900, 520); add('hospital', 7, 480, 200); add('bank', 2, 900, 520); add('gems', 4, 900, 420);
   }
-  // your own house: on the beach, close to the start
-  { const a = [1, -1, 2, -2, 3, -3, 4, -4].map(d => aS + d).find(a => a !== aP && beachA.includes(a)), [i, j] = place(a === undefined ? aS : a, 0), k = (P.sea + 2) % 4, F = frame(P.rect[i][j], k), A = F.L / 2; if (a !== undefined) P.home = { i, j, k, key: i * 100 + j, x: F.X(A + 1, 9.6), z: F.Z(A + 1, 9.6), gx: F.X(A - 8.8, 12.2), gz: F.Z(A - 8.8, 12.2), ox: F.X(A - 8.8, 6.4), oz: F.Z(A - 8.8, 6.4), th: F.out, pad: F.rc(A - 16, 0, A + 15, 32) }; }
+  // your own house: on the beach, close to the start. Playing with friends everybody gets one, left and right of the first.
+  // The number of a house is the colour of the player who lives in it, so all phones agree without asking.
+  P.homes = []; P.homeAt = new Map(); P.mine = 0; for (let d = 1; d < 24 && P.homes.length < (Net.on ? TEAM.length : 1); d++) for (const q of [d, -d]) {
+    const a = aS + q; if (a === aP || a < 0 || P.homes.length >= (Net.on ? TEAM.length : 1)) continue; const [i, j] = place(a, 0), R = P.rect[i] && P.rect[i][j], k = (P.sea + 2) % 4; if (!R || P.cell[i][j] !== T.BEACH || !R.sea[P.sea] || !R.road[k] || R.road[k].kind === 'dirt') continue; const F = frame(R, k), A = F.L / 2; if (F.L < 60 || F.D < 60) continue;
+    const H = { n: P.homes.length, i, j, k, key: i * 100 + j, x: F.X(A + 1, 9.6), z: F.Z(A + 1, 9.6), gx: F.X(A - 8.8, 12.2), gz: F.Z(A - 8.8, 12.2), ox: F.X(A - 8.8, 6.4), oz: F.Z(A - 8.8, 6.4), th: F.out, pad: F.rc(A - 16, 0, A + 15, 32) }; P.homes.push(H); P.homeAt.set(H.key, H);
+  }
+  Object.defineProperty(P, 'home', { get() { return this.homes[this.mine] || this.homes[0]; } }); // mine
   P.names[T.PLAZA] = P.names[T.STRIP]; P.names[T.SITE] = P.names[T.MID]; P.names[T.WATER] = r.pick(['Slow River', 'Big Gulp River', 'River Sideways', 'Lazy River']);
   return P;
 }
@@ -1351,7 +1365,7 @@ function terrainAt(i, j, x, z) {
   if (R.mix[0] && !R.sea[0]) mixd = min(mixd, z - R.z0); if (R.mix[1] && !R.sea[1]) mixd = min(mixd, R.x1 - x);
   if (R.mix[2] && !R.sea[2]) mixd = min(mixd, R.z1 - z); if (R.mix[3] && !R.sea[3]) mixd = min(mixd, x - R.x0);
   if (mixd < 12) h = lerp(0.02, h, smooth(0, 12, mixd));
-  if (plan.home && plan.home.i === i && plan.home.j === j) { const q = plan.home.pad; h = lerp(0.04, h, smooth(0, 8, hypot(max(q[0] - x, 0, x - q[2]), max(q[1] - z, 0, z - q[3])))); } // level ground for the house
+  const own = plan.homeAt && plan.homeAt.get(i * 100 + j); if (own) { const q = own.pad; h = lerp(0.04, h, smooth(0, 8, hypot(max(q[0] - x, 0, x - q[2]), max(q[1] - z, 0, z - q[3])))); } // level ground for the house
   return lerp(-2.6, h, smooth(-2, 17, sea));
 }
 function heightGrid(i, j) {
@@ -2167,8 +2181,8 @@ function scatter(C, r, R, n, pick, o = {}) {
 
 FILL[T.BEACH] = function* (C, r, R) {
   landMesh(C, C.i, C.j); yield;
-  const back = (plan.sea + 2) % 4, F = frame(R, back), isStart = plan.start[0] === C.i && plan.start[1] === C.j, isPier = plan.pier && plan.pier[0] === C.i && plan.pier[1] === C.j, isHome = plan.home && plan.home.key === C.key;
-  if (isHome) beachHouse(C, r, F);
+  const back = (plan.sea + 2) % 4, F = frame(R, back), isStart = plan.start[0] === C.i && plan.start[1] === C.j, isPier = plan.pier && plan.pier[0] === C.i && plan.pier[1] === C.j, isHome = plan.homeAt.has(C.key);
+  if (isHome) beachHouse(C, r, F, plan.homeAt.get(C.key));
   const Y = (a, b) => groundAt(F.X(a, b), F.Z(a, b)).h;
   const put = (n, a, b, ry, o = {}) => { const y = Y(a, b); if (y < -0.3 || !freeSpot(C, F.X(a, b), F.Z(a, b), 1)) return; C.put(n, F.X(a, b), F.Z(a, b), ry, Object.assign({ y }, o)); };
   if (R.road[back]) {
@@ -2456,8 +2470,9 @@ function civicHouse(C, r, b, k, sp) {
 }
 
 // Your own place: garage on the left, a living room behind big windows, a terrace on the roof and a pool towards the sea
-function beachHouse(C, r, F) {
-  const A = F.L / 2, y = 0.14, k = F.k, white = 0xfff8ea, teal = 0x2fa7a0, coral = 0xff6b4a, wood = 0xc98f52, B = (a0, b0, a1, b1, y0, y1, bot = true) => { const q = F.rc(A + a0, b0, A + a1, b1); WB.box(q[0], y0, q[1], q[2], y1, q[3], false, bot); return q; }, fl = (a0, b0, a1, b1, h) => GB.flat(...F.rc(A + a0, b0, A + a1, b1), h), put = (n, a, b, ry, o) => C.put(n, F.X(A + a, b), F.Z(A + a, b), ry, Object.assign({ y }, o));
+function beachHouse(C, r, F, H) {
+  // with friends the roof and the door have the colour of the player who lives here
+  const many = plan.homes.length > 1, A = F.L / 2, y = 0.14, k = F.k, white = 0xfff8ea, teal = 0x2fa7a0, coral = many ? TEAM[H.n] : 0xff6b4a, wood = 0xc98f52, B = (a0, b0, a1, b1, y0, y1, bot = true) => { const q = F.rc(A + a0, b0, A + a1, b1); WB.box(q[0], y0, q[1], q[2], y1, q[3], false, bot); return q; }, fl = (a0, b0, a1, b1, h) => GB.flat(...F.rc(A + a0, b0, A + a1, b1), h), put = (n, a, b, ry, o) => C.put(n, F.X(A + a, b), F.Z(A + a, b), ry, Object.assign({ y }, o));
   let q = F.rc(A - 15, 6.4, A + 14, 31); GB.c(0xf6e8cc, 1, 2).f(); GB.box(q[0], -0.6, q[1], q[2], y, q[3]); C.solid(...q, y, -1);
   GB.c(0xd2c8b8, 1, 7); fl(-12.4, 0.2, -5.2, 12.4, y + 0.012); GB.c(0xfffaf0, 1, 8); fl(-0.3, 6.4, 2.3, 9.9, y + 0.012); GB.c(C_WOOD, 1, k & 1 ? 4 : 3); fl(-4.6, 22, 13, 30.4, y + 0.012);
   // garage: three walls, a floor and a roof you can jump onto
@@ -2477,7 +2492,8 @@ function beachHouse(C, r, F) {
   GB.c(0xfffaf0, 1, 2).f(); fl(-1.4, 23.6, 8.4, 29.6, y + 0.03); GB.c(0x4fd3e0, 1, 10).f(0.6); fl(-0.7, 24.3, 7.7, 28.9, y + 0.05); GB.f(); q = F.rc(A - 0.7, 24.3, A + 7.7, 28.9); C.zones.push({ x0: q[0], z0: q[1], x1: q[2], z1: q[3], s: SURF.water }); C.lamp((q[0] + q[2]) / 2, (q[1] + q[3]) / 2, 9, 0x4fe0ee, 0.8);
   put('parasol', 10.8, 25, F.out + PI, { t: 0xff9f8a }); put('parasol', -3, 27.4, F.out + PI, { t: 0x9fe8e4 }); for (const [n, a, b, s] of [['palm2', -14.2, 9, 1.05], ['palm', 12.6, 8.6, 1], ['palm2', 12.9, 28.6, 1.1], ['palm', -14, 24, 0.95], ['palm', -11.4, 28.8, 1.05]]) put(n, a, b, r() * 6, { s }); for (const a of [5.6, 9.3]) put('hedge', a, 8.2, F.out, { t: 0xe0ffe8 }); put('mailbox', 3.4, 7.2, F.out, { t: 0xffc0b0 }); put('board2', 11.8, 12.2, F.out, {}); put('flamingo', -2.6, 7.8, F.out + 0.5); put('flamingo', -3.5, 8.6, F.out - 0.4);
   // the garage door itself is drawn every frame, because it moves
-  const [gx, gz] = [plan.home.gx, plan.home.gz], n = F.rc(A - 12, 12.1, A - 5.6, 12.6); C.solid(...n, 3); C.gate = { solid: C.solids[C.solids.length - 1], x: gx, z: gz, nx: FN[k][0], nz: FN[k][1], ry: F.out, w: 6.4, h: 2.75, y, k: 0, room: F.rc(A - 12.4, 14.4, A - 5.2, 21) };
+  if (many) { WB.c(0x5b6472).f(); B(-3.9, 13, -3.7, 13.2, 7.75, 12.2); WB.c(coral).f(0.35); B(-3.7, 13.05, -1.2, 13.15, 10.6, 12.1); WB.c(0xfffaf0); B(-3.7, 13.03, -1.2, 13.17, 11.2, 11.5); WB.f(); }
+  const [gx, gz] = [H.gx, H.gz], n = F.rc(A - 12, 12.1, A - 5.6, 12.6); C.solid(...n, 3); C.gate = { solid: C.solids[C.solids.length - 1], x: gx, z: gz, nx: FN[k][0], nz: FN[k][1], ry: F.out, w: 6.4, h: 2.75, y, k: 0, n: H.n, room: F.rc(A - 12.4, 14.4, A - 5.2, 21) };
 }
 
 // ───────────────────────────── The city from above ─────────────────────────────
@@ -2989,7 +3005,7 @@ const People = {
     else if (R.road[n] && !R.road[n].br) { p.side = n; this.way(p); } else { p.dir = -p.dir; this.way(p); }
   },
   // everyone nearby runs from this point
-  scare(x, z, R, k = 1) { for (const p of this.list) { const d = hypot(p.x - x, p.z - z); if (d < R && !['fly', 'down', 'rise', 'clerk', 'still', 'hands', 'net', 'wait', 'board'].includes(p.state) && !p.cop) { if (p.state !== 'flee') { if (Math.random() < 0.3) p.talk(pickLine('scared'), 1.8); else if (Math.random() < 0.3) Snd.scream((p.id * 37 % 60) / 60, p.x, p.z); } if (p.seat) p.seat = null; p.set('flee', 5 + Math.random() * 5 * k); p.fx = x; p.fz = z; p.tilt = 0; p.lift = 0; } } },
+  scare(x, z, R, k = 1) { for (const p of this.list) { const d = hypot(p.x - x, p.z - z); if (d < R && !['fly', 'down', 'rise', 'clerk', 'still', 'hands', 'net', 'wait', 'board', 'mech'].includes(p.state) && !p.cop) { if (p.state !== 'flee') { if (Math.random() < 0.3) p.talk(pickLine('scared'), 1.8); else if (Math.random() < 0.3) Snd.scream((p.id * 37 % 60) / 60, p.x, p.z); } if (p.seat) p.seat = null; p.set('flee', 5 + Math.random() * 5 * k); p.fx = x; p.fz = z; p.tilt = 0; p.lift = 0; } } },
   near(x, z, R, f) { let b = null, bd = R; for (const p of this.list) { const d = hypot(p.x - x, p.z - z); if (d < bd && (!f || f(p))) { bd = d; b = p; } } return b; },
   update(dt, fx, fz, driving) {
     // keep the streets filled around the player
@@ -3013,7 +3029,7 @@ const People = {
         p.vy -= 22 * dt; p.x += p.vx * dt; p.z += p.vz * dt; p.y += p.vy * dt; if (s === 'fly') p.th += p.sp * dt * 0.35; p.tilt = 0; p.pose = s === 'fly' ? 'flail' : 'air'; const h = g(); this.block(p);
         if (p.y <= h && p.vy < 0) { p.y = h; if (s === 'dodge') { p.set('flee', 2 + Math.random() * 2); p.fx = p.x - p.vx; p.fz = p.z - p.vz; } else { if (p.vy < -5) { p.vy *= -0.35; p.vx *= 0.5; p.vz *= 0.5; } else { p.set('down', p.out ? 6 : 1.9 + Math.random() * 1.6); p.pose = 'lie'; p.tilt = 0; } } }
       } else if (s === 'down') { p.pose = 'lie'; p.tilt = p.lift = 0; p.run = 0; const f = exp(-6 * dt); p.vx *= f; p.vz *= f; p.x += p.vx * dt; p.z += p.vz * dt; if (Math.random() < dt * 5) FX.add(p.x + (Math.random() - 0.5), p.y + 0.9, p.z + (Math.random() - 0.5), 0, 0.6, 0, 0.7, 0.14, 0.1, 0, 0xffe27a, 0.9, p.y); if (p.st <= 0) { if (p.out) { p.gone = true; FX.burst(p.x, p.y + 0.4, p.z, 14, { c: [0xffffff, 0xe8edf0, 0x9fb4d0], s: 0.4, s1: 0.9, g: -1, up: 1.6, v: 1.6, life: 0.8, r: 0.5, floor: p.y }); } else p.set('rise', 0.9); } }
-      else if (s === 'rise') { p.pose = 'getup'; if (p.st <= 0) { p.pose = ''; if (p.cop) p.set('chase'); else if (p.base === 'clerk') p.set('home', 8); else if (p.base === 'wait') p.set('wait', 1e6); else if (Math.random() < 0.35) { p.set('angry', 2.6); } else { p.set('flee', 4 + Math.random() * 4); const q = Player; p.fx = q.x; p.fz = q.z; } } }
+      else if (s === 'rise') { p.pose = 'getup'; if (p.st <= 0) { p.pose = ''; if (p.cop) p.set('chase'); else if (p.base === 'clerk') p.set('home', 8); else if (p.base === 'wait' || p.base === 'mech') p.set(p.base, 1e6); else if (Math.random() < 0.35) { p.set('angry', 2.6); } else { p.set('flee', 4 + Math.random() * 4); const q = Player; p.fx = q.x; p.fz = q.z; } } }
       else if (s === 'angry') { p.pose = 'fist'; p.run = damp(p.run, 0, 8, dt); this.face(p, Player.x, Player.z, dt); if (p.st <= 0) { p.set('flee', 4); p.fx = Player.x; p.fz = Player.z; } }
       else if (s === 'flee' && Inside.on) { if (p.go(INX, Inside.D / 2 - 0.7, 5, dt)) p.gone = true; this.block(p); if (p.st <= 0) this.rest(p); }
       else if (s === 'flee') { const a = atan2(p.x - p.fx, p.z - p.fz) + sin(p.id * 7.3) * 0.7; p.go(p.x + sin(a) * 6, p.z + cos(a) * 6, 5 + (p.id % 5) * 0.2, dt); this.block(p); p.y = damp(p.y, g(), 14, dt); if (p.st <= 0) { if (p.cell) { p.set('walk'); this.way(p); } else { p.set('walk'); p.wx = p.x; p.wz = p.z; } } }
@@ -3026,6 +3042,7 @@ const People = {
       else if (s === 'home') { if (p.go(p.home[0], p.home[1], 1.8, dt) || p.st <= 0) this.rest(p); }
       else if (s === 'idle') { p.pose = p.say > 0 ? 'talk' : ''; p.run = damp(p.run, 0, 8, dt); p.turnT = (p.turnT || 3) - dt; if (p.turnT < 0) { p.turnT = 2 + Math.random() * 5; p.aimTh = p.th + (Math.random() - 0.5) * 2.6; } if (p.aimTh !== undefined) p.th += clamp(angDiff(p.th, p.aimTh), -2 * dt, 2 * dt); }
       else if (s === 'wait') { p.pose = p.say > 0 ? 'talk' : p.t % 3.6 < 1.5 ? 'cheer' : ''; p.run = damp(p.run, 0, 8, dt); this.face(p, Player.px(), Player.pz(), dt); }
+      else if (s === 'mech') Mechanic.move(p, dt);
       else if (s === 'dance') { p.pose = 'dance'; p.th += sin(p.t * 1.7 + p.id) * dt; }
       else if (s === 'fight') this.fight(p, dt);
       else if (s === 'call') { p.pose = 'call'; p.run = damp(p.run, 0, 8, dt); this.face(p, Player.x, Player.z, dt); if (p.st <= 0) { Crime.called(p); p.set('flee', 5); p.fx = Player.x; p.fz = Player.z; } }
@@ -3520,11 +3537,13 @@ class Car {
       // ── engine and brakes
       this.boost = max(0, this.boost - dt);
       const top = S.top * sTop * (this.boost > 0 ? 1.24 : 1) * (1 - 0.1 * this.drift) * (this.hp < S.hp * 0.25 ? 0.75 : 1), gas = this.power * (inp.hand ? 0.35 : 1);
-      if (inp.brake) {
-        if (vf > 0.6) { vf = max(0, vf - S.brake * sqrt(sGrip) * dt); this.stopT = 0; }
-        else { this.stopT += dt; if (this.stopT > 0.14 || !skill || vf < -0.5) vf = max(-S.rev, vf - S.acc * (this.rescue > 0 ? 1.1 : 0.75) * dt); else vf = 0; }
+      if (inp.park) { this.stopT = 0; vf = approach(vf, 0, S.brake * sqrt(sGrip) * dt); }
+      else if (inp.brake) {
+        // from speed the car stops first and stands for a moment. Pressed again, or when it already stands, it backs up at once
+        if (vf > 0.6) { vf = max(0, vf - S.brake * sqrt(sGrip) * dt); this.stopT = 0; if (vf > 1) this.halt = true; }
+        else { this.stopT += dt; if (this.stopT > (this.halt && (skill || inp.assist) ? 0.42 : skill ? 0.05 : 0) || vf < -0.5) { this.halt = false; this.back = true; vf = max(-S.rev, vf - S.acc * (this.rescue > 0 ? 1.1 : 0.75) * dt); } else vf = 0; }
       } else if (gas > 0.02) { this.stopT = 0; if (vf < 0) vf = min(vf + S.brake * dt, max(vf, 0.1)); else if (vf < top) vf += (S.acc * gas * (1 - (vf / top) ** 2.4) + (this.boost > 0 ? 22 : 0)) * dt; else vf -= (vf - top) * 1.5 * dt; }
-      else { vf -= vf * 0.4 * dt; vf = approach(vf, 0, (this.driver || this.mode === 'player' ? 1.8 : 6) * dt); }
+      else { vf -= vf * 0.4 * dt; vf = approach(vf, 0, (vf < 0 && this.back ? 11 : this.driver || this.mode === 'player' ? 1.8 : 6) * dt); } if (!inp.brake) this.halt = false; if (vf > -0.2) this.back = false; // let go of reverse and it stops
       if (inp.hand) vf *= exp(-0.65 * dt); if (this.wreck) vf = approach(vf, 0, 14 * dt);
       if (this.drift > 0.05 && this.boost <= 0) { const k = exp(-S.scrub * this.drift * sat(a * 1.3) * dt); vf *= k; vl *= k; }
       vf -= GRAV * 0.3 * this.slope * dt; if (this.wet) { vf *= exp(-1.2 * dt); vl *= exp(-1.2 * dt); }
@@ -4007,7 +4026,8 @@ const Player = {
     const g = new GeoBuilder(30); g.c(0xffffff).f(1, 0, 1); g.cbox(0, -0.5, 0, 1, 1, 1, false, true); const b = this.beams = new THREE.InstancedMesh(g.build(), new THREE.MeshBasicMaterial({ color: 0xfff0b0 }), 24); b.count = 0; b.frustumCulled = false; b.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(b); this.shots = [];
     const s = store.get('save', null); if (s) { this.money = clamp(s.money | 0, 0, 9999999); Inv.load(s.slots); this.outfit = clamp(s.outfit | 0, 0, OUTFITS.length - 1); } Home.load(); if (!Home.own.includes(this.outfit)) Home.own.push(this.outfit); this.look = playerLook(max(0, Net.face), this.outfit);
   },
-  save() { store.set('save', { money: this.money, slots: Inv.slots, outfit: this.outfit }); },
+  // the car that is mine and not in the garage is written down as well: next time it waits there
+  save() { store.set('save', { money: this.money, slots: Inv.slots, outfit: this.outfit }); const v = this.mode === 'car' ? !this.ride && this.car : this.last; store.set('out', v && !v.gone && v.mode !== 'net' && Home.worthIt(v) ? Home.slip(v) : null); },
   earn(n) { n = round(n); if (!n) return; this.money = max(0, this.money + n); Hud.money(n); this.saveT = 1.5; },
   showItem() { const I = ITEMS[Inv.cur.id]; this.item.geometry = I.geo; },
   get armed() { const k = ITEMS[Inv.cur.id].kind; return k === 'gun' || k === 'launcher'; },
@@ -4051,7 +4071,7 @@ const Player = {
   // behind the wheel now
   take(v, quiet) {
     if (v.mate) { this.board(v); return; } if (v.mode === 'net' && !Net.adopt(v)) return; v.ep = ((v.ep | 0) + 1) & 63; v.driver = null; Wanted.swap(v); if (!v.mine) Crime.seen('theft', v.x, v.z, 5);
-    if (v.key) plan.gone.add(v.key); if (v.mode === 'lane' || v.mode === 'sleep') Traffic.hit(v, null, 0); v.mode = 'player'; v.moved = true; v.mine = true; v.siren = false; v.keep = false; this.car = v; this.mode = 'car'; if (v.spec.two) v.flip = v.flipV = 0; v.safe = v.safe || { x: v.x, z: v.z, th: v.th }; acc = 0; Input.car = v; v.cand.length = 0; if (isBoat(v)) { v.vyS = 0; v.low = 0; } else v.y = groundAt(v.x, v.z).h; v.gh = v.y; this.item.visible = false; if (!quiet) { Snd.ignite(v); FX.burst(v.x - sin(v.th) * (v.spec.L / 2), v.y + 0.35, v.z - cos(v.th) * (v.spec.L / 2), 6, { c: [0xb9b6b0, 0xd8d5cf], s: 0.25, s1: 0.8, g: 0, up: 0.8, v: 1, life: 0.7, floor: v.y }); v.hvv += 1.2; Hud.tip(v.spec.name, 1.8); } Act.cur = null; Hud.mode(); Cam.swap();
+    if (v.key) plan.gone.add(v.key); if (v.mode === 'lane' || v.mode === 'sleep') Traffic.hit(v, null, 0); v.mode = 'player'; v.moved = true; v.mine = true; v.siren = false; v.keep = false; this.car = v; this.mode = 'car'; if (v.spec.two) v.flip = v.flipV = 0; v.safe = v.safe || { x: v.x, z: v.z, th: v.th }; acc = 0; Input.car = v; v.cand.length = 0; if (isBoat(v)) { v.vyS = 0; v.low = 0; } else v.y = groundAt(v.x, v.z).h; v.gh = v.y; this.item.visible = false; if (!quiet) { Snd.ignite(v); FX.burst(v.x - sin(v.th) * (v.spec.L / 2), v.y + 0.35, v.z - cos(v.th) * (v.spec.L / 2), 6, { c: [0xb9b6b0, 0xd8d5cf], s: 0.25, s1: 0.8, g: 0, up: 0.8, v: 1, life: 0.7, floor: v.y }); v.hvv += 1.2; const own = v.deed, text = Mechanic.sit(v); Hud.tip(text, text.length > 30 ? 3.2 : 1.8); if (own !== v.deed) Hud.health(); } else Mechanic.sit(v); Act.cur = null; Hud.mode(); Cam.swap();
   },
   // along for the ride in a friend's car
   board(v) { this.ride = v.mate; this.car = v; this.mode = 'car'; Input.car = v; this.item.visible = false; this.target = null; Hud.tip('Riding with ' + v.mate.name, 2.4); Act.cur = null; Hud.mode(); Cam.swap(); },
@@ -4068,7 +4088,7 @@ const Player = {
     Cam.fyaw = v.th; Cam.fpitch = 0.24; this.showItem(); Hud.mode(); Cam.swap();
   },
   // thrown out of a burning wreck
-  eject() { this.seq = null; const v = this.car, s = sin(v.th), c = cos(v.th); this.leave(v, v.x + c * 2, v.z - s * 2, max(v.y, SEA_Y) + 0.3); this.last = null; this.throwBy(c * 7 + v.vx * 0.4, 8, -s * 7 + v.vz * 0.4); this.hurt(38); },
+  eject() { this.saveT = 0.1; this.seq = null; const v = this.car, s = sin(v.th), c = cos(v.th); this.leave(v, v.x + c * 2, v.z - s * 2, max(v.y, SEA_Y) + 0.3); this.last = null; this.throwBy(c * 7 + v.vx * 0.4, 8, -s * 7 + v.vz * 0.4); this.hurt(38); },
   // off the motorbike
   thrown(hit) { const v = this.car, s = sin(v.th), c = cos(v.th), x = v.x, z = v.z; v.flipV = v.flipV || (Math.random() < 0.5 ? -1 : 1) * 5; this.leave(v, x, z, v.y + 0.8); this.last = v; v.keep = true; this.throwBy(v.vx * 0.75 + s * min(7, hit * 0.4), 4 + min(5, hit * 0.18), v.vz * 0.75 + c * min(7, hit * 0.4)); this.hurt(min(30, hit * 1.1)); Snd.bonk(x, z); Hud.pop('Off the bike', '', false); },
   // the car went under: up to the surface
@@ -4221,19 +4241,19 @@ const OUTFITS = [
   { name: 'Flamingo league', price: 120, look: { shirt: 0xff7fa8, stripe: 0xffffff, pants: 0x35506e, hat: 1, hatC: 0xff7fa8, jacket: 0, sleeves: false, glasses: 0 } }, { name: 'Harbour hand', price: 70, look: { shirt: 0xf3a14b, stripe: 0xf7f7e8, pants: 0x4b5d6e, hat: 1, hatC: 0xffc53d, jacket: 0, sleeves: true, glasses: 0 } }
 ];
 const Inside = {
-  on: false, objs: [], chunk: { solids: [], items: [], zones: [], lamps: [], ready: true, i: 0, j: 0, key: -1 }, doorOut: null, spots: [], W: 14, D: 11, H: 4.3, t: 0,
+  on: false, house: null, guest: null, objs: [], chunk: { solids: [], items: [], zones: [], lamps: [], ready: true, i: 0, j: 0, key: -1 }, doorOut: null, spots: [], W: 14, D: 11, H: 4.3, t: 0,
   B: new GeoBuilder(16000, true), G: new GeoBuilder(400), P: [new GeoBuilder(30000), ...[0, 1, 2, 3, 4].map(() => new GeoBuilder(9000))], SB: new GeoBuilder(3000), part: null, // furniture in the middle, what hangs on each wall, and a wall across the room
 
   enter(door, spawn) {
-    if (this.on || Game.busy) return; if (door.kind === 'mine' && !Home.mayHide()) return; const P = Player; P.act = P.actLen = 0.36; P.actPose = 'door'; P.actTh = atan2(-door.nx, -door.nz); P.pn++; Game.fade(() => this.go(door, spawn));
+    if (this.on || Game.busy) return; if (door.kind === 'mine') { const H = Home.at(door); if (!Home.isMine(H) && !Home.owner(H)) { Snd.no(); Hud.tip('Nobody lives here yet. The next friend who joins moves in', 3); return; } if (!Home.mayHide()) return; } const P = Player; P.act = P.actLen = 0.36; P.actPose = 'door'; P.actTh = atan2(-door.nx, -door.nz); P.pn++; Game.fade(() => this.go(door, spawn));
   },
   go(door, spawn) {
-      Player.seq = null; Player.scale = 1; Player.pt = -1; Player.pend = Player.dash = null; this.door = door; this.on = true; city.visible = false; Net.rest(); People.clear(); this.build(door.kind, door.name, door.seed); Player.x = INX + (spawn ? spawn.x : 0); Player.z = spawn ? spawn.z : this.D / 2 - 2.6; Player.y = 0; Player.th = spawn ? spawn.th : PI; Player.vx = Player.vz = Player.vy = 0; Player.air = false; Player.run = 0; Cam.fyaw = Player.th; Cam.fpitch = 0.2; Cam.jump = true; Fleet.near.length = 0; for (const v of Fleet.list) if (v.mode === 'show') Fleet.near.push(v); rockets.length = 0; if (door.kind === 'mine') Home.arrive(); Hud.mode(); Hud.place(door.name); Snd.bell();
+      Player.seq = null; Player.scale = 1; Player.pt = -1; Player.pend = Player.dash = null; this.door = door; this.house = door.kind === 'mine' ? Home.at(door) || null : null; this.guest = Home.owner(this.house); this.on = true; city.visible = false; Net.rest(); People.clear(); this.build(door.kind, door.name, door.seed); Player.x = INX + (spawn ? spawn.x : 0); Player.z = spawn ? spawn.z : this.D / 2 - 2.6; Player.y = 0; Player.th = spawn ? spawn.th : PI; Player.vx = Player.vz = Player.vy = 0; Player.air = false; Player.run = 0; Cam.fyaw = Player.th; Cam.fpitch = 0.2; Cam.jump = true; Fleet.near.length = 0; for (const v of Fleet.list) if (v.mode === 'show') Fleet.near.push(v); rockets.length = 0; if (door.kind === 'mine') Home.arrive(); Hud.mode(); Hud.place(door.kind === 'mine' ? Home.title(door) : door.name); Snd.bell();
       if (Police.seenT < 1.2 && Wanted.stars) this.raid = 7; else this.raid = 0;
   },
   leave(fast) {
     const go = () => {
-      const d = this.door; this.on = false; city.visible = true; renderer.setClearColor(0xbfeaf0, 1); for (const o of this.objs) { scene.remove(o); o.geometry.dispose(); } this.objs.length = 0; this.alarmT = 0; this.part = null; for (const v of Fleet.list.slice()) if (v.mode === 'show') Fleet.remove(v); Heist.left(); People.clear(); this.chunk.solids.length = 0; this.spots.length = 0; lampsDirty = true; Debris.clear(); Cash.list.length = 0;
+      const d = this.door; this.on = false; this.house = this.guest = null; city.visible = true; renderer.setClearColor(0xbfeaf0, 1); for (const o of this.objs) { scene.remove(o); o.geometry.dispose(); } this.objs.length = 0; this.alarmT = 0; this.part = null; for (const v of Fleet.list.slice()) if (v.mode === 'show') Fleet.remove(v); Heist.left(); People.clear(); this.chunk.solids.length = 0; this.spots.length = 0; lampsDirty = true; Debris.clear(); Cash.list.length = 0;
       if (fast !== true) { Player.x = d.x + d.nx * 1.3; Player.z = d.z + d.nz * 1.3; Player.y = groundAt(Player.x, Player.z).h; Player.th = atan2(d.nx, d.nz); Player.vx = Player.vz = Player.vy = 0; Cam.fyaw = Player.th; Cam.jump = true; } Shop.close(); Hud.mode(); Snd.door();
     }; if (fast === true) go(); else Game.fade(go);
   },
@@ -4399,39 +4419,86 @@ const Heist = {
 };
 
 // ── Your own house ──
-const CAR_PRICE = { prune: 160, sedan: 320, cab: 380, breadbox: 480, mudhen: 620, thunderpeach: 900, patrol: 1400, bus: 1100, zesty: 2600, kiwi: 1500, sundae: 1000, cousin: 900, maxi: 2300, flea: 700, wasp: 800, overkill: 2400, piggy: 2600, story: 1400, ouch: 1000, freeze: 700, mover: 900, stinker: 600, argue: 3400, salty: 900 };
+// What a car is worth is what the car shop asks for it. How it became yours: f a present, b bought in the shop, s stolen and unlocked by a mechanic
+const DEEDS = ['f', 'b', 's'], listPrice = id => (CAR_LIST.find(q => q[0] === id) || [0, 1500])[1], shade = (c, k) => (min(255, (c >> 16 & 255) * k) << 16) | (min(255, (c >> 8 & 255) * k) << 8) | min(255, (c & 255) * k);
 const PAINTS = [0xff5f3d, 0xffc23d, 0xc6f135, 0x3fb56b, 0x24c6dc, 0x2f6fd8, 0x7a4fd0, 0xff6fb5, 0xf6f3ea, 0x8b8f96, 0x23252e, 0x8a4a2f];
 // a car with better parts: engine, tyres, armour, each from 0 to 3
 function tuned(id, up) { const S = CARS[id], [e = 0, g = 0, a = 0] = up || []; if (!e && !g && !a) return S; return Object.assign(Object.create(S), { top: S.top * (1 + 0.055 * e), acc: S.acc * (1 + 0.11 * e), grip: S.grip * (1 + 0.08 * g), driftGrip: S.driftGrip * (1 + 0.05 * g), brake: S.brake * (1 + 0.08 * g), hp: S.hp * (1 + 0.35 * a), mass: S.mass * (1 + 0.05 * a), up: [e, g, a] }); }
 const Home = {
   cars: [], safe: 0, own: [0], count: 0, tipT: 0, fridge: 0,
-  load() { const s = store.get('home', null); if (!s) return; this.safe = clamp(s.safe | 0, 0, 9999999); if (Array.isArray(s.own)) this.own = [0, ...s.own.filter(n => n > 0 && n < OUTFITS.length)]; if (Array.isArray(s.cars)) this.cars = s.cars.filter(q => q && CARS[q.id] && CARS[q.id].L < 6.2).slice(0, 3).map(q => ({ id: q.id, c: q.c & 0xffffff, hp: clamp(+q.hp || 1, 0.1, 1), up: [0, 1, 2].map(k => clamp((q.up || [])[k] | 0, 0, 3)) })); },
-  save() { store.set('home', { safe: this.safe, own: this.own, cars: this.cars }); },
+  load() { this.read(store.get('home', null)); const n = this.cars.length, o = store.get('out', null); if (o && n < 3) { const L = this.list([o]); if (L.length && !(L[0].o === 'b' && this.cars.some(q => q.o === 'b' && q.id === L[0].id))) this.cars.push(L[0]); } if (o) { store.set('out', null); this.save(); } },
+  list(L) { return L.filter(q => q && CARS[q.id] && CARS[q.id].L < 6.2).slice(0, 3).map(q => ({ id: q.id, c: q.c & 0xffffff, hp: clamp(+q.hp || 1, 0.1, 1), up: [0, 1, 2].map(k => clamp((q.up || [])[k] | 0, 0, 3)), o: DEEDS.includes(q.o) ? q.o : 's' })); },
+  read(s) { if (!s) return; this.safe = clamp(s.safe | 0, 0, 9999999); if (Array.isArray(s.own)) this.own = [0, ...s.own.filter(n => n > 0 && n < OUTFITS.length)]; if (Array.isArray(s.cars)) this.cars = this.list(s.cars); },
+  save() { store.set('home', { safe: this.safe, own: this.own, cars: this.cars }); Net.house(); },
   mayHide() { if (!Wanted.stars || Police.seenT > 2.2) return true; Snd.no(); Hud.tip('They can see you! Shake them off first', 2.4); return false; },
-  arrive() { if (Wanted.stars) { Wanted.clear(true); Hud.tip('They drove right past', 2.6); } this.count = Bag.sum ? 0.7 : 0; if (Bag.sum && !this.told) Hud.tipT = 0.01; },
+  arrive() { if (Wanted.stars) { Wanted.clear(true); Hud.tip('They drove right past', 2.6); } this.count = Bag.sum && !Inside.guest ? 0.7 : 0; if (Inside.guest) { if (Bag.sum) Hud.tip('Your loot only counts in your own house', 3); return; } if (Bag.sum && !this.told) Hud.tipT = 0.01; },
+
+  // ── whose house is it? With friends everybody has an own one ──
+  at(door) { return plan.homeAt.get(floor(door.seed / 100)); }, isMine(H) { return !H || H.n === plan.mine; }, owner(H) { return H && !this.isMine(H) ? Net.mateAt(H.n) : null; },
+  title(door) { const H = this.at(door), m = this.owner(H); return this.isMine(H) ? 'Your house' : m ? m.name + '\'s house' : 'Empty house'; },
+  verb(door) { const H = this.at(door), m = this.owner(H); return this.isMine(H) ? plan.homes.length > 1 ? 'Go home' : 'Go in' : m ? 'Visit ' + m.name.split(' ')[0].slice(0, 10) : 'Empty house'; },
+  // a name plate over every door, so nobody has to guess
+  plate: [], plates(off) {
+    for (const H of plan.homes) {
+      let e = this.plate[H.n]; const m = this.owner(H), text = this.isMine(H) ? 'Your house' : m ? m.name + '\'s house' : ''; let on = !off && !!text && !Inside.on && hypot(H.x - Cam.x, H.z - Cam.z) < 78;
+      if (on) { _v1.set(H.x, 3.7, H.z).project(camera); if (_v1.z > 1 || abs(_v1.x) > 1.02 || abs(_v1.y) > 1.02) on = false; } if (!on) { if (e && !e.hidden) e.hidden = true; continue; }
+      if (!e) { e = this.plate[H.n] = document.createElement('div'); e.className = 'plate'; e.style.background = hex6(TEAM[H.n]); $('tags').append(e); } if (e.textContent !== text) { e.textContent = text; e.wd = 0; } if (e.hidden) { e.hidden = false; e.wd = 0; } if (!e.wd) e.wd = e.offsetWidth || 90;
+      e.style.transform = `translate(${((_v1.x + 1) / 2 * innerWidth - e.wd / 2).toFixed(1)}px,${((1 - _v1.y) / 2 * innerHeight - 26).toFixed(1)}px)`;
+    }
+  },
+  // the cars in my garage as a short text for the others, and back
+  pack() { return 'g' + this.cars.slice(0, 3).map(q => int64(CAR_IDS.indexOf(q.id), 1) + int64(q.c, 4) + int64(round(q.hp * 63), 1) + int64(q.up[0] + q.up[1] * 4 + q.up[2] * 16, 1)).join(''); },
+  unpack(str) { const L = []; if (typeof str !== 'string' || str[0] !== 'g') return L; try { const r = new Reader(str); r.i = 1; while (r.i + 7 <= str.length && L.length < 3) { const id = CAR_IDS[r.int(1)], c = r.int(4) & 0xffffff, hp = clamp(r.int(1) / 63, 0.1, 1), u = r.int(1); if (CARS[id] && CARS[id].L < 6.2) L.push({ id, c, hp, up: [u & 3, u >> 2 & 3, u >> 4 & 3] }); } } catch (e) { /* nonsense: an empty garage */ } return L; },
+  // the cars that stand in the garage: mine to drive and tune, a friend's to look at
+  park() {
+    for (const v of Fleet.list.slice()) if (v.mode === 'show') { if (Player.seq && Player.seq.v === v) Player.endSeq(); Fleet.remove(v); } const S = Inside.spots, g = Inside.guest, own = this.isMine(Inside.house), L = own ? this.cars : g ? g.cars || [] : []; for (let k = S.length - 1; k >= 0; k--) if (S[k].bay) S.splice(k, 1);
+    const spot = (x, z, r, label, act, icon, id) => S.push({ x: INX + x, z, r, label, act, icon, id, bay: 1 });
+    L.slice(0, 3).forEach((q, k) => {
+      const v = Fleet.add(q.id, INX + SLOT[k], 0.4, 0, q.c); v.spec = tuned(q.id, q.up); v.hp = q.hp * v.spec.hp; v.mode = 'show'; v.slot = k; v.guest = !own; v.y = v.gh = 0; v.still();
+      if (own) { spot(SLOT[k] + 1.75, 0.7, 1.35, 'Drive', () => Player.enter(v), 'car', 'drive' + k); spot(SLOT[k], -3.3, 1.45, 'Tune it up', () => this.tune(k), 'hand', 'tune' + k); }
+      else spot(SLOT[k] + 1.75, 0.7, 1.9, 'Look', () => this.admire(g, q), 'look', 'look' + k);
+    });
+    if (!L.length) spot(SLOT[1], 0.4, 2.4, own ? 'Your garage' : 'Empty garage', () => Hud.tip(own ? 'Drive your cars in here and they stay yours. A stolen one has to see a mechanic first' : (g ? g.name : 'Nobody') + ' has no car in here yet', 3.4), 'car', 'garage');
+    if (Inside.on) { Fleet.near.length = 0; for (const v of Fleet.list) if (v.mode === 'show') Fleet.near.push(v); }
+  },
+  admire(m, q) { const n = q.up[0] + q.up[1] + q.up[2]; Snd.click(); Hud.tip((m ? m.name + '\'s ' : '') + CARS[q.id].name + '. ' + (n ? `Engine ${q.up[0]}, tyres ${q.up[1]}, armour ${q.up[2]}` : 'Nothing done to it yet') + (q.hp < 0.6 ? '. Needs a repair' : ''), 3.2); },
+  // my friend put a car in or took one out while I am standing there
+  news(m) { if (Inside.on && Inside.guest === m) this.park(); },
   step(dt) { this.tipT = max(0, this.tipT - dt); this.fridge = max(0, this.fridge - dt); if (this.count > 0) { this.count -= dt; if (this.count <= 0) Bag.count(); } },
   // the garage door goes up when you drive towards it
   gate(G, dt) {
-    const P = Player, v = P.mode === 'car' && !P.ride && !Inside.on ? P.car : null; let want = 0; if (v && !v.wreck) {
-      const dx = v.x - G.x, dz = v.z - G.z, out = dx * G.nx + dz * G.nz, side = abs(dx * G.nz - dz * G.nx); if (out > -9 && out < 17 && side < 6.5) { const no = v.spec.L > 6.2 ? 'That will never fit in your garage' : this.cars.length > 2 ? 'Your garage is full. Take a car out first' : Wanted.stars && Police.seenT < 2.2 ? 'They can see you! Shake them off first' : ''; if (!no) want = v.speed < 22 ? 1 : 0; else if (out > 0 && out < 9 && this.tipT <= 0) { this.tipT = 6; Hud.tip(no, 2.6); } }
-      if (G.k > 0.6 && v.x > G.room[0] && v.x < G.room[2] && v.z > G.room[1] && v.z < G.room[3]) { this.driveIn(v); }
+    const own = G.n === plan.mine, P = Player, me = P.mode === 'car' && !P.ride && !Inside.on ? P.car : null, m = own ? null : Net.mateAt(G.n), at = v => { const dx = v.x - G.x, dz = v.z - G.z, out = dx * G.nx + dz * G.nz; return [out, abs(dx * G.nz - dz * G.nx)]; }; let want = 0;
+    if (me && !me.wreck) {
+      const [out, side] = at(me); if (out > -9 && out < 17 && side < 6.5) {
+        const S = me.spec, no = !own ? 'This is ' + (m ? m.name + '\'s garage' : 'an empty house') + '. Yours is on the map' : S.L > 6.2 ? 'That will never fit in your garage' : !me.deed ? 'This car is stolen. A mechanic has to unlock it first' : this.cars.length > 2 ? 'Your garage is full. Take a car out first' : me.deed === 'b' && this.cars.some(q => q.o === 'b' && q.id === S.id) ? 'This car is already in your garage' : Wanted.stars && Police.seenT < 2.2 ? 'They can see you! Shake them off first' : '';
+        if (!no) want = me.speed < 22 ? 1 : 0; else if (out > 0 && out < 9 && this.tipT <= 0) { this.tipT = 6; Hud.tip(no, 3); if (own && !me.deed && S.L <= 6.2) Mechanic.show(); }
+      }
+      if (own && G.k > 0.6 && me.x > G.room[0] && me.x < G.room[2] && me.z > G.room[1] && me.z < G.room[3]) { this.driveIn(me); }
     }
+    if (m && m.car && m.here && m.car.spec.L <= 6.2) { const [out, side] = at(m.car); if (out > -9 && out < 17 && side < 6.5 && m.car.speed < 22) want = 1; }
     if (want && G.k === 0) Snd.shutter(G.x, G.z); G.k = approach(G.k, want, dt / (want ? 0.75 : 1.3)); G.solid.top = G.k > 0.6 ? -5 : 3;
   },
   draw() {
-    if (Inside.on || !plan.home) return; const C = chunks.get(plan.home.key), G = C && C.ready && C.gate; if (!G || hypot(G.x - Cam.x, G.z - Cam.z) > 150) return;
-    const F = this.F || (this.F = new Float32Array(12)), c = cos(G.ry), s = sin(G.ry); F[0] = c; F[1] = 0; F[2] = s; F[3] = 0; F[4] = 1; F[5] = 0; F[6] = -s; F[7] = 0; F[8] = c; F[9] = G.x; F[10] = G.y; F[11] = G.z; const n = 5, h = G.h / n, up = smooth(0, 1, G.k) * G.h;
-    for (let i = 0; i < n; i++) { const y = i * h + up; if (y + h * 0.5 < G.h) Rig.box(F, 0, y + h / 2, -0.18, G.w, h - 0.04, 0.12, i === 3 ? 0xa6e6f2 : i % 2 ? 0x2b978f : 0x2fa7a0); else Rig.box(F, 0, G.h + 0.02, -0.3 - (y + h / 2 - G.h), G.w, 0.1, h - 0.04, 0x2fa7a0); }
+    if (Inside.on) return; for (const H of plan.homes) {
+      const C = chunks.get(H.key), G = C && C.ready && C.gate; if (!G || hypot(G.x - Cam.x, G.z - Cam.z) > 150) continue; const many = plan.homes.length > 1, c0 = many ? TEAM[H.n] : 0x2fa7a0, c1 = many ? shade(c0, 0.86) : 0x2b978f;
+      const F = this.F || (this.F = new Float32Array(12)), c = cos(G.ry), s = sin(G.ry); F[0] = c; F[1] = 0; F[2] = s; F[3] = 0; F[4] = 1; F[5] = 0; F[6] = -s; F[7] = 0; F[8] = c; F[9] = G.x; F[10] = G.y; F[11] = G.z; const n = 5, h = G.h / n, up = smooth(0, 1, G.k) * G.h;
+      for (let i = 0; i < n; i++) { const y = i * h + up; if (y + h * 0.5 < G.h) Rig.box(F, 0, y + h / 2, -0.18, G.w, h - 0.04, 0.12, i === 3 ? 0xa6e6f2 : i % 2 ? c1 : c0); else Rig.box(F, 0, G.h + 0.02, -0.3 - (y + h / 2 - G.h), G.w, 0.1, h - 0.04, c0); }
+    }
   },
+  // what is written down about a car
+  slip(v) { return { id: v.spec.id, c: v.paint, hp: clamp(v.hp / v.spec.hp, 0.1, 1), up: v.spec.up || [0, 0, 0], o: v.deed || 's' }; },
+  // a car that is really yours is never lost: when you suddenly sit in another one, it waits in your garage
+  worthIt(v) { return !!v.deed && !v.wreck && !v.sunk && (v.deed !== 'f' || !!v.spec.up) && !v.spec.boat && v.spec.L <= 6.2; },
+  rescue(v) { if (!v || v.gone || !this.worthIt(v) || this.cars.length > 2 || v.deed === 'b' && this.cars.some(q => q.o === 'b' && q.id === v.spec.id)) return ''; this.cars.push(this.slip(v)); v.deed = ''; this.save(); return 'Your ' + v.spec.name + ' waits in your garage'; },
   driveIn(v) {
     if (Game.busy || Player.ko) return; v.vx *= 0.2; v.vz *= 0.2; Game.fade(() => {
-      const P = Player, C = chunks.get(plan.home.key), door = C && C.doors.find(d => d.kind === 'mine'); if (P.car !== v || !door) return; const k = this.cars.length; this.cars.push({ id: v.spec.id, c: v.paint, hp: clamp(v.hp / v.spec.hp, 0.1, 1), up: v.spec.up || [0, 0, 0] }); P.leave(v, v.x, v.z, v.y); P.last = null; Fleet.remove(v); Inside.go(door, { x: SLOT[k] + 1.9, z: 0.9, th: PI / 2 }); this.save(); Snd.door();
+      const P = Player, C = chunks.get(plan.home.key), door = C && C.doors.find(d => d.kind === 'mine'); if (P.car !== v || !door) return; const k = this.cars.length; this.cars.push(this.slip(v)); P.leave(v, v.x, v.z, v.y); P.last = null; Fleet.remove(v); Inside.go(door, { x: SLOT[k] + 1.9, z: 0.9, th: PI / 2 }); this.save(); P.save(); Snd.door();
     });
   },
   // sitting in one of the parked cars: out onto the road
   driveOut(v) {
     const k = v.slot, H = plan.home; if (Game.busy) return; Player.item.visible = false; Snd.ignite(); Game.fade(() => {
-      const q = this.cars.splice(k, 1)[0], P = Player; v.mode = 'loose'; Inside.leave(true); for (const o of Fleet.list.slice()) if (o !== v && hypot(o.x - H.ox, o.z - H.oz) < 8) Fleet.remove(o); const hp = v.hp; v.reset(H.ox, H.oz, H.th); v.hp = hp; v.mine = v.moved = true; P.x = H.ox; P.z = H.oz; P.y = v.y; P.seq = null; P.scale = 1; P.take(v, true); Cam.snap(v); this.save(); Hud.tip(v.spec.name, 1.8);
+      const q = this.cars.splice(k, 1)[0], P = Player; v.mode = 'loose'; Inside.leave(true); for (const o of Fleet.list.slice()) if (o !== v && hypot(o.x - H.ox, o.z - H.oz) < 8) Fleet.remove(o); const hp = v.hp; v.reset(H.ox, H.oz, H.th); v.hp = hp; v.deed = q ? q.o : 'f'; v.mine = v.moved = true; P.x = H.ox; P.z = H.oz; P.y = v.y; P.seq = null; P.scale = 1; P.take(v, true); Cam.snap(v); this.save(); P.save(); Hud.tip(v.spec.name, 1.8);
     });
   },
   sleep() { const P = Player; Game.fade(() => { P.hp = 100; Hud.health(); if (!Net.on) Sky.t = U.uNight.value > 0.5 || Sky.t > 0.62 ? 0.36 : 0.86; P.save(); Hud.tip(pickOne(['You slept like a brick. Health is full', 'You dreamt of pelicans. Health is full', 'Good morning. Or evening. Health is full']), 2.8); }); },
@@ -4443,8 +4510,8 @@ const Home = {
   },
   tune(k) {
     const q = this.cars[k], v = Fleet.list.find(o => o.mode === 'show' && o.slot === k); if (!q || !v) return; const S = CARS[q.id], P = Player, pay = (n, f) => { if (P.money < n) { Snd.no(); Hud.tip('Not enough money. The bank has some', 2); return; } P.earn(-n); Snd.wrench(); f(); v.spec = tuned(q.id, q.up); v.hp = q.hp * v.spec.hp; v.paint = q.c; this.save(); P.save(); this.tune(k); };
-    const part = (n, name, info, base) => { const l = q.up[n], cost = round(base * (1 + l) * (0.6 + S.top / 60) / 10) * 10; return [`<div class="lvl">${[0, 1, 2].map(i => `<i${i < l ? ' class="on"' : ''}></i>`).join('')}</div>`, name, info, l > 2 ? 'Best' : 'Fit', l > 2 ? '' : cash$(cost), () => pay(cost, () => { q.up[n]++; }), l > 2, P.money < cost]; }, fix = round((1 - q.hp) * 240 / 5) * 5, worth = round((CAR_PRICE[q.id] || 500) * (0.5 + 0.5 * q.hp) + (q.up[0] + q.up[1] + q.up[2]) * 120);
-    Shop.panel('tune'); Hud.sheet(S.name, [{ paints: PAINTS, now: q.c, price: 80, pick: c => { if (c !== q.c) pay(80, () => { q.c = c; }); } }, [null, 'Repair', q.hp > 0.98 ? 'Not a scratch.' : `${round(q.hp * 100)} % in one piece.`, fix ? 'Fix' : 'Fine', fix ? cash$(fix) : '', () => pay(fix, () => { q.hp = 1; }), !fix, P.money < fix], part(0, 'Engine', 'More speed, faster off the line.', 500), part(1, 'Tyres', 'More grip and shorter braking.', 350), part(2, 'Armour', 'Takes more hits before it burns.', 400), [null, 'Sell it', 'Somebody will love it. Probably.', 'Sell', cash$(worth), () => { P.earn(worth); Snd.cash(); this.cars.splice(k, 1); this.save(); P.save(); Shop.close(); Game.fade(() => { const at = { x: P.x - INX, z: P.z, th: P.th }; const d = Inside.door; Inside.leave(true); Inside.go(d, at); }); }]]);
+    const part = (n, name, info, base) => { const l = q.up[n], cost = round(base * (1 + l) * (0.6 + S.top / 60) / 10) * 10; return [`<div class="lvl">${[0, 1, 2].map(i => `<i${i < l ? ' class="on"' : ''}></i>`).join('')}</div>`, name, info, l > 2 ? 'Best' : 'Fit', l > 2 ? '' : cash$(cost), () => pay(cost, () => { q.up[n]++; }), l > 2, P.money < cost]; }, fix = round((1 - q.hp) * 240 / 5) * 5, worth = round((q.o === 'f' ? 0 : listPrice(q.id) * (q.o === 'b' ? 0.6 : 0.36) * (0.5 + 0.5 * q.hp)) + (q.up[0] + q.up[1] + q.up[2]) * 120);
+    Shop.panel('tune'); Hud.sheet(S.name, [{ paints: PAINTS, now: q.c, price: 80, pick: c => { if (c !== q.c) pay(80, () => { q.c = c; }); } }, [null, 'Repair', q.hp > 0.98 ? 'Not a scratch.' : `${round(q.hp * 100)} % in one piece.`, fix ? 'Fix' : 'Fine', fix ? cash$(fix) : '', () => pay(fix, () => { q.hp = 1; }), !fix, P.money < fix], part(0, 'Engine', 'More speed, faster off the line.', 500), part(1, 'Tyres', 'More grip and shorter braking.', 350), part(2, 'Armour', 'Takes more hits before it burns.', 400), [null, worth ? 'Sell it' : 'Give it away', q.o === 'b' ? 'The shop takes it back. After that you would have to buy it again.' : worth ? 'Somebody will love it. Probably.' : 'It was a present, so nobody pays for it.', worth ? 'Sell' : 'Bye', worth ? cash$(worth) : '', () => { if (worth) { P.earn(worth); Snd.cash(); } if (q.o === 'b') Dealer.gone(q.id); this.cars.splice(k, 1); this.save(); P.save(); Shop.close(); Game.fade(() => { const at = { x: P.x - INX, z: P.z, th: P.th }; const d = Inside.door; Inside.leave(true); Inside.go(d, at); }); }]]);
   }
 };
 const SLOT = [-12.9, -9.1, -5.3];
@@ -4510,7 +4577,7 @@ const ROOMS = {
     }
   },
   mine: {
-    size: [30, 13], look: { wall: 0xfff3df, low: 0x2fa7a0, floor: [0xdcb68a, 4], lamp: 0xffe6b8 }, win: [1],
+    size: [30, 13], get look() { return { wall: 0xfff3df, low: plan.homes.length > 1 && Inside.house ? shade(TEAM[Inside.house.n], 0.9) : 0x2fa7a0, floor: [0xdcb68a, 4], lamp: 0xffe6b8 }; }, win: [1],
     make(K) {
       const { r, W, D, back, day, bx, cy, item, spot, mesh } = K, xp = -3, white = 0xfffaf0, coral = 0xff6b4a, wood = 0xb5763f, g5 = { grp: 5 }; Inside.part = { ax: 'x', at: xp };
       // wall between the garage and the living room, with a wide opening
@@ -4520,9 +4587,7 @@ const ROOMS = {
       for (let q = 0; q < 5; q++) bx(-9.1, q * 0.58, D / 2 - 0.1, 10.4, 0.54, 0.14, q === 3 ? 0xa6e6f2 : 0x2fa7a0, { g: q === 3 ? 0.5 : 0 }); bx(-9.1, 2.95, D / 2 - 0.12, 10.8, 0.3, 0.2, 0xe4e8ea);
       bx(-9, 0, back + 0.55, 7.6, 0.9, 0.9, 0xc9483a, { s: true }); bx(-9, 0.9, back + 0.55, 7.7, 0.08, 1.0, 0x3a4150); for (let k = 0; k < 7; k++) bx(-12.2 + k * 1.07, 0.5, back + 1.02, 0.8, 0.08, 0.04, 0xe4e8ea); bx(-9, 1.4, back + 0.08, 7.6, 1.8, 0.08, 0x8d6a4c); for (let k = 0; k < 9; k++) { const x = -12.3 + k * 0.82; bx(x, 1.75 + (k % 3) * 0.12, back + 0.15, 0.1, 0.9, 0.06, 0x8b949e); bx(x, 2.6 + (k % 3) * 0.06, back + 0.15, 0.3, 0.16, 0.08, [coral, 0xffc53d, 0x2fa7a0][k % 3]); }
       for (let k = 0; k < 4; k++) cy(-14.1, k * 0.32, -4.4, 0.5, 0.3, k % 2 ? 0x2b2d36 : 0x23252e, { n: 10, s: true }); for (let k = 0; k < 5; k++) { cy(-14.3 + (k % 3) * 0.4, 0, -2.9 + floor(k / 3) * 0.45, 0.17, 0.36, PAINTS[k * 2]); }
-      Home.cars.slice(0, 3).forEach((q, k) => {
-        const v = Fleet.add(q.id, INX + SLOT[k], 0.4, 0, q.c); v.spec = tuned(q.id, q.up); v.hp = q.hp * v.spec.hp; v.mode = 'show'; v.slot = k; v.y = v.gh = 0; v.still(); spot(SLOT[k] + 1.75, 0.7, 1.35, 'Drive', () => Player.enter(v), 'car', { id: 'drive' + k }); spot(SLOT[k], -3.3, 1.45, 'Tune it up', () => Home.tune(k), 'hand', { id: 'tune' + k });
-      }); if (!Home.cars.length) spot(SLOT[1], 0.4, 2.4, 'Your garage', () => Hud.tip('Drive a car in here and it is yours to keep', 3), 'car');
+      Home.park(); const G = Inside.guest, own = Home.isMine(Inside.house), his = what => () => { Snd.no(); Hud.tip(G ? `Hands off! That is ${G.name}'s ${what}` : 'Nobody lives here', 2.4); };
       // kitchen
       bx(6.0, 0, back + 0.5, 5.2, 1.0, 0.85, white, { s: true }); bx(6.0, 1.0, back + 0.5, 5.3, 0.08, 0.95, 0x8b949e); bx(6.0, 2.2, back + 0.3, 5.2, 0.9, 0.5, 0xbfe9e2); bx(2.75, 0, back + 0.6, 1.0, 2.2, 1.0, coral, { s: true }); bx(2.4, 1.2, back + 1.13, 0.06, 0.6, 0.06, white); bx(5.0, 1.08, back + 0.55, 0.9, 0.05, 0.6, 0x23252e); item('smoothie', 7.6, 1.32, back + 0.5, 0, 1.4); spot(2.75, back + 1.9, 1.4, 'Raid the fridge', () => Home.eat(), 'hand');
       // table, sofa and a very large television
@@ -4530,8 +4595,8 @@ const ROOMS = {
       bx(10.6, 0.01, 2.6, 5.6, 0.025, 4.2, 0xffd98a); bx(10.6, 0.02, 2.6, 4.8, 0.025, 3.4, 0xff9f8a); bx(9.0, 0, 2.6, 1.2, 0.46, 3.4, 0x2f8f93, { s: 0.9 }); bx(8.5, 0.4, 2.6, 0.4, 0.75, 3.4, 0x277a7e); for (const z of [1.7, 3.5]) bx(8.85, 0.5, z, 0.3, 0.5, 0.55, 0xffd34e); bx(11.3, 0, 2.6, 0.8, 0.36, 1.6, wood, { s: true }); bx(W / 2 - 0.5, 0, 2.6, 0.6, 0.5, 3.4, white, { s: true }); bx(W / 2 - 0.3, 0.75, 2.6, 0.1, 1.7, 3.0, 0x15171d); bx(W / 2 - 0.36, 0.83, 2.6, 0.02, 1.54, 2.84, 0x59c2e0, { g: 1 }); spot(10.4, 2.6, 1.5, 'Watch TV', () => { Hud.tip(pickOne(['The news says you are on the news.', 'A show about bridges. It is good.', 'A pelican won the bake-off.', 'Weather: hot. Tomorrow: also hot.', 'Police ask: have you seen this mask?']), 3.4); Snd.talk(0.8); }, 'hand');
       // bed, wardrobe, safe
       bx(12.6, 0, -4.7, 2.4, 0.42, 3.2, wood, { s: 0.9 }); bx(12.6, 0.42, -4.6, 2.25, 0.2, 2.9, white); bx(12.6, 0.5, -4.1, 2.32, 0.17, 1.95, 0x2fa7a0); bx(12.6, 0, back + 0.15, 2.6, 1.3, 0.16, wood); for (const s of [-0.55, 0.55]) bx(12.6 + s, 0.62, -5.75, 0.8, 0.16, 0.5, 0xffe2b0); spot(11.0, -4.2, 1.5, 'Sleep', () => Home.sleep(), 'hand');
-      bx(9.75, 0, back + 0.45, 1.9, 2.5, 0.8, 0xe9d7b8, { s: true }); bx(9.75, 0.1, back + 0.87, 0.04, 2.3, 0.03, wood); for (const s of [-0.12, 0.12]) bx(9.75 + s, 1.15, back + 0.9, 0.05, 0.3, 0.05, 0xffd34e); spot(9.75, back + 1.8, 1.35, 'Get changed', () => Shop.open('clothes'), 'hand', { id: 'wear' });
-      bx(-1.9, 0, back + 0.65, 1.3, 1.5, 1.05, 0x3f4a56, { s: true }); bx(-1.9, 0.12, back + 1.19, 1.1, 1.26, 0.06, 0x59636d); bx(-1.55, 0.72, back + 1.26, 0.26, 0.26, 0.08, 0xffd34e, { g: 0.2 }); bx(-2.2, 0.85, back + 1.24, 0.34, 0.18, 0.04, 0x8ff3c0, { g: 0.8 }); spot(-1.7, back + 2.1, 1.4, 'Open the safe', () => Home.safeBox(), 'bag', { id: 'safe', gem: [INX - 1.9, 2.2, back + 0.8, 0xffc53d] });
+      bx(9.75, 0, back + 0.45, 1.9, 2.5, 0.8, 0xe9d7b8, { s: true }); bx(9.75, 0.1, back + 0.87, 0.04, 2.3, 0.03, wood); for (const s of [-0.12, 0.12]) bx(9.75 + s, 1.15, back + 0.9, 0.05, 0.3, 0.05, 0xffd34e); spot(9.75, back + 1.8, 1.35, own ? 'Get changed' : 'Wardrobe', own ? () => Shop.open('clothes') : his('wardrobe'), 'hand', { id: 'wear' });
+      bx(-1.9, 0, back + 0.65, 1.3, 1.5, 1.05, 0x3f4a56, { s: true }); bx(-1.9, 0.12, back + 1.19, 1.1, 1.26, 0.06, 0x59636d); bx(-1.55, 0.72, back + 1.26, 0.26, 0.26, 0.08, 0xffd34e, { g: 0.2 }); bx(-2.2, 0.85, back + 1.24, 0.34, 0.18, 0.04, 0x8ff3c0, { g: 0.8 }); spot(-1.7, back + 2.1, 1.4, own ? 'Open the safe' : 'The safe', own ? () => Home.safeBox() : his('money'), 'bag', { id: 'safe', gem: [INX - 1.9, 2.2, back + 0.8, 0xffc53d] });
       // things on the walls, plants, a board for the waves
       bx(-0.2, 1.5, back + 0.1, 1.9, 1.3, 0.08, 0xffd34e); bx(-0.2, 1.58, back + 0.15, 1.74, 1.14, 0.03, 0x46b9cb); bx(-0.45, 1.75, back + 0.18, 0.5, 0.45, 0.03, white); bx(0.05, 1.95, back + 0.18, 0.5, 0.12, 0.03, 0xffa13d); bx(3.6, 0, D / 2 - 0.35, 0.65, 2.5, 0.12, 0xff8a5c, { ry: 0.1 }); for (const [x, z] of [[-2.1, 5.6], [14.2, 5.6], [14.2, -1.2]]) { cy(x, 0, z, 0.34, 0.5, 0xd9785f, { s: true }); for (let k = 0; k < 6; k++) bx(x + sin(k * 1.1) * 0.3, 0.55 + k * 0.17, z + cos(k * 1.1) * 0.3, 0.5, 0.5, 0.16, k % 2 ? 0x4fa757 : 0x5fb866, { ry: k * 1.1 }); }
     }
@@ -4780,7 +4845,7 @@ const Act = {
     const p = Player; if (p.mode !== 'foot' || p.stun > 0 || p.rollT > 0 || p.seq || p.ko || Shop.on || Game.busy) return null; let b = null, bs = 1e9; const put = (s, id, icon, label, run, q) => { if (s < bs) { bs = s; b = { id, icon, label, run, q }; } };
     if (Inside.on) { for (const q of Inside.spots) { if (q.on && !q.on()) continue; const d = hypot(q.x - p.x, q.z - p.z); if (d < q.r) put(d * 0.8 + (q.w || 0), q.id || q.label, q.icon, q.label, q.act, q); } }
     else {
-      for (const C of chunksNear(p.x, p.z)) for (const d of C.doors) { const q = hypot(d.x + d.nx * 0.9 - p.x, d.z + d.nz * 0.9 - p.z); if (q < 2.2 && abs(d.y - p.y) < 1.3) put(q * 0.7, d.seed, 'door', 'Go in', () => Inside.enter(d)); }
+      for (const C of chunksNear(p.x, p.z)) for (const d of C.doors) { const q = hypot(d.x + d.nx * 0.9 - p.x, d.z + d.nz * 0.9 - p.z); if (q < 2.2 && abs(d.y - p.y) < 1.3) put(q * 0.7, d.seed, 'door', d.kind === 'mine' ? Home.verb(d) : 'Go in', () => Inside.enter(d)); }
       const v = p.nearCar(); if (v) put(hypot(v.x - p.x, v.z - p.z) - v.spec.L * 0.5, v.id, 'car', v.mate ? 'Ride' : v.driver ? 'Steal' : isBoat(v) ? 'Get on board' : 'Drive', () => p.enter(v));
     }
     if (!Inside.on && (!b || Use.at)) { const u = Use.scan(p); if (u) { b = { id: u[1], icon: u[2], label: u[3], run: u[4], q: u[5] }; bs = u[0] + 1; if (Use.at) return b; } }
@@ -4794,7 +4859,10 @@ const Act = {
     } else if (q && q.toss) { const down = Input.actDown || Input.keys.KeyE; if (down && p.stun <= 0 && !Shop.on) { this.k = min(1, this.k + dt / 0.95); p.work = { pose: q.pose, th: atan2(q.look[0] - p.x, q.look[1] - p.z) }; } else if (this.k > 0.12) { const k = this.k; this.k = 0; q.toss(k); this.t = 0; } else this.k = 0; // hold for strength, let go to throw
     } else this.k = 0; Hud.hold(this.k);
     this.t -= dt; if (this.t > 0) return; this.t = 0.09; const c = this.scan(), was = this.cur; this.cur = c; if ((c && c.id) !== (was && was.id) || (c && c.label) !== (was && was.label)) Hud.act(c); if (Talk.who) Talk.check(); },
-  run(tap) { if (Shop.on) { Shop.close(); return; } if (Player.mode === 'car') { Player.exit(); return; } if (Player.seq) { if (Player.seq.k === 'in' && Player.seq.st === 'go') Player.endSeq(); return; } const c = this.scan(); if (c && c.q && c.q.toss) { if (tap && this.k < 0.1) Hud.tip('Hold it, and let go when the bar is nearly full', 2.4); return; } if (c && c.q && c.q.hold) { if (tap && this.k < 0.2) Hud.tip('Hold the button down', 1.4); return; } if (c) { c.run(); this.t = 0; } }
+  run() { if (Shop.on) { Shop.close(); return; } if (Player.mode === 'car') { Player.exit(); return; } if (Player.seq) { if (Player.seq.k === 'in' && Player.seq.st === 'go') Player.endSeq(); return; } const c = this.scan(); if (!c || c.q && (c.q.toss || c.q.hold)) return; c.run(); this.t = 0; },
+  // the finger lands on the button: go at once, unless it has to stay there for a while
+  press() { const c = this.scan(); this.held = c && c.q && (c.q.toss || c.q.hold) ? c.q : null; this.t0 = performance.now(); if (this.held) Input.actDown = true; else this.run(); },
+  lift() { const q = this.held; this.held = null; Input.actDown = false; if (!q) return; if (q.toss ? this.k < 0.12 : performance.now() - this.t0 < 350) Hud.tip(q.toss ? 'Hold it, and let go when the bar is nearly full' : 'Hold the button down', q.toss ? 2.4 : 1.4); }
 };
 
 // ───────────────────────────── Talking to people ─────────────────────────────
@@ -4926,12 +4994,12 @@ Car.prototype.sail = function (inp, dt) {
   if (wet) {
     const before = hypot(vf, vl); vl *= exp(-S.grip * (inp.hand ? 0.42 : 1) * dt); const after = hypot(vf, vl), keep = lerp(after, before, 0.62), v2 = keep * keep - vl * vl; if (v2 > vf * vf) vf = sign(vf || 1) * sqrt(v2);
     const top = S.top * bad.top * (this.hp < S.hp * 0.25 ? 0.7 : 1), gas = this.power * (inp.hand ? 0.5 : 1);
-    if (inp.brake) { if (vf > 0.6) vf = max(0, vf - S.brake * dt); else vf = max(-S.rev, vf - S.acc * 0.55 * dt); }
+    if (inp.park) vf = approach(vf, 0, S.brake * dt); else if (inp.brake) { if (vf > 0.6) { vf = max(0, vf - S.brake * dt); this.stopT = vf > 0.6 ? 0.42 : this.stopT; } else if (this.stopT > 0 && (inp.skill || inp.assist)) { this.stopT -= dt; vf = 0; } else vf = max(-S.rev, vf - S.acc * 0.55 * dt); }
     else if (gas > 0.02) { if (vf < 0) vf = min(vf + S.brake * dt, 0.1); else if (vf < top) vf += S.acc * gas * (1 - (vf / top) ** 2) * dt; else vf -= (vf - top) * 1.2 * dt; }
-    else { vf -= vf * (driven ? 0.34 : 0.9) * dt; vf = approach(vf, 0, (driven ? 0.7 : 2.6) * dt); }
+    else { vf -= vf * (driven ? 0.34 : 0.9) * dt; vf = approach(vf, 0, (vf < 0 ? 5 : driven ? 0.7 : 2.6) * dt); } if (!inp.brake) this.stopT = 0;
     if (inp.hand) vf *= exp(-0.5 * dt); if (deep < 0.5) { const k = exp(-(0.5 - deep) * (on ? 2.2 : 6) * dt); vf *= k; vl *= k; } // shallow water holds it back
   } else if (!this.air) { // high and dry: it scrapes along slowly, so nobody gets stuck on a beach
-    vl = approach(vl, 0, 15 * dt); if (on && abs(vf) < 2.8) vf = approach(vf, inp.brake ? -2.6 : 2.6, 6 * dt); else vf = approach(vf, 0, 15 * dt); if (speed > 4) { this.scrape = 1; this.scx = this.x; this.scz = this.z; }
+    vl = approach(vl, 0, 15 * dt); if (on && !inp.park && abs(vf) < 2.8) vf = approach(vf, inp.brake ? -2.6 : 2.6, 6 * dt); else vf = approach(vf, 0, 15 * dt); if (speed > 4) { this.scrape = 1; this.scx = this.x; this.scz = this.z; }
   }
   this.vx = sf * vf + cf * vl; this.vz = cf * vf - sf * vl;
   const out = Sea.out(this.x, this.z); if (out > FAR_OUT) { const P = plan, ax = clamp(this.x, P.x0, P.x1) - this.x, az = clamp(this.z, P.z0, P.z1) - this.z, l = hypot(ax, az) || 1, k = min(34, (out - FAR_OUT) * 1.2) * dt; this.vx += ax / l * k; this.vz += az / l * k; if (this.mode === 'player' && U.uTime.value > (this.farT || 0)) { this.farT = U.uTime.value + 7; this.ev.push(['far']); } }
@@ -5070,7 +5138,7 @@ const Docks = {
   all() { if (this.seed === plan.seed) return this.L; this.seed = plan.seed; this.L = []; for (let i = 0; i < plan.NX; i++) for (let j = 0; j < plan.NZ; j++) if (plan.cell[i][j] === T.BEACH) { const d = this.make(i, j); if (d) this.L.push(d); } return this.L; },
   at(i, j) { return this.all().find(d => d.i === i && d.j === j) || null; },
   make(i, j) {
-    const P = plan, R = P.rect[i][j], k = (P.sea + 2) % 4; if (!R.sea[P.sea] || !R.road[k]) return null; const start = P.start[0] === i && P.start[1] === j, pier = P.pier && P.pier[0] === i && P.pier[1] === j, home = P.home && P.home.i === i && P.home.j === j, r = RNG(P.seed ^ i * 7919 ^ j * 104729); if (!start && !home && !r.chance(0.55)) return null;
+    const P = plan, R = P.rect[i][j], k = (P.sea + 2) % 4; if (!R.sea[P.sea] || !R.road[k]) return null; const start = P.start[0] === i && P.start[1] === j, pier = P.pier && P.pier[0] === i && P.pier[1] === j, home = P.homeAt.has(i * 100 + j), r = RNG(P.seed ^ i * 7919 ^ j * 104729); if (!start && !home && !r.chance(0.55)) return null;
     const F = frame(R, k), m = F.L / 2, L = start ? [m + 29, m - 29, m + 25] : pier ? [m - 33, m + 33] : home ? [m + 26, m - 27, m + 21] : [F.L * r.range(0.2, 0.8)]; let a = L.find(v => v > 7 && v < F.L - 7 && (!start || abs(v - F.L * 0.1) > 6 && abs(v - F.L * 0.9) > 7)); if (a === undefined) { if (!start && !home) return null; a = clamp(L[0], 7, F.L - 7); }
     const h = b => groundAt(F.X(a, b), F.Z(a, b)).h; let b0 = 24; while (b0 < F.D && h(b0) > -0.3) b0 += 1; let deep = b0; while (deep < F.D + 10 && h(deep) > -1.75) deep += 1; b0 -= 3.5; const ids = start ? ['salty', 'skipjack', 'quacks'] : home ? ['salty', 'skipjack'] : [Boats.pick(r()), Boats.pick(r()), Boats.pick(r())].slice(0, r.int(1, 3)), b1 = deep + (ids.length > 2 ? 15 : 9);
     const boats = ids.map((id, n) => { const S = CARS[id], s = n % 2 ? -1 : 1, b = deep + (n > 1 ? 9.6 : 1.6), A = a + s * (1.5 + S.W / 2 + 0.3); return { id, x: F.X(A, b), z: F.Z(A, b), th: F.out + PI, c: r() }; }); const e = b1 + 22; return { i, j, F, a, b0, b1, boats, start, home, x: F.X(a, (b0 + b1) / 2), z: F.Z(a, (b0 + b1) / 2), out: F.out + PI, rx: F.X(a, e), rz: F.Z(a, e) };
@@ -5274,10 +5342,13 @@ const Dealer = {
   pick(id, price) { const P = Player; if (!this.own.has(id)) { if (P.money < price) { Snd.no(); Hud.tip('You need ' + cash$(price - P.money) + ' more. Do a job, or visit the bank', 2.8); return; } P.earn(-price); this.own.add(id); store.set('cars', [...this.own]); P.save(); this.fresh = true; } Snd.cash(); this.bring(id); },
   bring(id) {
     Shop.close(); const at = this.at; Game.fade(() => {
-      const P = Player, c = P.mode === 'car' && !P.ride ? P.car : null; let text = ''; if (c && c.spec.up && Home.cars.length < 3) { Home.cars.push({ id: c.spec.id, c: c.paint, hp: clamp(c.hp / c.spec.hp, 0.1, 1), up: c.spec.up }); Home.save(); text = 'Your old one is back in your garage'; } // a tuned car is never lost
-      Game.road(id, text, at ? { x: at.x, z: at.z, th: at.th } : undefined); const v = P.car; v.mine = true; if (this.fresh) { this.fresh = false; Hud.pop(v.spec.name, 'It is yours now', true, 2); Snd.jackpot(); for (const s of [-1, 1]) FX.burst(v.x + cos(v.th) * 2 * s, v.y + 1, v.z - sin(v.th) * 2 * s, 26, { c: TEAM, s: 0.17, v: 4, up: 9, g: 7, life: 1.6, r: 0.6, floor: v.y }); } else Hud.pop(v.spec.name, '', false, 1.4);
+      // there is only one of each: the one you sit in, the one in your garage, or the one you left somewhere
+      const P = Player, c = P.mode === 'car' && !P.ride ? P.car : null, k = Home.cars.findIndex(q => q.o === 'b' && q.id === id), keep = { deed: 'b' }; let text = ''; if (c && c.deed === 'b' && c.spec.id === id) { keep.up = c.spec.up; keep.c = c.paint; } else if (k >= 0) { const q = Home.cars.splice(k, 1)[0]; keep.up = q.up; keep.c = q.c; text = 'It stood in your garage'; Home.save(); }
+      for (const o of Fleet.list) if (o.deed === 'b' && o.spec.id === id) o.deed = ''; Game.road(id, text, at ? { x: at.x, z: at.z, th: at.th } : undefined, keep); const v = P.car; P.save(); if (this.fresh) { this.fresh = false; Hud.pop(v.spec.name, 'It is yours now', true, 2); Snd.jackpot(); for (const s of [-1, 1]) FX.burst(v.x + cos(v.th) * 2 * s, v.y + 1, v.z - sin(v.th) * 2 * s, 26, { c: TEAM, s: 0.17, v: 4, up: 9, g: 7, life: 1.6, r: 0.6, floor: v.y }); } else Hud.pop(v.spec.name, '', false, 1.4);
     });
   },
+  // sold back to the shop
+  gone(id) { this.own.delete(id); store.set('cars', [...this.own]); },
   // pictures of the cars, one after the other while the shop is open
   shoot() { const id = CAR_LIST.map(q => q[0]).find(k => !this.pics[k]); this.busy = !!id && Shop.on && Shop.kind === 'cars'; if (!this.busy) return; setTimeout(() => { try { this.pics[id] = this.picture(id); for (const e of document.querySelectorAll('[data-car="' + id + '"]')) e.src = this.pics[id]; } catch (e) { this.pics[id] = PIXEL; } this.shoot(); }, 24); },
   picture(id) {
@@ -5339,14 +5410,14 @@ const Jobs = {
       if (J.look) { const c = P.mode === 'car' && !P.ride && P.car; if (c && J.taxi !== c) { if (J.taxi) J.taxi.pal = null; J.taxi = c; c.pal = J.look; } if (J.taxi && (J.taxi.wreck || J.taxi.sunk)) { this.fail(J.taxi.sunk ? 'Your passenger had to swim' : 'Your passenger had to jump'); return; } } // whoever rides along changes cars with you
       J.t += dt; J.D.step(J, dt); if (this.cur) Hud.job(this.cur); return;
     }
-    let b = null; if (!P.ko && !P.ride && !P.seq && !Inside.on && !Shop.on && !Game.busy && !Hud.bagOn) { const sea = P.mode === 'car' && isBoat(P.car); for (const s of this.list) if (!!s.sea === sea && this.dist(s) < (sea ? s === this.near ? 11 : 7.5 : s === this.near ? 6.5 : P.mode === 'car' ? 4.4 : 3.2) && (s === this.near || P.mode !== 'car' || P.car.speed < (sea ? 14 : 9))) b = s; }
+    let b = null; if (!P.ko && !P.ride && !P.seq && !Inside.on && !Shop.on && !Game.busy && !Hud.bagOn && !Mechanic.work) { const sea = P.mode === 'car' && isBoat(P.car); for (const s of this.list) if (!!s.sea === sea && !(s.k === 'fix' && Mechanic.rest) && this.dist(s) < (sea ? s === this.near ? 11 : 7.5 : s === this.near ? 6.5 : P.mode === 'car' ? 4.4 : 3.2) && (s === this.near || P.mode !== 'car' || P.car.speed < (sea ? 14 : 9))) b = s; }
     if (this.retry) { this.retry.t -= dt; if (this.retry.t <= 0 || b || P.ko) { this.retry = null; this.card_ = ''; } else b = this.retry.s; }
-    this.near = b; const key = b ? b.k + b.x + (Wanted.stars ? 'w' : '') + (this.retry ? 'r' : '') : ''; if (key !== this.card_) { this.card_ = key; Hud.card(b, !!this.retry); }
+    this.near = b; const key = b ? b.k + b.x + (Wanted.stars ? 'w' : '') + (this.retry ? 'r' : '') + (JOBS[b.k].offer ? JOBS[b.k].offer().key : '') : ''; if (key !== this.card_) { this.card_ = key; Hud.card(b, !!this.retry); }
   },
   // the button on the card
   go() {
     const s = this.near, P = Player; if (!s || this.cur || Game.busy || P.ko || P.seq) return false; if (Wanted.stars) { Snd.no(); Hud.tip('Lose the police first', 2); return true; } if (JOBS[s.k].open) { JOBS[s.k].open(s); return true; } const again = this.retry; this.near = this.retry = null; this.card_ = ''; Hud.card(null); Snd.chime(4);
-    if (again) Game.fade(() => { const ok = P.car && !P.car.wreck && !P.car.sunk && isBoat(P.car) === !!s.sea, id = ok ? P.car.spec.id : s.sea ? 'salty' : 'thunderpeach', col = ok ? P.car.paint : undefined; Game.road(id, '', { x: s.x, z: s.z, th: s.th }); if (P.car && col !== undefined) P.car.paint = col; this.begin(s); }); else this.begin(s); return true;
+    if (again) Game.fade(() => { const c = P.car, ok = c && !c.wreck && !c.sunk && isBoat(c) === !!s.sea, id = ok ? c.spec.id : s.sea ? 'salty' : 'thunderpeach', keep = ok ? { deed: c.deed || '', up: c.spec.up, c: c.paint } : undefined; if (ok) c.deed = ''; Game.road(id, '', { x: s.x, z: s.z, th: s.th }, keep); this.begin(s); }); else this.begin(s); return true;
   },
   begin(s) { const D = JOBS[s.k], J = this.cur = { k: s.k, D, s, l: this.lvl(s.k), t: 0, sum: 0, text: '', bar: null, clock: null, men: [], cars: [] }; D.start(J); if (this.cur) Hud.job(J); },
   // where to go next: a route on the map, a ring, and maybe somebody waiting
@@ -5442,6 +5513,77 @@ Jobs.board = function (J, m, c, dt, v = 3.6) {
 };
 // out of the car, onto the pavement
 Jobs.drop = function (J, c) { const [x, z] = Player.world(c, -(c.spec.W / 2 + 0.8), c.spec.seat.z), m = People.add(new Person(x, z, c.th - PI / 2, J.look)); m.y = groundAt(x, z).h; m.roam = [x, z]; m.wx = x; m.wz = z; c.pal = null; J.look = J.taxi = null; Cabin.hold(c, -1, 0.5); Snd.door(x, z); return m; };
+
+// ───────────────────────────── The mechanic ─────────────────────────────
+// You can drive a stolen car, but it is not yours: your garage will not take it and nobody buys it.
+// The mechanic puts in a new lock. That costs money, and from then on the car is really yours.
+Object.assign(JOB_ICON, { wrench: 'M20 7.600A4.600 4.600 0 1 1 16.400 4L16 8zM12.100 11.900L4.800 19.200' });
+Object.assign(LINES, {
+  mechHot: ['Nice car! Whose is it?', 'I did not see you come in. Nor that car.', 'Lost your key again? Every day!', 'That is not your jacket on the back seat, is it?', 'Let me guess: it was open.'],
+  mechMine: ['This one likes you already.', 'Your car, your problem. I can fix one of them.', 'Hello again! What did you hit this time?'],
+  mechFoot: ['No car? Then I can only fix your shoes.', 'Bring me something with wheels!', 'I fix cars. For walking you need a doctor.'],
+  mechDone: ['Click! Now it is yours.', 'New lock, new key, no questions.', 'If anybody asks: it was always yours.', 'It is a beautiful friendship now.'],
+  mechBig: ['Does that thing have its own postcode?', 'My roof! Not under my roof!'], mechWork: ['Hold still, sweetheart. Not you.', 'Righty tighty... or was it lefty?', 'Hand me the big hammer. Kidding. Maybe.']
+});
+const Mechanic = {
+  work: null, rest: 0, told: store.get('hot', 0), deeds: new Map(), last_: '',
+  price(v) { return max(50, round(listPrice(v.spec.id) * 0.3 / 10) * 10); },
+  // what he can do for the car you came with
+  offer() {
+    const P = Player, v = P.mode === 'car' && !P.ride ? P.car : null, M = P.money; if (!v) return { key: 'foot', small: 'Locks and repairs', text: 'Did you steal a car? Drive it in here. He puts in a new lock, and then it is really yours.', go: 'Bring a car', no: 1, why: 'Come back with a car', say: 'mechFoot' };
+    if (!v.deed && v.spec.L > 6.2) return { key: 'big', small: 'Stolen', text: `The ${v.spec.name} is too big for his workshop, and for your garage too.`, go: 'Too big', no: 1, why: 'Try something smaller', say: 'mechBig' };
+    if (!v.deed) { const c = this.price(v); return { key: 'hot' + v.id + (M >= c), small: 'Stolen', text: `The ${v.spec.name} is stolen. With a new lock it is yours: park it in your garage, make it faster or sell it.`, go: 'Unlock ' + cash$(c), no: M < c, why: `You need ${cash$(c - M)} more. Do a job, or visit the bank`, say: 'mechHot', run: () => this.start(v, c, 'lock') }; }
+    if (Pit.broken(v)) { const c = Pit.cost(v); return { key: 'fix' + v.id + c + (M >= c), small: 'Your car', text: `The ${v.spec.name} is yours already, but it has seen better days.`, go: 'Repair ' + cash$(c), no: M < c, why: `You need ${cash$(c - M)} more`, say: 'mechMine', run: () => this.start(v, c, 'fix') }; }
+    return { key: 'fine' + v.id, small: 'Your car', text: `The ${v.spec.name} is yours already, and there is not a scratch on it.`, go: 'All good', no: 1, why: 'Nothing to do here', say: 'mechMine' };
+  },
+  open() { const o = this.offer(); if (o.run && !o.no) { o.run(); return; } Snd.no(); Hud.tip(o.why, 2.8); },
+  start(v, cost, kind) { this.work = { v, cost, kind, t: 0 }; Jobs.near = null; Jobs.card_ = ''; Hud.card(null); Input.release(); Snd.click(); Hud.tip(kind === 'lock' ? 'Hold still. He is changing the lock' : 'Hold still. Repairing', 2.4); if (this.man) this.man.talk(pickLine('mechWork'), 2.4); },
+  near() { let b = null, bd = 1e9; for (const s of Jobs.list) if (s.k === 'fix') { const d = Jobs.dist(s); if (d < bd) { bd = d; b = s; } } return b; },
+  // draw the way to the closest one, unless you are already going somewhere
+  show() { const s = this.near(); if (s && !Route.job && !Route.goal) { Route.set(s.x, s.z, 'the mechanic'); Hud.tip('This car is stolen. Follow the line to a mechanic', 3.4); } },
+  // sitting down in a car: is it mine? Cars I shared with friends are remembered by their number
+  sit(v) {
+    if (v.deed === undefined) v.deed = ''; const q = !v.deed && v.gid && this.deeds.get(v.gid); if (q) { v.deed = q[0]; if (q[1] && !v.spec.up) { const k = v.hp / v.spec.hp; v.spec = tuned(v.spec.id, q[1]); v.hp = k * v.spec.hp; } } this.note(v);
+    return isBoat(v) || v.spec.heli || v.deed ? v.spec.name : v.spec.name + (this.told < 4 ? '. Stolen! A mechanic can make it yours' : '. Stolen');
+  },
+  note(v) { if (Net.on && v.deed) this.deeds.set(Net.gid(v), [v.deed, v.spec.up]); },
+  step(dt) {
+    this.rest = max(0, this.rest - dt); this.stand(dt); const w = this.work; if (!w) return; const P = Player, v = w.v; if (P.car !== v || P.ko || v.wreck || state !== 'play') { this.work = null; return; }
+    w.t += dt; if (Math.random() < dt * 15) { const p = v.spot((Math.random() < 0.7 ? 1 : -1) * v.spec.W * 0.5, 0.5 + Math.random() * 0.6, (Math.random() - 0.4) * 1.6); FX.burst(p[0], p[1], p[2], 3, { c: [0xffe27a, 0xffb13d, 0xffffff], glow: 1, s: 0.09, v: 3, up: 3, life: 0.4, floor: v.y }); } if (floor(w.t * 2.4) !== floor((w.t - dt) * 2.4)) Snd.wrench();
+    if (w.t < 2.7) return; this.work = null; this.rest = 6; this.last_ = 'mechMine'; if (P.money < w.cost) { Snd.no(); return; } P.earn(-w.cost);
+    if (w.kind === 'lock') {
+      v.deed = 's'; this.note(v); this.told++; store.set('hot', this.told); Hud.pop(v.spec.name, 'It is yours now', true, 2.2); Snd.jackpot(); for (const s of [-1, 1]) FX.burst(v.x + cos(v.th) * 2 * s, v.y + 1, v.z - sin(v.th) * 2 * s, 26, { c: TEAM, s: 0.17, v: 4, up: 9, g: 7, life: 1.6, r: 0.6, floor: v.y });
+      if (plan.home && !Route.job && !Route.goal) Route.set(plan.home.x, plan.home.z, 'your garage'); Hud.tip('Drive it into your garage to keep it', 3.6); if (this.man) this.man.talk(pickLine('mechDone'), 3);
+    } else { v.fix(); v.hp = v.spec.hp; v.fire = 0; Hud.pop('Good as new', '', false); Snd.chime(4); }
+    Hud.health(); P.save();
+  },
+  // ── the man at the kerb. Every phone has its own, so he is not shared ──
+  man: null, at: null,
+  stand(dt) {
+    let s = Inside.on ? null : this.near(); if (s && (!s.ok || Jobs.dist(s) > (this.at === s ? 135 : 105))) s = null; if (this.man && (this.man.gone || this.at !== s)) { this.man.gone = true; this.man = null; } this.at = s; if (!s) return;
+    if (!this.man) { const L = Object.assign(randomLook(RNG(floor(abs(s.x * 7 + s.z * 13)) + 5)), { shirt: 0x2f5fa8, sleeves: false, pants: 0x2f5fa8, shorts: false, skirt: 0, jacket: 0, stripe: 0, pack: 0, belt: 0x5a3a26, hat: 1, hatC: 0xff5a4a, glasses: 0 }), p = this.man = People.add(new Person(s.px, s.pz, s.out, L)); p.keep = p.dummy = true; p.y = max(groundAt(s.px, s.pz).h, SEA_Y); p.set('mech', 1e6); p.base = 'mech'; this.last_ = ''; }
+    const n = Jobs.near === s ? this.offer() : null, k = n ? n.say : ''; if (k && k !== this.last_ && this.man.state === 'mech') this.man.talk(pickLine(k), 2.8); if (k || Jobs.dist(s) > 14 && !this.rest) this.last_ = k;
+  },
+  // he walks over to the car while he works, and back
+  move(p, dt) {
+    const w = this.work, s = this.at; if (!s) return; let tx = s.px, tz = s.pz; if (w) { const v = w.v, [lx] = Player.local(v, s.px, s.pz), c = v.spot((lx >= 0 ? 1 : -1) * (v.spec.W / 2 + 0.5), 0, v.spec.seat ? v.spec.seat.z : 0); tx = c[0]; tz = c[2]; }
+    if (p.go(tx, tz, w ? 4.6 : 1.9, dt)) { p.pose = w ? 'crack' : p.say > 0 ? 'talk' : ''; People.face(p, w ? w.v.x : Player.px(), w ? w.v.z : Player.pz(), dt); } else p.pose = ''; p.y = damp(p.y, max(groundAt(p.x, p.z).h, SEA_Y), 14, dt);
+  },
+  // his corner: a striped roof, a red tool chest, a pile of tyres
+  draw() {
+    const s = this.at; if (!s || Jobs.dist(s) > 110) return; Crowd.root(s.px, max(groundAt(s.px, s.pz).h, SEA_Y), s.pz, s.out, 0, 1); const b = (cx, cy, cz, sx, sy, sz, c, a = 0, r = 0) => Crowd.part(Crowd.R, Crowd.T, 0, 0, 0, a, r, cx, cy, cz, sx, sy, sz, c);
+    for (const x of [-2.3, 2.3]) for (const z of [-0.75, 0.75]) b(x, 1.25, z, 0.1, 2.5, 0.1, 0xd9e2e8); for (let k = 0; k < 8; k++) b(-2.1 + k * 0.6, 2.56, 0, 0.6, 0.12, 1.9, k % 2 ? 0xfffaf0 : 0xff5a4a); for (let k = 0; k < 8; k++) b(-2.1 + k * 0.6, 2.42, 0.93, 0.6, 0.22, 0.06, k % 2 ? 0xfffaf0 : 0xff5a4a);
+    b(1.55, 0.5, -0.35, 1.15, 0.9, 0.55, 0xd23b2c); b(1.55, 0.98, -0.35, 1.2, 0.07, 0.6, 0x3a4150); for (let k = 0; k < 3; k++) b(1.55, 0.25 + k * 0.26, -0.06, 0.95, 0.05, 0.05, 0xe4e8ea); for (const x of [1.2, 1.55, 1.9]) b(x, 1.05, -0.35, 0.2, 0.08, 0.2, 0xd23b2c);
+    const c = cos(s.out), n = sin(s.out), x = s.px - c * 1.6 - n * 0.3, z = s.pz + n * 1.6 - c * 0.3, y = max(groundAt(x, z).h, SEA_Y); for (const q of [0, PI / 4]) { Crowd.root(x, y, z, s.out + q, 0, 1); for (let k = 0; k < 4; k++) b(0, 0.13 + k * 0.25, 0, 0.84 - (k % 2) * 0.06, 0.21, 0.84 - (k % 2) * 0.06, q ? 0x23252e : 0x2b2d36); if (q) b(0, 1.0, 0, 0.4, 0.04, 0.4, 0x8b949e); }
+  }
+};
+// the ring in the street works like the one of the car shop
+Object.assign(JOBS, {
+  fix: {
+    name: 'Mechanic', col: 0xff5a4a, n: 3, first: [70, 190], glyph: 'wrench', shop: 1, info() { return ''; }, offer: () => Mechanic.offer(), open() { Mechanic.open(); },
+    sign(b) { const q = (u, v, su, sv, c, d = 0.3) => b(u, v, 0, su, sv, d, c, 0, PI / 4); q(-0.2, 0, 1.3, 0.34, 0xd9e2e8); q(0.6, 0, 0.42, 1.0, 0xd9e2e8, 0.32); q(0.98, 0.34, 0.5, 0.3, 0xd9e2e8); q(0.98, -0.34, 0.5, 0.3, 0xd9e2e8); q(-0.95, 0, 0.5, 0.56, 0xff5a4a, 0.34); q(-0.3, 0, 0.5, 0.36, 0xff5a4a, 0.34); }
+  }
+});
 
 // ───────────────────────────── Street races and bigger jobs ─────────────────────────────
 // A course along the streets: points every few metres, the bends, and the crossings you have to pass.
@@ -5941,10 +6083,34 @@ const Syn = (() => {
   };
 })();
 
+// ───────────────────────────── Full screen ─────────────────────────────
+// Browsers on Android keep their bars on the screen until a page asks for all of it, and only a tap may ask.
+// So the Drive button asks too. Who turns it off keeps it off.
+const Full = {
+  android: /Android/i.test(navigator.userAgent), phone: /iPhone|iPod/.test(navigator.userAgent), want: store.get('full', true), quiet: false,
+  app: navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches, // opened from the home screen: there are no bars
+  get can() { return !!(document.fullscreenEnabled || document.webkitFullscreenEnabled); },
+  get on() { return !!(document.fullscreenElement || document.webkitFullscreenElement); },
+  // the round-cornered button is only there while it has something to do
+  get off() { return this.can && !this.on && !this.app && Input.touchMode; },
+  init() {
+    for (const n of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(n, () => { Input.drop(); this.show(); }); document.addEventListener('click', e => { if (this.on && e.target.closest && e.target.closest('claude-share')) this.go(false); }, true); // the page around the game shows its own window for that
+    Input.tap($('fullBtn'), () => this.toggle()); Input.tap($('fullGo'), () => this.toggle());
+    $('mFull').addEventListener('click', () => { if (this.can) this.toggle(); else $('mFull').textContent = this.phone ? 'In Safari tap Share, then Add to Home Screen' : 'Open the game in Chrome for full screen'; }); this.show();
+  },
+  toggle() { this.want = !this.on; store.set('full', this.want); this.go(this.want); },
+  auto() { if (!this.android || !this.want || !this.off) return; this.quiet = true; this.go(true); },
+  go(on) {
+    const d = document, e = d.documentElement, no = () => { if (on && !this.quiet) Hud.tip('This browser keeps its bars. Try Chrome', 3); this.quiet = false; };
+    try { const p = on ? e.requestFullscreen ? e.requestFullscreen({ navigationUI: 'hide' }) : e.webkitRequestFullscreen() : d.exitFullscreen ? d.exitFullscreen() : d.webkitExitFullscreen(); if (p && p.then) p.then(() => { this.quiet = false; }, no); } catch (x) { no(); }
+  },
+  show() { $('fullGo').hidden = !this.off; $('hud').classList.toggle('nofull', this.off); const b = $('mFull'); b.hidden = this.app || !this.can && !(this.android || this.phone && !window.claude); b.textContent = this.can ? 'Full screen: ' + (this.on ? 'on' : 'off') : 'Full screen'; }
+};
+
 // ── Rooms for the website: the first player holds the room, the others connect to him (PeerJS) ──
 // Same calls as the room on claude.ai: join, peers, onPeers, presence, leave. When the holder leaves, another player takes the room over.
 const PEER_SERVER = {}; // empty: the free PeerJS server. Own server: { host: '...', port: 443, path: '/peerjs', secure: true }
-const ROOM_MAX = 8, ROOM_KEYS = { g: 8, n: 60, c: 0, k: 8, p: 80, v: 1500, w: 1200, e: 1200, b: 900, q: 120 };
+const ROOM_MAX = 8, ROOM_KEYS = { g: 8, n: 60, c: 0, k: 8, h: 40, p: 80, v: 1500, w: 1200, e: 1200, b: 900, q: 120 };
 const wait = ms => new Promise(r => setTimeout(r, ms)), oops = code => Object.assign(new Error(code), { code });
 const cleanPatch = p => { const o = {}; if (p && typeof p === 'object') for (const k in ROOM_KEYS) { const v = p[k]; if (v === null || Number.isInteger(v) || typeof v === 'string' && v.length <= ROOM_KEYS[k]) o[k] = v; } return o; };
 const applyPatch = (to, p) => { for (const k in p) if (p[k] === null) delete to[k]; else to[k] = p[k]; };
@@ -6122,28 +6288,30 @@ const Net = {
     this.R = R; this.mates.clear(); this.evs = []; this.broke = []; this.late.clear(); this.seq = floor(Math.random() * 1000); if (this.face < 0) { this.face = floor(Math.random() * FACES.length); store.set('face', this.face); }
     // see who is there already: take a free colour and a free place at the start. The others answer one by one.
     const who = () => R.peers().filter(p => !p.sameTab && p.kind !== 'agent' && (!this.filter || p.presence.g === this.code)); for (let k = 0; k < (code ? 24 : 5) && !who().some(p => p.presence.p); k++) await new Promise(r => setTimeout(r, 100)); if (code) await new Promise(r => setTimeout(r, 250)); const used = new Set(), here = who(); for (const p of here) used.add(p.presence.c | 0); this.col = [0, 1, 2, 3, 4, 5, 6, 7].find(k => !used.has(k)) || 0; this.slot = min(7, here.length); const mine = R.peers().find(p => p.sameTab); this.me = mine ? mine.peer : 'me' + Math.random().toString(36).slice(2); this.tag = tagOf(this.me);
-    this.joining = false; this.on = true; this.hello(); R.presence({ g: this.code, n: this.name, c: this.col, k: this.kit() }).catch(() => {}); this.listen(); this.peersNow(R.peers()); Player.look = playerLook(this.face, Player.outfit | 0, TEAM[this.col]);
+    this.joining = false; this.on = true; this.hello(); R.presence({ g: this.code, n: this.name, c: this.col, k: this.kit(), h: Home.pack() }).catch(() => {}); this.listen(); this.peersNow(R.peers()); Player.look = playerLook(this.face, Player.outfit | 0, TEAM[this.col]);
     this.auto = true; this.want = ''; $('menu').hidden = true; $('hud').hidden = true; $('online').hidden = true; $('start').hidden = false; $('how').hidden = true; $('go').disabled = true; $('go').textContent = 'Building the city'; $('mates').hidden = true; state = 'load'; Snd.hush(false); let h = 2166136261; for (const ch of this.code) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; newCity(h); this.menu = false; Hud.online();
   },
   listen() { if (this.filter) return; const R = this.R, code = this.code; this.unsub = R.onPeers(c => { if (this.R === R) this.peersNow(c.peers); }, e => { if (this.R === R) this.again(code, e && e.code, 0); }); },
   // the room closed under us: try to get back in, the game goes on meanwhile
   async again(code, why, n) {
     if (!this.on || this.code !== code) return; if (!this.api || !['limit_reached', 'upstream_error'].includes(why) || n > 4) { this.stop('The connection ended'); return; } await new Promise(r => setTimeout(r, 800 + n * 1500)); if (!this.on || this.code !== code) return;
-    try { const R = await (this.api.web ? this.api.join('city-' + code, 'any', this.birth) : this.api.join('city-' + code)); if (!this.on || this.code !== code) { if (R.leave) R.leave(); return; } this.R = R; R.presence({ g: code, n: this.name, c: this.col, k: this.kit() }).catch(() => {}); this.listen(); } catch (e) { this.again(code, e && e.code, n + 1); }
+    try { const R = await (this.api.web ? this.api.join('city-' + code, 'any', this.birth) : this.api.join('city-' + code)); if (!this.on || this.code !== code) { if (R.leave) R.leave(); return; } this.R = R; R.presence({ g: code, n: this.name, c: this.col, k: this.kit(), h: Home.pack() }).catch(() => {}); this.listen(); } catch (e) { this.again(code, e && e.code, n + 1); }
   },
   link() { return location.origin + location.pathname + '?city=' + this.code; },
   async invite() {
     if (!this.on) return; const url = this.link(), code = this.code.toUpperCase();
     if (navigator.share && Input.touchMode) { try { await navigator.share({ title: 'Heat City', text: 'Play Heat City with me! Code: ' + code, url }); } catch (e) { /* closed again */ } return; }
-    try { await navigator.clipboard.writeText(url); Hud.tip('Link copied. Send it to your friend. Code: ' + code, 5); } catch (e) { Hud.tip('Your friend taps Play with friends and types ' + code, 7); }
+    try { await navigator.clipboard.writeText(url); Hud.tip('Link copied. Send it to your friends', 4); } catch (e) { Hud.tip('Give your friends the code from the pause menu', 5); }
   },
   // the friend to start next to: somebody who is out and about
   buddy() { let b = null; for (const m of this.mates.values()) if (m.here && m.px !== undefined && (!b || b.mode === 'i')) b = m; return b; },
   goTo(m) { if (!m.here || Player.ko || Game.busy) return; if (Wanted.stars) { Hud.tip('Lose the police first', 2); return; } pause(false); Game.fade(() => { Game.road('thunderpeach', 'Here is ' + m.name, nextTo(m)); }); },
   kit() { return `${this.face}.${Player.outfit | 0}`; },
+  // tell the others which cars stand in my garage; who has colour n lives in house n
+  house() { if (this.on && this.R) this.R.presence({ h: Home.pack() }).catch(() => {}); }, mateAt(n) { for (const m of this.mates.values()) if (m.col === n) return m; return null; },
   stop(why) {
     if (!this.on && !this.joining) return; if (this.unsub) { this.unsub(); this.unsub = null; } if (this.R && !this.filter && this.R.leave) this.R.leave().catch(() => {}); else if (this.R) this.R.presence({ p: null, v: null, w: null, e: null, b: null }).catch(() => {});
-    if (Player.ride) this.dropOff(Player.ride); for (const m of this.mates.values()) m.free(); this.mates.clear(); for (const v of Fleet.list.slice()) if (v.mode === 'net') Fleet.remove(v); for (const p of People.list) if (p.state === 'net') p.gone = true; this.on = this.joining = this.menu = false; this.R = null; this.code = ''; this.hello(); if (why) Hud.feed(why); Hud.online();
+    if (Player.ride) this.dropOff(Player.ride); for (const m of this.mates.values()) m.free(); this.mates.clear(); for (const v of Fleet.list.slice()) if (v.mode === 'net') Fleet.remove(v); for (const p of People.list) if (p.state === 'net') p.gone = true; this.on = this.joining = this.menu = false; this.R = null; this.code = ''; Home.plates(true); this.hello(); if (why) Hud.feed(why); Hud.online();
   },
 
   // ── what I tell the others ──
@@ -6177,7 +6345,7 @@ const Net = {
     for (const [k, m] of this.mates) if (!live.has(k)) this.left(k, m);
   },
   // two of us picked the same colour at the same moment: the later name changes
-  recolour(p) { if ((p.presence.c | 0) !== this.col || tagOf(p.peer) > this.tag) return; const used = new Set([p.presence.c | 0]); for (const m of this.mates.values()) used.add(m.raw.c | 0); const c = [0, 1, 2, 3, 4, 5, 6, 7].find(k => !used.has(k)); if (c === undefined) return; this.col = c; this.dress(); },
+  recolour(p) { if ((p.presence.c | 0) !== this.col || tagOf(p.peer) > this.tag) return; const used = new Set([p.presence.c | 0]); for (const m of this.mates.values()) used.add(m.raw.c | 0); const c = [0, 1, 2, 3, 4, 5, 6, 7].find(k => !used.has(k)); if (c === undefined) return; this.col = c; if (plan && plan.homes.length > 1) plan.mine = c; this.dress(); },
   dress() { Player.look = playerLook(max(0, this.face), Player.outfit | 0, this.on ? TEAM[this.col] : undefined); if (this.on && this.R) this.R.presence({ c: this.col, k: this.kit(), n: this.name }).catch(() => {}); },
   left(k, m) { this.mates.delete(k); Hud.feed(m.name + ' left', m.col); this.dropOff(m); m.free(); this.orphans(k); Hud.online(); },
   // my driver is gone: set me down gently
@@ -6185,7 +6353,7 @@ const Net = {
   // take over what this player's phone was looking after
   orphans(k) { for (const v of Fleet.list.slice()) if (v.mode === 'net' && v.owner === k) { v.mate = null; if (hypot(v.x - Player.px(), v.z - Player.pz()) > 130 || !this.adopt(v)) Fleet.remove(v); } for (const p of People.list) if (p.state === 'net' && p.owner === k) { if (hypot(p.x - Player.px(), p.z - Player.pz()) > 80 || !this.adoptP(p)) p.gone = true; } },
   hear(m, s) {
-    const r = m.raw; if (s.n !== r.n) { r.n = s.n; m.name = cleanName(s.n) || 'Someone'; m.tagEl.textContent = ''; } if (s.c !== r.c || s.k !== r.k) { r.c = s.c; r.k = s.k; m.col = clamp(s.c | 0, 0, 7); const q = /^(\d{1,2})\.(\d{1,2})$/.exec(s.k) || [0, 0, 0]; m.look = playerLook(+q[1], +q[2], TEAM[m.col]); m.tagEl.textContent = ''; }
+    const r = m.raw; if (s.n !== r.n) { r.n = s.n; m.name = cleanName(s.n) || 'Someone'; m.tagEl.textContent = ''; } if (s.c !== r.c || s.k !== r.k) { r.c = s.c; r.k = s.k; m.col = clamp(s.c | 0, 0, 7); const q = /^(\d{1,2})\.(\d{1,2})$/.exec(s.k) || [0, 0, 0]; m.look = playerLook(+q[1], +q[2], TEAM[m.col]); m.tagEl.textContent = ''; } if (s.h !== r.h) { r.h = s.h; m.cars = Home.unpack(s.h); Home.news(m); }
     const get = (k, f, max) => { const v = s[k]; if (v === r[k]) return; r[k] = v; if (typeof v === 'string' && v.length <= max) try { f(v); } catch (e) { /* nonsense: skip it */ } };
     get('q', v => this.gotEcho(m, v), 120); get('p', v => this.gotOwn(m, v), 80); get('v', v => this.gotCars(m, v), 1500); get('w', v => this.gotPeople(m, v), 1200); get('b', v => this.gotBroken(v), 400); get('e', v => this.gotEvents(m, v), 1200); m.heard = true;
   },
@@ -6303,7 +6471,7 @@ const Net = {
   },
   // name plates over the others
   tags() {
-    for (const m of this.mates.values()) {
+    Home.plates(); for (const m of this.mates.values()) {
       const e = m.tagEl; let on = this.on && m.here && m.mode !== 'r' && (m.mode === 'c' || this.sees(m)) && Inside.on === (m.mode === 'i') && m.S.length > 0 && !(Player.ride === m); if (on) { const d = hypot(m.x - Cam.x, m.z - Cam.z); if (d > (Cam.mix > 0.5 ? 130 : 75)) on = false; }
       if (on) { _v1.set(m.x, m.y + (m.mode === 'c' ? (m.car ? m.car.spec.H : 1.5) + 1 : 2.5), m.z).project(camera); if (_v1.z > 1 || abs(_v1.x) > 1.02 || abs(_v1.y) > 1.02) on = false; } if (!on) { if (!e.hidden) e.hidden = true; continue; }
       const extra = [...this.mates.values()].filter(q => q.mode === 'r' && m.car && q.in === m.car.gid && q.here).map(q => q.name), text = [m.name, ...extra].join(' + ') + (m.stars ? ' ' + '\u2605'.repeat(min(5, m.stars)) : ''); if (e.textContent !== text) { e.textContent = text; e.style.background = hex6(TEAM[m.col]); m.wd = 0; } if (e.hidden) { e.hidden = false; m.wd = 0; } if (!m.wd) m.wd = e.offsetWidth || 60;
@@ -6324,44 +6492,80 @@ const Net = {
 const Input = {
   keys: {}, touchMode: matchMedia('(pointer: coarse)').matches, scheme: store.get('scheme', 'wheel'), auto: store.get('autogas', false),
   touches: new Map(), first: 0, t0: 0, // simple steering: which side was held first; 0 = both at once, so reverse straight
-  ang: 0, grab: null, pads: { gas: false, brake: false, hand: false }, rect: {}, // wheel angle in degrees, clockwise is right
+  ang: 0, grab: null, pads: { gas: false, brake: false, hand: false }, // wheel angle in degrees, clockwise is right
   mx: 0, my: 0, st: null, looks: new Map(), useDown: false, useHit: false, jumpHit: false, actDown: false, locked: false,
+  held: [], press: new Map(), src: { view: [], wheel: [], pedals: [] }, own: new Map(), kept: new Map(), stale: false, // where the fingers are right now, by what they started on, and what each one works
   mode(touch) { if (this.touchMode !== touch) { this.touchMode = touch; Hud.mode(); } },
   // fingers and mouse alike: calls on() with every pointer that started on this element. The list is read
   // fresh on each event, so a lost "finger up" can never leave a pedal stuck.
   track(el, on) {
-    for (const n of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) el.addEventListener(n, e => { if (e.cancelable) e.preventDefault(); this.mode(true); on([...e.touches].filter(t => el.contains(t.target)).map(t => [t.identifier, t.clientX, t.clientY])); }, { passive: false });
-    el.addEventListener('mousedown', e => { if (e.button) return; e.preventDefault(); const mv = q => on([[-1, q.clientX, q.clientY]]), up = () => { removeEventListener('mousemove', mv); removeEventListener('mouseup', up); on([]); }; addEventListener('mousemove', mv); addEventListener('mouseup', up); on([[-1, e.clientX, e.clientY]]); });
+    const q = { n: 0, take: e => { const l = [...e.touches].filter(t => el.contains(t.target)).map(t => [t.identifier, t.clientX, t.clientY]); q.n = l.length; on(l); }, drop: () => { q.n = 0; on([]); } }; this.held.push(q);
+    for (const n of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) el.addEventListener(n, e => { if (e.cancelable) e.preventDefault(); this.mode(true); q.take(e); }, { passive: false });
+    el.addEventListener('mousedown', e => { if (e.button) return; e.preventDefault(); const mv = m => on([[-1, m.clientX, m.clientY]]), up = () => { removeEventListener('mousemove', mv); removeEventListener('mouseup', up); on([]); }; addEventListener('mousemove', mv); addEventListener('mouseup', up); on([[-1, e.clientX, e.clientY]]); });
   },
-  // a button that fires when the finger comes up on it; now = fires at once
-  tap(el, fn, now) {
-    let inside = false; const hit = t => { const r = el.getBoundingClientRect(); return t.clientX > r.left - 14 && t.clientX < r.right + 14 && t.clientY > r.top - 14 && t.clientY < r.bottom + 14; };
-    el.addEventListener('touchstart', e => { e.preventDefault(); this.mode(true); inside = true; el.classList.add('on'); if (now) fn(); }, { passive: false }); el.addEventListener('touchmove', e => { e.preventDefault(); inside = hit(e.changedTouches[0]); el.classList.toggle('on', inside); }, { passive: false });
-    el.addEventListener('touchend', e => { e.preventDefault(); el.classList.remove('on'); if (inside && !now) fn(); inside = false; }, { passive: false }); el.addEventListener('touchcancel', () => { inside = false; el.classList.remove('on'); }); el.addEventListener('click', () => { el.blur(); fn(); });
+  // a button on the picture; now = it reacts when the finger lands, not when it lifts
+  tap(el, fn, now) { el.now = !!now; el.addEventListener('click', () => { el.blur(); fn(); }); },
+  // Every button follows its own finger. An event names all the fingers that moved, also those on the wheel or the
+  // stick, so the right one is looked up by its number. It also works while other fingers hold something.
+  finger(e, b, t) {
+    this.mode(true); if (b.disabled || b.closest('claude-share')) return; // sharing belongs to the page around the game
+    const id = t.identifier, x = t.clientX, y = t.clientY, el = t.target, list = b.closest('#shop ul, #menu > div, .sheet > div'), top = list ? list.scrollTop : 0, names = ['touchmove', 'touchend', 'touchcancel'], old = this.press.get(id); if (old) old();
+    let on = true; const near = q => { const r = b.getBoundingClientRect(); return !r.width || q.clientX > r.left - 26 && q.clientX < r.right + 26 && q.clientY > r.top - 26 && q.clientY < r.bottom + 26; };
+    const end = () => { this.press.delete(id); b.classList.remove('on'); for (const n of names) el.removeEventListener(n, move); if (b.lift) b.lift(); };
+    const move = ev => {
+      const q = [...ev.changedTouches].find(k => k.identifier === id); if (!q) return;
+      if (ev.type === 'touchmove') { if (!list && ev.cancelable) ev.preventDefault(); on = list ? on && hypot(q.clientX - x, q.clientY - y) < 12 : near(q); b.classList.toggle('on', on); return; }
+      end(); if (ev.type !== 'touchend' || !on || b.now || b.lift || list && abs(list.scrollTop - top) > 3) return; if (ev.cancelable) ev.preventDefault(); this.click(b);
+    };
+    for (const n of names) el.addEventListener(n, move, { passive: false }); this.press.set(id, end); b.classList.add('on');
+    if (!list && e.cancelable) e.preventDefault(); if (b.lift) b.down(); else if (b.now) this.click(b); // lists still have to scroll under a finger
   },
+  click(b) { const a = document.activeElement; if (a && a.tagName === 'INPUT') a.blur(); this.clicked = performance.now(); b.click(); }, // the keyboard goes away too
   init(el) {
-    this.track(el, l => this.view(l));
-    this.track($('wheel'), l => {
-      if (!l.length) { this.grab = null; return; } const t = l[0]; let g = this.grab; if (!g || g.id !== t[0]) { const r = $('wheel').getBoundingClientRect(); this.grab = { id: t[0], cx: r.left + r.width / 2, cy: r.top + r.height / 2, R: r.width / 2 - 12, x: 0, y: 0 }; g = this.grab; g.x = t[1] - g.cx; g.y = t[2] - g.cy; return; }
-      const x = t[1] - g.cx, y = t[2] - g.cy, q = max(hypot(g.x, g.y), g.R * 0.55); this.ang = clamp(this.ang + (g.x * (y - g.y) - g.y * (x - g.x)) / (q * q) * 57.3, -135, 135); g.x = x; g.y = y;
-    });
-    this.track($('pedals'), l => { const P = this.pads, was = P.gas + P.brake * 2 + P.hand * 4; P.gas = P.brake = P.hand = false; for (const [, x, y] of l) { let b = null, bd = 30; for (const k in P) { const r = $(k).getBoundingClientRect(), d = hypot(max(r.left - x, 0, x - r.right), max(r.top - y, 0, y - r.bottom)); if (d < bd) { bd = d; b = k; } } if (b) P[b] = true; } if (P.gas + P.brake * 2 + P.hand * 4 !== was) for (const k in P) $(k).classList.toggle('on', P[k]); });
+    const S = this.src; this.track(el, l => { S.view = l; this.route(); }); this.track($('wheel'), l => { S.wheel = l; this.route(); }); this.track($('pedals'), l => { S.pedals = l; this.route(); });
     let u = null; this.track($('use'), l => { const t = l[0]; if (!t) { u = null; this.useDown = false; $('use').classList.remove('on'); return; } if (!u) { this.useDown = this.useHit = true; $('use').classList.add('on'); } else Cam.turn(t[1] - u[1], t[2] - u[2]); u = t; });
-    this.tap($('jump'), () => { this.jumpHit = true; }, true); this.tap($('act'), () => Act.run(true)); for (const [n, v] of [['touchstart', true], ['mousedown', true], ['touchend', false], ['touchcancel', false]]) $('act').addEventListener(n, () => { this.actDown = v; }, { passive: true }); addEventListener('mouseup', () => { this.actDown = false; }); this.tap($('exit'), () => Player.exit()); this.tap($('bagBtn'), () => Hud.bag(!Hud.bagOn));
+    document.addEventListener('touchstart', e => { const b = e.target.closest && e.target.closest('button'); if (b && b.id !== 'use') for (const t of e.changedTouches) if (t.target === e.target) this.finger(e, b, t); }, { passive: false, capture: true });
+    // the browser must not add a click of its own after ours
+    document.addEventListener('click', e => { if (e.isTrusted && e.detail && this.clicked && performance.now() - this.clicked < 450) { e.stopPropagation(); e.preventDefault(); } }, true);
+    // whatever got lost on the way: a finger that is not on the glass any more holds nothing
+    for (const n of ['touchstart', 'touchend', 'touchcancel']) addEventListener(n, e => { for (const q of this.held) if (q.n) q.take(e); for (const [id, end] of [...this.press]) if (![...e.touches, ...e.changedTouches].some(t => t.identifier === id)) end(); }, { capture: true, passive: true });
+    this.tap($('jump'), () => { this.jumpHit = true; }, true); this.tap($('exit'), () => Player.exit(), true); this.tap($('bagBtn'), () => Hud.bag(!Hud.bagOn), true);
+    const a = $('act'); a.down = () => Act.press(); a.lift = () => Act.lift(); a.addEventListener('mousedown', () => { Act.press(); addEventListener('mouseup', () => Act.lift(), { once: true }); }); a.addEventListener('click', () => a.blur());
     addEventListener('keydown', e => { if (e.target && e.target.tagName === 'INPUT') { if (e.key === 'Enter') e.target.blur(); return; } if (e.metaKey || e.ctrlKey || e.altKey) return; const k = e.code; if (/^(Key[WASDEFQICMNPTJ]|Arrow|Space|Shift|Tab|Digit[1-4]|Enter)/.test(k)) { if (state === 'play') { if (!Shop.on || k !== 'Enter') e.preventDefault(); if (!/^(KeyP|KeyM)/.test(k)) this.mode(false); } } if (!e.repeat) onKey(k); this.keys[k] = true; });
-    addEventListener('keyup', e => { if (state === 'play' && e.code === 'Space') e.preventDefault(); this.keys[e.code] = false; }); addEventListener('blur', () => this.release());
+    addEventListener('keyup', e => { if (state === 'play' && e.code === 'Space') e.preventDefault(); this.keys[e.code] = false; }); for (const n of ['blur', 'pagehide', 'orientationchange']) addEventListener(n, () => this.drop());
     // on a computer the mouse can look around freely where the browser allows it
     document.addEventListener('pointerlockchange', () => { this.locked = document.pointerLockElement === el; }); addEventListener('mousemove', e => { if (this.locked && state === 'play' && Player.mode === 'foot') Cam.turn(e.movementX * 0.55, e.movementY * 0.55); }); addEventListener('mousedown', e => { if (this.locked && !e.button) this.useDown = this.useHit = true; }); addEventListener('mouseup', () => { if (this.locked) this.useDown = false; });
     for (const n of ['gesturestart', 'dblclick', 'contextmenu', 'selectstart']) document.addEventListener(n, e => { if (!e.target || e.target.tagName !== 'INPUT') e.preventDefault(); });
   },
   free() { if (this.locked) document.exitPointerLock(); },
-  release() { this.keys = {}; this.touches.clear(); this.looks.clear(); this.grab = null; this.st = null; this.mx = this.my = 0; this.useDown = this.useHit = this.jumpHit = this.actDown = false; for (const k in this.pads) { this.pads[k] = false; $(k).classList.remove('on'); } Hud.stick(); },
-  // fingers on the picture itself
+  // let go of everything. Fingers that are still on the glass count again from the next frame that is played
+  release(swap) { if (swap) { this.own.clear(); for (const k in this.src) for (const t of this.src[k]) this.kept.set(t[0], 1); } this.keys = {}; this.touches.clear(); this.looks.clear(); this.grab = null; this.st = null; this.mx = this.my = 0; this.useDown = this.useHit = this.jumpHit = this.actDown = false; for (const k in this.pads) { this.pads[k] = false; $(k).classList.remove('on'); } this.stale = true; Hud.stick(); },
+  // the page lost the screen for a moment, so nobody knows where the fingers are
+  drop() { for (const q of this.held) if (q.n) q.drop(); for (const end of [...this.press.values()]) end(); this.release(); },
+  // which finger does what. A thumb that stays on the glass while you get in or out goes on steering or walking
+  route() {
+    const S = this.src, all = [...S.view, ...S.wheel, ...S.pedals]; this.stale = false; for (const m of [this.own, this.kept]) for (const id of [...m.keys()]) if (!all.some(t => t[0] === id)) m.delete(id);
+    if (Player.mode !== 'car') { this.view([...S.view, ...S.wheel]); return; } if (this.scheme !== 'wheel') { this.halves(S.view); return; }
+    const W = [], P = []; for (const t of all) { if (!this.own.has(t[0])) this.own.set(t[0], this.owner(t)); const o = this.own.get(t[0]); if (o === 1) W.push(t); else if (o === 2) P.push(t); } this.steer(W); this.pedal(P);
+  },
+  // a finger belongs to the closest control for as long as it stays down: 1 the wheel, 2 the pedals, 0 neither
+  owner([id, x, y]) {
+    const r = $('wheel').getBoundingClientRect(); if (!r.width) return 0; const w = max(0, hypot(x - r.left - r.width / 2, y - r.top - r.height / 2) - r.width / 2 + 12); // the box around the rim: it does not turn with it if (this.kept.has(id)) return w < 24 ? 1 : 0; // it was there before the pedals were
+    let p = 99; for (const k in this.pads) p = min(p, this.gap(k, x, y)); return min(w, p) > 40 ? 0 : w <= p ? 1 : 2;
+  },
+  gap(k, x, y) { const r = $(k).getBoundingClientRect(); return r.width ? hypot(max(r.left - x, 0, x - r.right), max(r.top - y, 0, y - r.bottom)) : 99; },
+  steer(l) {
+    let g = this.grab; const t = g && l.find(q => q[0] === g.id) || l[0]; if (!t) { this.grab = null; return; } if (!g || g.id !== t[0]) { const r = $('wheel').getBoundingClientRect(); this.grab = { id: t[0], cx: r.left + r.width / 2, cy: r.top + r.height / 2, R: r.width / 2 - 12, x: 0, y: 0 }; g = this.grab; g.x = t[1] - g.cx; g.y = t[2] - g.cy; return; }
+    const x = t[1] - g.cx, y = t[2] - g.cy, q = max(hypot(g.x, g.y), g.R * 0.55); this.ang = clamp(this.ang + (g.x * (y - g.y) - g.y * (x - g.x)) / (q * q) * 57.3, -135, 135); g.x = x; g.y = y;
+  },
+  pedal(l) { const P = this.pads, was = P.gas + P.brake * 2 + P.hand * 4; P.gas = P.brake = P.hand = false; for (const [, x, y] of l) { let b = null, bd = 48; for (const k in P) { const d = this.gap(k, x, y); if (d < bd) { bd = d; b = k; } } if (b) P[b] = true; } if (P.gas + P.brake * 2 + P.hand * 4 !== was) for (const k in P) $(k).classList.toggle('on', P[k]); },
+  // simple steering with the two halves of the screen
+  halves(l) {
+    const was = this.touches.size, now = performance.now(); if (!was) this.t0 = now; this.touches.clear(); for (const t of l) this.touches.set(t[0], t[1] < innerWidth / 2 ? 1 : -1);
+    if (this.touches.size === 1) this.first = [...this.touches.values()][0]; else if (this.touches.size > 1 && was < 2 && now - this.t0 < 140) this.first = 0;
+  },
+  // on foot: the stick on the left, looking around on the rest of the picture
   view(l) {
-    if (Player.mode === 'car') { // simple steering with the two halves of the screen
-      const was = this.touches.size, now = performance.now(); if (!was) this.t0 = now; this.touches.clear(); for (const t of l) this.touches.set(t[0], t[1] < innerWidth / 2 ? 1 : -1);
-      if (this.touches.size === 1) this.first = [...this.touches.values()][0]; else if (this.touches.size > 1 && was < 2 && now - this.t0 < 140) this.first = 0; return;
-    }
     if (state !== 'play') return;
     if (this.st && !l.some(t => t[0] === this.st.id)) { this.st = null; this.mx = this.my = 0; Hud.stick(); } for (const k of [...this.looks.keys()]) if (!l.some(t => t[0] === k)) { const q = this.looks.get(k); if (k === -1 && !this.locked && q.d < 5 && !q.lock) this.useHit = true; this.looks.delete(k); }
     for (const [id, x, y] of l) {
@@ -6376,7 +6580,8 @@ const Input = {
   },
   read(out, dt) {
     const k = this.keys, L = k.KeyA || k.ArrowLeft, R = k.KeyD || k.ArrowRight, up = k.KeyW || k.ArrowUp, dn = k.KeyS || k.ArrowDown; out.steer = out.gas = out.brake = out.revSide = out.mx = out.my = 0; out.hand = out.assist = out.l = out.r = false; out.jump = this.jumpHit; out.useHit = this.useHit; out.use = this.useDown || !!k.KeyF; this.jumpHit = this.useHit = false;
-    if (Shop.on || Game.busy || Player.ko || Net.menu) { if (Player.mode === 'car') { out.brake = 1; out.skill = 0; } out.jump = out.use = out.useHit = false; return out; }
+    if (this.stale) this.route(); out.park = false; // the car waits while a list, a menu or the map has the controls. Braking alone would turn into reverse
+    if (Shop.on || Game.busy || Player.ko || Net.menu || BigMap.on || Mechanic.work) { if (Player.mode === 'car') { out.brake = 1; out.skill = 0; out.park = true; } out.jump = out.use = out.useHit = false; return out; }
     if (Player.mode === 'foot') { if (this.touchMode) { out.mx = this.mx; out.my = this.my; } else { out.mx = (k.KeyD ? 1 : 0) - (k.KeyA ? 1 : 0); out.my = (up ? 1 : 0) - (dn ? 1 : 0); if (k.ArrowLeft || k.ArrowRight) Cam.turn((k.ArrowRight ? 420 : -420) * dt, 0); } return out; }
     if (!this.touchMode) { out.skill = 2; out.steer = (L ? 1 : 0) - (R ? 1 : 0); out.gas = up ? 1 : 0; out.brake = dn ? 1 : 0; out.hand = !!k.Space; }
     else if (this.scheme === 'wheel') {
@@ -6419,7 +6624,7 @@ const Hud = {
   record(k, v) { if (v > this.best[k]) { this.best[k] = v; store.set('best', this.best); return true; } return false; }, count(k) { this.best[k] = (this.best[k] || 0) + 1; },
   // which buttons are on the screen
   mode() {
-    const foot = Player.mode === 'foot', t = Input.touchMode; $('hud').className = (foot ? 'foot' : 'drive') + (Net.on ? ' online' : '') + (Player.ride ? ' ride' : '') + (t ? ' touch' : ' keys') + (t && !foot && Input.scheme === 'halves' ? ' halves' : '') + (Jobs.cur ? ' jobon' : '') + ($('card').hidden ? '' : ' cardon'); Input.release(); this.bag(false); this.items(); this.health(); if (this.tipT > 0 && this.tipFor && this.tipFor !== (foot ? 'foot' : 'car')) this.tipT = 0.01; this.act(foot ? Act.cur : null); this.stick();
+    const foot = Player.mode === 'foot', t = Input.touchMode; $('hud').className = (foot ? 'foot' : 'drive') + (Net.on ? ' online' : '') + (Player.ride ? ' ride' : '') + (t ? ' touch' : ' keys') + (t && !foot && Input.scheme === 'halves' ? ' halves' : '') + (Jobs.cur ? ' jobon' : '') + ($('card').hidden ? '' : ' cardon') + (Full.off ? ' nofull' : ''); const key = foot + ' ' + t + Input.scheme; if (key !== this.key) { this.key = key; Input.release(true); } this.bag(false); this.items(); this.health(); if (this.tipT > 0 && this.tipFor && this.tipFor !== (foot ? 'foot' : 'car')) this.tipT = 0.01; this.act(foot ? Act.cur : null); this.stick();
     const K = (k, s) => `<span><kbd>${k}</kbd> ${s}</span>`; $('keyrow').innerHTML = foot ? K('F', 'Use') + K('Space', 'Jump') + K('Q', 'Items') : (Player.ride ? '' : K('Space', 'Drift')) + K('E', 'Get out'); if (Net.on) $('keyrow').innerHTML += K('T', 'Say'); if (t || !foot) Input.free();
   },
   act(c) { const b = $('act'); b.classList.toggle('off', !c); if (!c) return; b.lastElementChild.textContent = c.label; b.children[1].innerHTML = ICON[c.icon] || ICON.hand; },
@@ -6428,8 +6633,8 @@ const Hud = {
   loot(n) { const e = $('loot'); e.hidden = !Bag.sum; e.lastElementChild.textContent = cash$(Bag.sum); if (n) { e.classList.remove('hop'); void e.offsetWidth; e.classList.add('hop'); } },
   alarm(s) { const e = $('alarm'); e.hidden = s === null; if (s !== null) { e.lastElementChild.textContent = s; e.classList.toggle('hot', s <= 8); } },
   stick() { const s = Input.st, e = $('stick'), k = e.firstElementChild; if (s) { e.style.cssText = `left:${s.x - 62}px;top:${s.y - 62}px;bottom:auto`; const d = hypot(s.dx, s.dy) || 1, m = min(1, 46 / d); k.style.transform = `translate(${s.dx * m}px,${s.dy * m}px)`; } else { e.style.cssText = ''; k.style.transform = ''; } },
-  money(n) { $('cash').textContent = cash$(Player.money); if (!n) return; const g = $('gain'); g.className = 'big' + (n < 0 ? ' less' : ''); g.textContent = (n > 0 ? '+' : '-') + cash$(abs(n)); void g.offsetWidth; g.classList.add('show'); },
-  health() { const c = Player.mode === 'car' && Player.car, k = c ? c.hp / c.spec.hp : Player.hp / 100; $('hp').style.transform = `scaleX(${clamp(k, 0.02, 1).toFixed(3)})`; $('life').classList.toggle('low', k < 0.32); },
+  money(n) { const c = $('cash'); c.textContent = cash$(Player.money); c.classList.toggle('long', c.textContent.length > 7); if (!n) return; const g = $('gain'); g.className = 'big' + (n < 0 ? ' less' : ''); g.textContent = (n > 0 ? '+' : '-') + cash$(abs(n)); void g.offsetWidth; g.classList.add('show'); },
+  health() { const c = Player.mode === 'car' && Player.car, k = c ? c.hp / c.spec.hp : Player.hp / 100; $('hp').style.transform = `scaleX(${clamp(k, 0.02, 1).toFixed(3)})`; $('life').classList.toggle('low', k < 0.32); $('life').classList.toggle('hot', !!c && !c.deed && !Player.ride && !isBoat(c) && !c.spec.heli); },
   flash() { const o = $('ouch'); o.classList.add('on'); setTimeout(() => o.classList.remove('on'), 90); },
   stars() { const e = $('stars'), n = Wanted.stars; e.hidden = !n; if (e.children.length !== 5) e.innerHTML = STAR.repeat(5); [...e.children].forEach((s, i) => s.classList.toggle('on', i >= 5 - n)); e.classList.toggle('blink', Wanted.blink); },
   // the bar under the stars: about to be caught, or how long until they give up looking
@@ -6446,14 +6651,14 @@ const Hud = {
   },
   // you stand in a ring
   card(s, again) {
-    const e = $('card'); e.hidden = !s; $('hud').classList.toggle('cardon', !!s); if (!s) return; const D = JOBS[s.k], l = Jobs.lvl(s.k), b = Jobs.best[s.k]; this.icon($('cardI'), s.k); $('cardN').textContent = D.name + (l ? ' ' + (l + 1) : ''); $('cardP').textContent = D.info(l); $('cardS').innerHTML = (b ? `<b>${'★'.repeat(b[1])}${'☆'.repeat(3 - b[1])}</b> ` : '') + (D.shop ? 'From ' + cash$(CAR_LIST[0][1]) : 'Up to ' + cash$(D.pay(l))); const g = $('cardGo'), no = !!Wanted.stars; g.className = 'big' + (no ? ' no' : ''); g.innerHTML = no ? 'Lose the police first' : (Input.touchMode ? '' : '<kbd>Enter</kbd>') + (D.shop ? 'Look' : again ? 'Try again' : 'Start');
+    const e = $('card'); e.hidden = !s; $('hud').classList.toggle('cardon', !!s); if (!s) return; const D = JOBS[s.k], l = Jobs.lvl(s.k), b = Jobs.best[s.k], o = D.offer && D.offer(); this.icon($('cardI'), s.k); $('cardN').textContent = D.name + (l ? ' ' + (l + 1) : ''); $('cardP').textContent = o ? o.text : D.info(l); $('cardS').innerHTML = o ? o.small : (b ? `<b>${'★'.repeat(b[1])}${'☆'.repeat(3 - b[1])}</b> ` : '') + (D.shop ? 'From ' + cash$(CAR_LIST[0][1]) : 'Up to ' + cash$(D.pay(l))); const g = $('cardGo'), no = !!Wanted.stars; g.className = 'big' + (no || o && o.no ? ' no' : ''); g.innerHTML = no ? 'Lose the police first' : (Input.touchMode || o && o.no && !o.run ? '' : '<kbd>Enter</kbd>') + (o ? o.go : D.shop ? 'Look' : again ? 'Try again' : 'Start');
   },
   jobMark(g, p, k, r) { const D = JOBS[k], q = r * 1.02, o = r * 0.38; g.save(); g.translate(p[0], p[1]); g.lineJoin = g.lineCap = 'round'; g.beginPath(); g.moveTo(-q + o, -q); g.arcTo(q, -q, q, q, o); g.arcTo(q, q, -q, q, o); g.arcTo(-q, q, -q, -q, o); g.arcTo(-q, -q, q, -q, o); g.closePath(); g.fillStyle = hex6(D.col); g.lineWidth = 4; g.strokeStyle = '#fffaf0'; g.stroke(); g.fill(); g.scale(r / 14, r / 14); g.translate(-12, -12); g.lineWidth = 2.8; g.strokeStyle = '#10302f'; g.stroke(D.path2 || (D.path2 = new Path2D(JOB_ICON[D.glyph]))); g.restore(); },
   // ── pockets ──
   items() { const s = Inv.cur, I = ITEMS[s.id]; $('useImg').src = Icons.url[s.id] || ''; const n = $('useN'); n.textContent = I.clip || I.kind === 'food' ? s.n : I.name; if (this.bagOn) this.bag(true); },
   bag(on) {
     if (on && (Player.mode !== 'foot' || Player.ko || Shop.on)) on = false; this.bagOn = on; $('hud').classList.toggle('bagon', on); const e = $('bag'); e.hidden = !on; if (!on) return; Talk.close(); e.innerHTML = '';
-    Inv.slots.forEach((s, k) => { const b = document.createElement('button'), I = s && ITEMS[s.id]; b.className = 'slot' + (k === Inv.sel ? ' sel' : ''); b.disabled = !s; b.innerHTML = s ? `<img alt="" src="${Icons.url[s.id] || ''}">${I.name}` + (I.clip || I.kind === 'food' ? `<b>${s.n}</b>` : '') : '<em>Empty</em>'; Input.tap(b, () => { Inv.pick(k); this.bag(false); }); e.append(b); });
+    Inv.slots.forEach((s, k) => { const b = document.createElement('button'), I = s && ITEMS[s.id]; b.className = 'slot' + (k === Inv.sel ? ' sel' : ''); b.disabled = !s; b.innerHTML = s ? `<img alt="" src="${Icons.url[s.id] || ''}">${I.name}` + (I.clip || I.kind === 'food' ? `<b>${s.n}</b>` : '') : '<em>Empty</em>'; Input.tap(b, () => { Inv.pick(k); this.bag(false); }, true); e.append(b); });
   },
   talk(on) { const e = $('talk'); e.hidden = !on; if (!on) return; this.bag(false); e.innerHTML = ''; const key = !Input.touchMode; [['hi', 'Say hi'], ['rude', 'Be rude'], ['give', 'Give $10']].forEach(([k, t], i) => { const b = document.createElement('button'); b.innerHTML = (key ? `<kbd>${i + 1}</kbd> ` : '') + t; Input.tap(b, () => Talk.say(k)); e.append(b); }); },
   // ── shops ──
@@ -6493,7 +6698,8 @@ const Hud = {
   // small round pictures for banks, jewellers, gun shops, police, hospital and home
   mark_(g, p, kind, r) {
     if (JOBS[kind]) { this.jobMark(g, p, kind, r); return; }
-    const col = { bank: '#1f9d5b', gems: '#1b9fbb', mine: '#ffb21f', guns: '#e0231b', police: '#2f62d8', hospital: '#fffaf0', gas: '#f08a24', boats: '#1578b8' }[kind], ink = kind === 'hospital' ? '#e0332b' : kind === 'mine' ? '#40240a' : '#fffaf0', k = r / 11; g.beginPath(); g.arc(p[0], p[1], r, 0, TAU); g.fillStyle = col; g.fill(); g.lineWidth = 3; g.strokeStyle = '#fffaf0'; if (kind === 'hospital') g.strokeStyle = '#e0332b'; g.stroke(); g.save(); g.translate(p[0], p[1]); g.scale(k, k); g.fillStyle = g.strokeStyle = ink;
+    const own = /^home(\d)$/.exec(kind); if (own) kind = 'mine';
+    const col = own ? hex6(TEAM[own[1]]) : { bank: '#1f9d5b', gems: '#1b9fbb', mine: '#ffb21f', guns: '#e0231b', police: '#2f62d8', hospital: '#fffaf0', gas: '#f08a24', boats: '#1578b8' }[kind], ink = kind === 'hospital' ? '#e0332b' : kind === 'mine' ? '#40240a' : '#fffaf0', k = r / 11; g.beginPath(); g.arc(p[0], p[1], r, 0, TAU); g.fillStyle = col; g.fill(); g.lineWidth = 3; g.strokeStyle = '#fffaf0'; if (kind === 'hospital') g.strokeStyle = '#e0332b'; g.stroke(); g.save(); g.translate(p[0], p[1]); g.scale(k, k); g.fillStyle = g.strokeStyle = ink;
     if (kind === 'bank') { g.font = '900 17px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('$', 0, 1); } else if (kind === 'gems') { g.beginPath(); g.moveTo(-7, -2); g.lineTo(-4, -6); g.lineTo(4, -6); g.lineTo(7, -2); g.lineTo(0, 7); g.closePath(); g.fill(); } else if (kind === 'mine') { g.beginPath(); g.moveTo(0, -7.5); g.lineTo(8, 0); g.lineTo(5.5, 0); g.lineTo(5.5, 6); g.lineTo(-5.5, 6); g.lineTo(-5.5, 0); g.lineTo(-8, 0); g.closePath(); g.fill(); }
     else if (kind === 'boats') { for (const P of [[[-7.5, 2.4], [7.5, 2.4], [4.6, 6.6], [-4.6, 6.6]], [[-0.8, -7.4], [-0.8, 0.8], [-6.2, 0.8]], [[1, -5.2], [1, 0.8], [5.2, 0.8]]]) { g.beginPath(); P.forEach((p, k) => k ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.fill(); } }
     else if (kind === 'guns') { g.fillRect(-6, -4, 12, 4); g.fillRect(-5, -1, 4, 7); } else if (kind === 'police') { g.beginPath(); for (let n = 0; n < 10; n++) { const a = n * PI / 5, q = n % 2 ? 3.2 : 7.5; g.lineTo(sin(a) * q, -cos(a) * q); } g.fill(); } else if (kind === 'hospital') { g.fillRect(-2, -6, 4, 12); g.fillRect(-6, -2, 12, 4); } else if (kind === 'gas') { g.lineCap = 'round'; g.lineWidth = 3.4; g.beginPath(); g.moveTo(-4.5, 4.5); g.lineTo(1, -1); g.stroke(); g.lineWidth = 2.6; g.beginPath(); g.arc(3.2, -3.2, 3.2, -0.2, PI * 1.5 + 0.2); g.stroke(); } g.restore();
@@ -6511,7 +6717,8 @@ const Hud = {
     for (const q of plan.guns.values()) { const p = at(q[0], q[1], this.mark === q); if (p) this.mark_(g, p, 'guns', this.mark === q ? 14 : 11); }
     for (const q of plan.spots.values()) { const p = at(q.x, q.z); if (p) this.mark_(g, p, q.kind, 13); }
     for (const d of Docks.all()) { const p = at(d.x, d.z); if (p) this.mark_(g, p, 'boats', 11); }
-    if (plan.home) { const p = at(plan.home.x, plan.home.z, true); this.mark_(g, p, 'mine', Bag.sum ? 14 + sin(U.uTime.value * 6) * 2 : 12); }
+    for (const h of plan.homes) { const own = Home.isMine(h); if (!own && !Home.owner(h)) continue; const p = at(h.x, h.z, own); if (p) this.mark_(g, p, plan.homes.length > 1 ? 'home' + h.n : 'mine', own && Bag.sum ? 14 + sin(U.uTime.value * 6) * 2 : 12); }
+    { const v = !foot && !Player.ride && !Jobs.cur && $('life').classList.contains('hot') && Mechanic.near(); if (v) this.jobMark(g, at(v.x, v.z, true), 'fix', 13); } // in a stolen car: this way to the mechanic
     if (Jobs.cur) { for (const v of Jobs.cur.cars) if (v.race && !v.race.done) { const p = at(v.x, v.z, true); dot(p, 8, '#ff4fa3', '#10302f'); } } else { let b = null, bd = 1e9; for (const s of Jobs.list) { const d = hypot(s.x - x, s.z - y); if (d < bd) { bd = d; b = s; } } for (const s of Jobs.list) { const p = at(s.x, s.z, s === b); if (p) this.jobMark(g, p, s.k, 12); } }
     if (this.last && foot && !this.last.gone) { const p = at(this.last.x, this.last.z, true); if (p) dot(p, 7, '#ffc23d', '#10302f'); }
     const blink = floor(U.uTime.value * 5) % 2; for (const v of Fleet.list) if (v.spec.heli && v.siren) { const p = at(v.x, v.z, true), r = U.uTime.value * 9; dot(p, 10, blink ? '#ff3b30' : '#2f6bff', '#fffaf0'); g.lineWidth = 3; g.strokeStyle = '#fffaf0'; g.beginPath(); for (const e of [0, PI / 2]) { g.moveTo(p[0] - cos(r + e) * 15, p[1] - sin(r + e) * 15); g.lineTo(p[0] + cos(r + e) * 15, p[1] + sin(r + e) * 15); } g.stroke(); }
@@ -6527,7 +6734,7 @@ const Hud = {
   online() {
     const n = Net.others().length, G = Net.api ? Net.games() : [], b = $('mates'); b.hidden = !Net.tried || state !== 'title' || Net.on || Net.joining; $('matesN').textContent = n ? (n === 1 ? '1 friend is here' : n + ' friends are here') : ''; $('matesN').hidden = !n;
     const names = l => l.length > 2 ? l.slice(0, 2).join(', ') + ' and ' + (l.length - 2) + ' more' : l.join(' and '), text = $('oText'), list = $('oList'), go = $('oGo'); list.innerHTML = '';
-    const web = !!(Net.api && Net.api.web), alone = web && Net.on && !Net.mates.size; $('oCode').hidden = !web || Net.joining; $('oJoin').classList.toggle('main', !!Net.want); $('mInvite').hidden = !web || !Net.on; $('mInvite').textContent = 'Invite friends (code ' + Net.code.toUpperCase() + ')'; if (web && Net.on && this.codeFor !== Net.code) { this.codeFor = Net.code; this.codeT = 14; } $('invite').hidden = !alone || !(this.codeT > 0); if (alone) $('invite').innerHTML = 'Invite: code <b>' + Net.code.toUpperCase().replace(/[^A-Z0-9]/g, '') + '</b>'; // shown for a moment, then only in the menu
+    const web = !!(Net.api && Net.api.web); $('oCode').hidden = !web || Net.joining; $('oJoin').classList.toggle('main', !!Net.want); $('mInvite').hidden = !web || !Net.on; $('mCode').hidden = !web || !Net.on; $('mCode').lastElementChild.textContent = Net.code.toUpperCase(); // the code of the room stands only here, never on the picture
     if (!Net.api) { text.textContent = window.claude ? 'You can only play together here when you are signed in, and the owner has to invite each friend by name first. On the website everybody can play together with a code.' : 'This browser cannot connect players. Try Chrome or Safari.'; go.hidden = true; }
     else if (Net.joining) { text.textContent = 'Connecting…'; go.hidden = false; go.disabled = true; }
     else if (web) { go.hidden = false; go.disabled = false; go.textContent = 'Start a city'; go.classList.toggle('main', !Net.want); text.textContent = Net.msg || (Net.want ? 'Your friend is waiting for you. Tap Join.' : 'Start a city and send your friend the link. Or type the code your friend gave you.'); }
@@ -6536,7 +6743,7 @@ const Hud = {
       go.textContent = G.length ? 'Start another city' : 'Start a city'; go.classList.toggle('main', !G.length); text.textContent = G.length ? 'Join a city, or start your own.' : n ? 'Your friends are looking at this screen too. Start a city and they can join you.' : 'Nobody else is here yet. Start a city, then invite friends: they open this page and tap Play with friends. Each friend needs a Claude account.';
     }
     const w = $('who'); w.innerHTML = ''; w.hidden = !Net.on; if (Net.on) for (const [name, col, m] of [[Net.name + ' (you)', Net.col], ...[...Net.mates.values()].map(m => [m.name + (m.here ? '' : ' (away)'), m.col, m])]) { const li = document.createElement('li'), i = document.createElement('i'), s = document.createElement('span'); i.style.background = hex6(TEAM[col]); s.textContent = name; li.append(i, s); if (m && m.here) { const b = document.createElement('button'); b.textContent = 'Go there'; b.addEventListener('click', () => Net.goTo(m)); li.append(b); } w.append(li); }
-    for (const [id, on] of [['mFriends', !Net.on], ['mFights', Net.on], ['mLeave', Net.on], ['mShare', Net.on], ['mCity', !Net.on], ['mTime', !Net.on]]) $(id).hidden = !on; $('mTitle').textContent = Net.on ? 'Menu' : 'Paused'; $('mFights').textContent = 'Fights with friends: ' + (Net.fights ? 'on' : 'off');
+    for (const [id, on] of [['mFriends', !Net.on], ['mFights', Net.on], ['mLeave', Net.on], ['mShare', Net.on && !web], ['mCity', !Net.on], ['mTime', !Net.on]]) $(id).hidden = !on; $('mTitle').textContent = Net.on ? 'Menu' : 'Paused'; $('mFights').textContent = 'Fights with friends: ' + (Net.fights ? 'on' : 'off');
   },
   nick() { const v = cleanName($('nick').value); if (v) Net.name = v; $('nick').value = Net.name; store.set('name', Net.name); Net.hello(); },
   panel(on) { $('online').hidden = !on; if (on) { $('nick').value = Net.name; if (Net.want) $('codeIn').value = Net.want.toUpperCase(); this.online(); } else if (Net.api) this.nick(); },
@@ -6550,7 +6757,7 @@ const Hud = {
       if (Input.touchMode && Input.scheme === 'wheel') { const a = Input.ang.toFixed(1); if (a !== this.wa) { this.wa = a; $('rim').style.transform = `rotate(${a}deg)`; } const b = car.rev || car.vf < 0.6 ? 'Reverse' : 'Brake'; if (b !== this.bt) { this.bt = b; $('brakeT').textContent = b; } }
     }
     if (this.tipT > 0) { this.tipT -= dt; if (this.tipT <= 0) $('tip').classList.add('off'); } this.slowT -= dt; if (this.slowT <= 0) { this.slowT = 0.2; this.health(); if (this.mark && hypot(this.mark[0] - Player.px(), this.mark[1] - Player.pz()) < 14) this.mark = null; }
-    this.mapT -= dt; if (this.mapT <= 0) { this.mapT = 0.045; this.last = Player.last; this.drawMini(); } if (this.codeT > 0) { this.codeT -= dt; if (this.codeT <= 0 && !$('invite').hidden) { $('invite').hidden = true; this.feed('The code is in the menu, top right'); } } if (this.placeOff > 0) { this.placeOff -= dt; if (this.placeOff <= 0) $('place').classList.add('off'); }
+    this.mapT -= dt; if (this.mapT <= 0) { this.mapT = 0.045; this.last = Player.last; this.drawMini(); } if (this.placeOff > 0) { this.placeOff -= dt; if (this.placeOff <= 0) $('place').classList.add('off'); }
     this.placeT -= dt; if (this.placeT <= 0 && !Inside.on) { this.placeT = 0.5; const i = findLine(plan.xs, Player.px()), j = findLine(plan.zs, Player.pz()), n = i >= 0 && j >= 0 && i < plan.NX && j < plan.NZ ? nameAt(i, j) : ''; if (n && n !== this.place_) { if (this.cand_ === n) this.place(n); this.cand_ = n; } else this.cand_ = ''; }
   },
   how() {
@@ -6559,7 +6766,7 @@ const Hud = {
       : box('<circle cx="12" cy="12" r="9"/><path d="M3 12h6M15 12h6M12 15v6"/><circle cx="12" cy="12" r="3"/>', 'Turn the wheel with your thumb') + box('<path d="M4 9h7v11H4zM14 4h6v16h-6zM16 8h2M16 11h2M6 13h3"/>', 'Gas, and brake that reverses') + box('<path d="M4 20C4 12 9 8 19 8M14 3l5 5-5 5M9 20c0-4 3-6 6-6"/>', 'Tap Drift, then steer against the slide');
   },
   menu() {
-    $('mCam').textContent = 'Camera: ' + CAMS[Cam.mode]; $('mGfx').textContent = 'Graphics: ' + { auto: 'automatic', best: 'best', fast: 'fast' }[Quality.mode]; $('mSound').textContent = 'Sound: ' + (Snd.on ? 'on' : 'off'); $('mTime').textContent = U.uNight.value > 0.5 ? 'Skip to morning' : 'Skip to night'; $('mSteer').textContent = 'Steering: ' + (Input.scheme === 'wheel' ? 'wheel and pedals' : 'hold left or right'); $('mGas').textContent = 'Gas: ' + (Input.auto ? 'automatic' : 'by pedal'); $('mGas').hidden = $('mSteer').hidden = !Input.touchMode; $('mGas').disabled = Input.scheme !== 'wheel'; $('mGas').style.opacity = Input.scheme === 'wheel' ? 1 : 0.5; this.online();
+    $('mCam').textContent = 'Camera: ' + CAMS[Cam.mode]; $('mGfx').textContent = 'Graphics: ' + { auto: 'automatic', best: 'best', fast: 'fast' }[Quality.mode]; $('mSound').textContent = 'Sound: ' + (Snd.on ? 'on' : 'off'); $('mTime').textContent = U.uNight.value > 0.5 ? 'Skip to morning' : 'Skip to night'; $('mSteer').textContent = 'Steering: ' + (Input.scheme === 'wheel' ? 'wheel and pedals' : 'hold left or right'); $('mGas').textContent = 'Gas: ' + (Input.auto ? 'automatic' : 'by pedal'); $('mGas').hidden = $('mSteer').hidden = !Input.touchMode; $('mGas').disabled = Input.scheme !== 'wheel'; $('mGas').style.opacity = Input.scheme === 'wheel' ? 1 : 0.5; Full.show(); this.online();
     $('rDrift').textContent = round(this.best.drift).toLocaleString('en-US'); $('rAir').textContent = this.best.air.toFixed(1) + ' s'; $('rSmash').textContent = this.best.smash.toLocaleString('en-US'); $('rJobs').textContent = Jobs.count; $('rRank').textContent = RANKS[Jobs.rank()][1]; $('mQuit').hidden = !Jobs.cur;
   }
 };
@@ -6595,7 +6802,7 @@ const Route = {
 const BigMap = {
   on: false, z: 1, x: 0, y: 0, p: new Map(), tap: null,
   init() {
-    const c = this.c = $('bigC'), at = e => [e.clientX, e.clientY]; Input.tap($('map'), () => this.open()); $('bigX').addEventListener('click', () => this.close()); $('bigGo').addEventListener('click', () => { Route.clear(); this.draw(); });
+    const c = this.c = $('bigC'), at = e => [e.clientX, e.clientY]; Input.tap($('map'), () => this.open(), true); $('bigX').addEventListener('click', () => this.close()); $('bigGo').addEventListener('click', () => { Route.clear(); this.draw(); });
     c.addEventListener('pointerdown', e => { try { c.setPointerCapture(e.pointerId); } catch (x) { /* fine without */ } this.p.set(e.pointerId, at(e)); this.tap = this.p.size === 1 ? { a: at(e), t: performance.now(), m: 0 } : null; });
     c.addEventListener('pointermove', e => { const o = this.p.get(e.pointerId); if (!o) return; const n = at(e); if (this.p.size === 1) { this.x -= (n[0] - o[0]) / this.z; this.y -= (n[1] - o[1]) / this.z; if (this.tap) this.tap.m += abs(n[0] - o[0]) + abs(n[1] - o[1]); } else { const q = [...this.p.entries()].find(([k]) => k !== e.pointerId)[1], d0 = hypot(o[0] - q[0], o[1] - q[1]), d1 = hypot(n[0] - q[0], n[1] - q[1]); this.zoom(d1 / max(20, d0), (n[0] + q[0]) / 2, (n[1] + q[1]) / 2); this.x -= (n[0] - o[0]) / 2 / this.z; this.y -= (n[1] - o[1]) / 2 / this.z; } this.p.set(e.pointerId, n); this.draw(); });
     const up = e => { this.p.delete(e.pointerId); const t = this.tap; if (t && t.m < 12 && performance.now() - t.t < 600 && e.type === 'pointerup') this.pick(...t.a); this.tap = null; }; c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up); c.addEventListener('wheel', e => { e.preventDefault(); this.zoom(exp(-e.deltaY * 0.0015), e.clientX, e.clientY); this.draw(); }, { passive: false }); addEventListener('resize', () => { if (this.on) { this.size(); this.draw(); } });
@@ -6607,7 +6814,7 @@ const BigMap = {
   close() { if (!this.on) return; this.on = false; this.p.clear(); $('big').hidden = true; $('hud').classList.remove('mapon'); if (!Net.on && state === 'play') Snd.hush(false); last = performance.now(); Snd.click(); },
   tick() { if (!this.on) return; if (Net.on || Route.goal) this.draw(); setTimeout(() => this.tick(), 200); },
   at(x, z) { return [(x - this.x) * this.z + this.w / 2, (z - this.y) * this.z + this.h / 2]; },
-  spots() { const L = []; for (const q of plan.guns.values()) L.push(['guns', q[0], q[1], 'Gun shop']); for (const q of plan.spots.values()) L.push([q.kind, q.x, q.z, { bank: 'Bank', gems: 'Jeweller', police: 'Police', hospital: 'Hospital' }[q.kind]]); if (plan.home) L.push(['mine', plan.home.x, plan.home.z, 'Your house']); for (const d of Docks.all()) L.push(['boats', d.x, d.z, 'Boats']); if (!Jobs.cur) for (const s of Jobs.list) L.push([s.k, s.x, s.z, JOBS[s.k].name]); return L; },
+  spots() { const L = []; for (const q of plan.guns.values()) L.push(['guns', q[0], q[1], 'Gun shop']); for (const q of plan.spots.values()) L.push([q.kind, q.x, q.z, { bank: 'Bank', gems: 'Jeweller', police: 'Police', hospital: 'Hospital' }[q.kind]]); for (const h of plan.homes) { const m = Home.owner(h); if (Home.isMine(h)) L.push([plan.homes.length > 1 ? 'home' + h.n : 'mine', h.x, h.z, 'Your house']); else if (m) L.push(['home' + h.n, h.x, h.z, m.name + '\'s house']); } for (const d of Docks.all()) L.push(['boats', d.x, d.z, 'Boats']); if (!Jobs.cur) for (const s of Jobs.list) L.push([s.k, s.x, s.z, JOBS[s.k].name]); return L; },
   // tap: a symbol becomes the goal, otherwise the place itself
   pick(sx, sy) { if (Route.job) { Snd.no(); return; } let b = null, bd = 30; for (const s of this.spots()) { const p = this.at(s[1], s[2]), d = hypot(p[0] - sx, p[1] - sy); if (d < bd) { bd = d; b = s; } } const X = this.x + (sx - this.w / 2) / this.z, Z = this.y + (sy - this.h / 2) / this.z; if (Route.goal) { const g = this.at(...Route.goal); if (hypot(g[0] - sx, g[1] - sy) < 24) { Route.clear(); Snd.click(); this.draw(); return; } } if (b) Route.set(b[1], b[2], b[3]); else { const q = Route.onto(clamp(X, plan.x0, plan.x1), clamp(Z, plan.z0, plan.z1)), g = groundAt(X, Z); if (q && (q[0] < 60 || g.h < SEA_Y)) Route.set(q[1], q[2]); else Route.set(X, Z); } Snd.chime(2); this.draw(); },
   // the land always fills the picture as far as it can
@@ -6660,12 +6867,13 @@ const Quality = {
 };
 
 function newCity(seed) {
+  if (Player.car && Player.mode === 'car' && !Player.ride) Home.rescue(Player.car); else if (Player.last && Player.last.mode !== 'net') Home.rescue(Player.last); Mechanic.work = null; Mechanic.deeds.clear();
   if (Inside.on) Inside.leave(true); clearCity(); Debris.clear(); Loose.wheels.length = 0; Marks.clear(); jets.length = rockets.length = flashes.length = Cash.list.length = 0; Heli.reset(); Strips.list.length = 0; Fleet.clear(); People.clear(); Bubbles.clear(); Wanted.clear(true); Game.reset(); Heist.reset(); Bag.lose(); Use.reset();
-  plan = makePlan(seed === undefined ? (Math.random() * 4294967296) >>> 0 : seed); plan.broken = new Set(); plan.gone = new Set(); plan.robbed = new Set();
+  plan = makePlan(seed === undefined ? (Math.random() * 4294967296) >>> 0 : seed); plan.broken = new Set(); plan.gone = new Set(); plan.robbed = new Set(); plan.mine = Net.on ? Net.col : 0;
   Sky.shore(); Hud.drawMap(); Hud.place_ = ''; Hud.mark = null; Route.clear();
   // start on the beach road, right in front of the big letters
   const [i, j] = plan.start, R = plan.rect[i][j], F = frame(R, (plan.sea + 2) % 4), mid = F.L / 2, x = F.X(mid, -5), z = F.Z(mid, -5), P = Player;
-  const side = Net.on ? [0, 7.5, -7.5, 15, -15, 22.5, -22.5, 30][Net.slot] : 0, v = Fleet.add('thunderpeach', F.X(mid + 0.5 + side, -4.2), F.Z(mid + 0.5 + side, -4.2), F.al + PI, Net.on ? TEAM[Net.col] : undefined); v.mode = 'player'; v.mine = v.moved = true; P.car = v; P.last = null; P.ride = null; P.mode = 'car'; P.hp = 100; P.ko = null; P.koT = 0; P.seq = null; P.scale = 1; P.stun = P.rollT = P.flinchT = 0; P.safe = { x, z, th: v.th }; P.x = v.x; P.z = v.z; P.y = v.y; Input.car = v; Fleet.near.length = 0;
+  const side = Net.on ? [0, 7.5, -7.5, 15, -15, 22.5, -22.5, 30][Net.slot] : 0, v = Fleet.add('thunderpeach', F.X(mid + 0.5 + side, -4.2), F.Z(mid + 0.5 + side, -4.2), F.al + PI, Net.on ? TEAM[Net.col] : undefined); v.mode = 'player'; v.mine = v.moved = true; v.deed = 'f'; P.car = v; P.last = null; P.ride = null; P.mode = 'car'; P.hp = 100; P.ko = null; P.koT = 0; P.seq = null; P.scale = 1; P.stun = P.rollT = P.flinchT = 0; P.safe = { x, z, th: v.th }; P.x = v.x; P.z = v.z; P.y = v.y; Input.car = v; Fleet.near.length = 0;
   // joining somebody: start right next to them instead
   const pal = Net.on && Net.buddy(), at = pal && hypot(pal.px - v.x, pal.pz - v.z) > 45 && nextTo(pal); if (at) { v.x = at.x; v.z = at.z; v.th = at.th; v.y = groundAt(at.x, at.z).h; v.gh = v.y; Object.assign(v.p, { x: v.x, y: v.y, z: v.z, th: v.th }); v.still(); P.x = v.x; P.z = v.z; P.y = v.y; P.safe = v.safe = at; Net.straight = true; }
   // opening camera: over the plaza side of the road
@@ -6700,10 +6908,10 @@ const Game = {
     Hud.pop(bust ? 'Busted' : 'Knocked out', (bust ? 'The fine: ' : 'The doctor: ') + cash$(cost), true, 9); if (!bust && P.mode === 'foot') { P.stun = 9; P.target = null; }
     this.after = { t: 1.5, f: () => this.fade(() => { P.earn(-cost); this.road('prune', bust ? 'They let you go. With a Prune.' : 'The clinic lent you a Prune.'); P.save(); }) };
   },
-  // back on the nearest street, in a car
-  road(id, text, at) {
-    const P = Player, s = at || roadSpot(P.px(), P.pz()) || P.safe; if (P.ride) { P.ride = null; P.car = null; } Net.safeT = 3.5; if (Inside.on) Inside.leave(true); Shop.close(); Talk.close(); Wanted.clear(true); Heli.reset(); Strips.list.length = 0; for (const v of Fleet.list.slice()) if (v.mode === 'cop' || (hypot(v.x - s.x, v.z - s.z) < 9 && v !== P.car)) Fleet.remove(v); for (const p of People.list) if (p.cop) p.gone = true;
-    if (P.car) { const c = P.car; P.car = null; c.keep = false; c.mode = 'loose'; c.driver = null; Fleet.remove(c); } if (P.last) P.last.keep = false; const v = Fleet.add(id, s.x, s.z, s.th, Net.on && id === 'thunderpeach' ? TEAM[Net.col] : undefined); v.mine = true; P.ko = null; P.hp = 100; P.stun = P.tilt = P.lift = 0; P.pose = ''; P.act = 0; P.swim = false; P.x = s.x; P.z = s.z; P.y = v.y; P.safe = s; Cam.fyaw = s.th; P.seq = null; P.scale = 1; P.koT = 0; P.rollT = P.flinchT = 0; P.take(v, true); Cam.snap(v); sinkT = 0; $('pop').className = 'big'; if (text) Hud.tip(text, 3);
+  // back on the nearest street, in a car. keep: whose it is, its colour and its parts; without it the car is a present
+  road(id, text, at, keep) {
+    const P = Player, s = at || roadSpot(P.px(), P.pz()) || P.safe; if (P.ride) { P.ride = null; P.car = null; } const back = Home.rescue(P.car); Net.safeT = 3.5; if (Inside.on) Inside.leave(true); Shop.close(); Talk.close(); Wanted.clear(true); Heli.reset(); Strips.list.length = 0; for (const v of Fleet.list.slice()) if (v.mode === 'cop' || (hypot(v.x - s.x, v.z - s.z) < 9 && v !== P.car)) Fleet.remove(v); for (const p of People.list) if (p.cop) p.gone = true;
+    if (P.car) { const c = P.car; P.car = null; c.keep = false; c.mode = 'loose'; c.driver = null; Fleet.remove(c); } if (P.last) P.last.keep = false; const v = Fleet.add(id, s.x, s.z, s.th, keep && keep.c !== undefined ? keep.c : Net.on && id === 'thunderpeach' ? TEAM[Net.col] : undefined); v.mine = true; v.deed = keep ? keep.deed : 'f'; if (keep && keep.up) { v.spec = tuned(id, keep.up); v.hp = v.spec.hp; } P.ko = null; P.hp = 100; P.stun = P.tilt = P.lift = 0; P.pose = ''; P.act = 0; P.swim = false; P.x = s.x; P.z = s.z; P.y = v.y; P.safe = s; Cam.fyaw = s.th; P.seq = null; P.scale = 1; P.koT = 0; P.rollT = P.flinchT = 0; P.take(v, true); Cam.snap(v); sinkT = 0; $('pop').className = 'big'; if (text || back) Hud.tip([text, back].filter(Boolean).map(t => t.replace(/\.$/, '')).join('. '), back ? 3.8 : 3); if (back) P.save();
   }
 };
 
@@ -6831,7 +7039,7 @@ function tick(dt, draw = true) {
       if (inp.skill === 0) { $('pl').classList.toggle('on', inp.l); $('pr').classList.toggle('on', inp.r); }
       if (car.blocked > 0.7 && stuckTip <= 0) { stuckTip = 7; Hud.tip(!Input.touchMode ? 'Hold S to back up' : Input.scheme === 'wheel' ? 'Hold Brake to back up' : 'Hold both sides to back up', 2.6, 'car'); } stuckTip -= dt;
     } else P.walk(dt, inp);
-    Game.step(dt); Act.update(dt); Jobs.step(dt); Use.step(dt); if (Inside.on) { Inside.update(dt); People.update(dt, P.x, P.z, false); } else { const fx = P.mode === 'car' ? Cam.x : P.x, fz = P.mode === 'car' ? Cam.z : P.z; Fleet.update(dt, fx, fz); if (P.ride) P.rideStep(); People.update(dt, fx, fz, P.mode === 'car'); }
+    Game.step(dt); Act.update(dt); Jobs.step(dt); Mechanic.step(dt); Use.step(dt); if (Inside.on) { Inside.update(dt); People.update(dt, P.x, P.z, false); } else { const fx = P.mode === 'car' ? Cam.x : P.x, fz = P.mode === 'car' ? Cam.z : P.z; Fleet.update(dt, fx, fz); if (P.ride) P.rideStep(); People.update(dt, fx, fz, P.mode === 'car'); }
     Cabin.step(dt); Police.update(dt); Boats.step(dt); Heli.step(dt); Strips.step(dt); if (!Inside.on) Pit.step(dt); Cash.step(dt); P.shotsStep(dt); Net.update(dt);
   } else if (P.car) { P.car.step(idle, DT); P.car.ev.length = 0; P.car.blend(1); if (state === 'title') { Fleet.update(dt, P.car.x, P.car.z); People.update(dt, P.car.x, P.car.z, true); } }
   if (!Inside.on) for (const v of Fleet.near) if (v !== P.car && (v.mode === 'cop' || v.mode === 'loose' || v.mode === 'net' || v.mode === 'race' || v.mode === 'sail') && v.speed > (v.spec.boat ? 1.5 : 4) && abs(v.x - Cam.x) < 70 && abs(v.z - Cam.z) < 70) trailFx(v, dt, false);
@@ -6840,7 +7048,7 @@ function tick(dt, draw = true) {
   const fw = lerp(lerp(8, 15, Cam.port), Inside.on ? 0 : 12, Cam.mix), ya = P.mode === 'foot' ? Cam.fyaw : Cam.yaw; Weather.step(dt); Sky.update(dt, Cam.x + sin(ya) * fw, Cam.z + cos(ya) * fw); carLights();
   if (on) { Hud.update(dt); Route.step(dt); Bubbles.update(dt); if (Net.on) Net.tags(); }
   if (!draw) { Fleet.nb = 0; return; }
-  nearMode(Cam.mix > 0.25); if (Inside.on) Inside.peek(); if (on) { markers(); Jobs.draw(); Use.draw(); } People.draw(Cam.x, Cam.z, Cam.mix > 0.5); Net.draw(); P.draw(); Cabin.begin(); Home.draw(); Fleet.draw(Cam.x, Cam.z, Inside.on ? Inside.kind === 'mine' ? 40 : -1 : lerp(110, 160, Cam.mix)); Cabin.draw(); Heli.draw(); Strips.draw(); Crowd.flush(); Fleet.drawBlobs();
+  nearMode(Cam.mix > 0.25); if (Inside.on) Inside.peek(); if (on) { markers(); Jobs.draw(); Mechanic.draw(); Use.draw(); } People.draw(Cam.x, Cam.z, Cam.mix > 0.5); Net.draw(); P.draw(); Cabin.begin(); Home.draw(); Fleet.draw(Cam.x, Cam.z, Inside.on ? Inside.kind === 'mine' ? 40 : -1 : lerp(110, 160, Cam.mix)); Cabin.draw(); Heli.draw(); Strips.draw(); Crowd.flush(); Fleet.drawBlobs();
   flushPools(); FX.flush(); Marks.flush(); Lights.render(renderer, Cam.x, Cam.z); Gi.step(dt, Cam.x, Cam.z);
   Sky.water.position.x = round(camera.position.x / 6) * 6; Sky.water.position.z = round(camera.position.z / 6) * 6;
   renderer.render(scene, camera);
@@ -6861,8 +7069,8 @@ function loadStep() {
 }
 function play() {
   if (state !== 'title') return; state = 'play'; Snd.start(); $('start').hidden = true; $('hud').hidden = false; Hud.mode(); Hud.money(0); Quality.wait = 3; acc = 0; Game.hints.length = 0; spinTip = 0;
-  Net.safeT = 4; Hud.online(); if (Net.on) { Game.hints.push({ t: 1.2, text: 'Your friends are the coloured arrows on the map', s: 4 }, { t: 5, text: 'Stop next to a friend\'s car on foot and tap Ride', s: 4 }); }
-  if (store.get('tips3', 0) < 2) { store.set('tips3', store.get('tips3', 0) + 1); Game.hints.push({ t: 2, text: 'Stop in a coloured ring: jobs, races and the car shop', s: 5 }); }
+  Net.safeT = 4; Hud.online(); if (Net.on) { if (Net.api && Net.api.web && !Net.mates.size) Game.hints.push({ t: 1, text: 'Press pause to see the code for your friends', s: 4.5 }); Game.hints.push({ t: 1.2, text: 'Your friends are the coloured arrows on the map', s: 4 }, { t: 5, text: 'Stop next to a friend\'s car on foot and tap Ride', s: 4 }, { t: 8, text: 'Everybody has an own house on the beach. Yours has your colour', s: 5 }); }
+  if (store.get('tips3', 0) < 2) { store.set('tips3', store.get('tips3', 0) + 1); Game.hints.push({ t: 2, text: 'Stop in a coloured ring: jobs, races, car shop and mechanic', s: 5 }); }
   if (store.get('tips4', 0) < 2) { store.set('tips4', store.get('tips4', 0) + 1); Game.hints.push({ t: 7, text: 'Boats lie at the jetties on the beach. Get on board', s: 5 }); }
   if (Hud.tips < 3) {
     Hud.tips++; store.set('tips2', Hud.tips); const t = Input.touchMode, wheel = t && Input.scheme === 'wheel';
@@ -6891,13 +7099,13 @@ function boot() {
   scene.autoUpdate = true; Gi.init(); Weather.init(); Cam.shape(innerWidth, innerHeight); Sky.init(); Fleet.init(); Crowd.init(); Heli.init(); Strips.init(); Player.init(); Bubbles.init(); Jobs.load(); Dealer.load();
   const size = () => { Cam.shape(innerWidth, innerHeight); Sky.cover(); Quality.apply(); if (state === 'title') Cam.frame(); }; Quality.init(); size(); addEventListener('resize', size); addEventListener('orientationchange', () => setTimeout(size, 250));
   Input.init($('view')); BigMap.init(); $('how').hidden = true; const click = (id, f) => $(id).addEventListener('click', f);
-  click('go', play); click('pauseBtn', () => pause(true)); Input.tap($('camBtn'), () => { Cam.mode = Cam.mode === 'behind' ? 'chase' : 'behind'; store.set('cam', Cam.mode); Hud.tip('Camera: ' + CAMS[Cam.mode], 1.8); Snd.click(); }); click('mResume', () => pause(false)); click('mCity', restart); click('mRoad', () => { pause(false); Game.reset(); Player.ko = null; Game.road('thunderpeach'); });
+  click('go', () => { Full.auto(); play(); }); Input.tap($('pauseBtn'), () => pause(true), true); Full.init(); Input.tap($('camBtn'), () => { Cam.mode = Cam.mode === 'behind' ? 'chase' : 'behind'; store.set('cam', Cam.mode); Hud.tip('Camera: ' + CAMS[Cam.mode], 1.8); Snd.click(); }, true); click('mResume', () => { Full.auto(); pause(false); }); click('mCity', restart); click('mRoad', () => { pause(false); Game.reset(); Player.ko = null; Game.road('thunderpeach'); });
   click('mCam', () => { setCam(); Hud.menu(); }); click('mGfx', () => { const k = ['auto', 'best', 'fast']; Quality.set(k[(k.indexOf(Quality.mode) + 1) % 3]); Hud.menu(); }); click('mSound', () => { Snd.mute(Snd.on); Hud.menu(); }); click('mTime', () => { Sky.t = U.uNight.value > 0.5 ? 0.33 : 0.86; if (!Inside.on) Sky.update(0, Cam.x, Cam.z); Hud.menu(); });
   Input.tap($('cardGo'), () => Jobs.go()); click('mCars', () => { pause(false); if (Net.on) $('menu').hidden = true; Dealer.open(); }); click('mQuit', () => { pause(false); if (Net.on) $('menu').hidden = true; if (Jobs.cur) { Jobs.end(); Hud.tip('You gave the job back', 2); } });
   click('mSteer', () => { Input.scheme = Input.scheme === 'wheel' ? 'halves' : 'wheel'; store.set('scheme', Input.scheme); Hud.mode(); Hud.menu(); }); click('mGas', () => { Input.auto = !Input.auto; store.set('autogas', Input.auto); Hud.menu(); });
-  click('mates', () => Hud.panel(true)); click('mFriends', () => Hud.panel(true)); click('oBack', () => Hud.panel(false)); click('oGo', () => { Hud.nick(); Snd.start(); Net.start(); }); $('nick').addEventListener('change', () => Hud.nick()); click('oJoin', () => { const c = $('codeIn').value.trim().toLowerCase(); if (!/^[a-z0-9]{4}$/.test(c)) { Net.msg = 'The code has 4 letters or numbers.'; Hud.online(); return; } Hud.nick(); Snd.start(); Net.start(c); }); click('invite', () => Net.invite()); click('mInvite', () => { pause(false); Net.invite(); }); $('oList').addEventListener('click', () => Snd.start()); for (const n of ['touchend', 'pointerup', 'keydown']) addEventListener(n, () => Snd.wake(), { passive: true });
-  click('mFights', () => { Net.fights = !Net.fights; store.set('fights', Net.fights); Hud.online(); }); click('mLeave', () => { Net.stop(); $('menu').hidden = true; Hud.mode(); Hud.tip('You are on your own now', 2.5); }); Input.tap($('sayBtn'), () => Hud.sayOn());
-  document.addEventListener('visibilitychange', () => { if (!Net.on) { if (document.hidden) pause(true); return; } Net.hidden = document.hidden; Snd.hush(document.hidden); if (!document.hidden) last = performance.now(); if (state === 'play') Net.send(); }); for (const n of ['touchmove']) $('hud').addEventListener(n, e => { if (!e.target.closest('#shop ul')) e.preventDefault(); }, { passive: false });
+  click('mates', () => Hud.panel(true)); click('mFriends', () => Hud.panel(true)); click('oBack', () => Hud.panel(false)); click('oGo', () => { if (Net.api && Net.api.web) Full.auto(); Hud.nick(); Snd.start(); Net.start(); }); $('nick').addEventListener('change', () => Hud.nick()); click('oJoin', () => { const c = $('codeIn').value.trim().toLowerCase(); if (!/^[a-z0-9]{4}$/.test(c)) { Net.msg = 'The code has 4 letters or numbers.'; Hud.online(); return; } Full.auto(); Hud.nick(); Snd.start(); Net.start(c); }); click('mInvite', () => { pause(false); Net.invite(); }); $('oList').addEventListener('click', () => Snd.start()); for (const n of ['touchend', 'pointerup', 'keydown']) addEventListener(n, () => Snd.wake(), { passive: true });
+  click('mFights', () => { Net.fights = !Net.fights; store.set('fights', Net.fights); Hud.online(); }); click('mLeave', () => { Net.stop(); $('menu').hidden = true; Hud.mode(); Hud.tip('You are on your own now', 2.5); }); Input.tap($('sayBtn'), () => Hud.sayOn(), true);
+  document.addEventListener('visibilitychange', () => { if (!Net.on) { if (document.hidden) pause(true); return; } Net.hidden = document.hidden; if (document.hidden) Input.drop(); Snd.hush(document.hidden); if (!document.hidden) last = performance.now(); if (state === 'play') Net.send(); }); for (const n of ['touchmove']) $('hud').addEventListener(n, e => { if (e.cancelable && !e.target.closest('#shop ul')) e.preventDefault(); }, { passive: false });
   Net.init(); newCity(); Sky.update(0, Player.x, Player.z); last = performance.now(); requestAnimationFrame(frameStep);
 }
 boot();
