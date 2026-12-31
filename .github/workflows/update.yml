@@ -13,100 +13,20 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
-      - name: The app file, the offline part and the drawing of the icon
-        run: |
-          mkdir -p /tmp/up /tmp/up5
-          cat > manifest.webmanifest <<'END'
-          {
-            "name": "Heat City",
-            "short_name": "Heat City",
-            "description": "Drive, drift and lose the police in a sunny brick city. Alone or with friends.",
-            "id": "/heat-city/",
-            "start_url": "./",
-            "scope": "./",
-            "display": "fullscreen",
-            "display_override": ["fullscreen", "standalone"],
-            "background_color": "#ff823b",
-            "theme_color": "#0b6f6c",
-            "categories": ["games"],
-            "icons": [
-              { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-              { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-              { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-              { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
-            ]
-          }
-          END
-          cat > sw.js <<'END'
-          // Heat City without internet. Online the newest version always comes from the web, the saved copy is only for when there is none.
-          const KEEP = 'heat-city', LIB = /^https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net)\//;
-          addEventListener('install', () => skipWaiting());
-          addEventListener('activate', e => e.waitUntil(clients.claim()));
-          addEventListener('fetch', e => {
-            const q = e.request, lib = LIB.test(q.url); if (q.method !== 'GET' || !lib && !q.url.startsWith(registration.scope)) return;
-            const key = q.mode === 'navigate' ? registration.scope : q.url;
-            e.respondWith((async () => {
-              const box = await caches.open(KEEP), old = await box.match(key); if (old && lib) return old; // libraries never change, their version is in the address
-              const web = (lib ? fetch(q.url, { mode: 'cors', credentials: 'omit' }) : fetch(q)).then(r => { if (r.status === 200) { const c = r.clone(); e.waitUntil(box.put(key, c).catch(() => {})); } return r; });
-              if (!old) return web;
-              return Promise.race([web.catch(() => old), new Promise(r => setTimeout(r, 8000, old))]); // a very slow web must not stop the game
-            })());
-          });
-          END
-          cat > /tmp/icon.py <<'END'
-          import sys
-          from PIL import Image, ImageDraw
-          K = 4; im = Image.new('RGB', (512 * K, 512 * K)); d = ImageDraw.Draw(im)
-          T = [1, 0, 0] # size and shift: the car is a little smaller, so that it fits into round icons
-          def box(x0, y0, x1, y1, c, r=0): q, a, b = T; d.rounded_rectangle([(x0 * q + a) * K, (y0 * q + b) * K, (x1 * q + a) * K - 1, (y1 * q + b) * K - 1], r * q * K, fill=c)
-          def poly(p, c): q, a, b = T; d.polygon([((x * q + a) * K, (y * q + b) * K) for x, y in p], fill=c)
-          # sunset in stripes, sun, sea, road
-          for i, c in enumerate(['#e8483a', '#f2593a', '#fb6c3a', '#ff823b', '#ff993e', '#ffaf44', '#ffc44e', '#ffd75f']): box(0, i * 40, 512, i * 40 + 41, c)
-          d.ellipse([138 * K, 92 * K, 374 * K, 328 * K], fill='#fff0b0'); d.ellipse([156 * K, 110 * K, 356 * K, 310 * K], fill='#fff8d8')
-          box(0, 312, 512, 372, '#1c9c98')
-          for x, y, w in [(20, 326, 70), (120, 344, 46), (372, 330, 84), (430, 352, 60), (28, 356, 40)]: box(x, y, x + w, y + 6, '#6fd9d2', 3)
-          box(0, 372, 512, 512, '#4b4f5c'); box(0, 372, 512, 384, '#f0dcae')
-          for x in range(-20, 512, 96): box(x, 474, x + 56, 484, '#ffd34e')
-          # two palms made of bricks
-          for m in (0, 1):
-              X = (lambda x: 512 - x) if m else (lambda x: x)
-              def b(x0, y0, x1, y1, c): a, z = sorted((X(x0), X(x1))); box(a, y0, z, y1, c, 3)
-              for i in range(7): b(56 + i * 3, 352 - i * 30, 82 + i * 3, 384 - i * 30, '#8a5a34' if i % 2 else '#9c6a40')
-              for x0, y0, x1, y1, c in [(20, 146, 88, 166, '#2f9e55'), (0, 162, 40, 182, '#268a49'), (80, 146, 146, 166, '#2f9e55'), (128, 162, 168, 182, '#268a49'), (50, 124, 118, 148, '#45b96a'), (28, 130, 62, 148, '#37a85d'), (106, 130, 140, 148, '#37a85d'), (68, 108, 100, 128, '#5ccb7d')]: b(x0, y0, x1, y1, c)
-          # the car from the front
-          T[:] = [0.9, 25.6, 26]; d.ellipse([112 * K, 408 * K, 400 * K, 442 * K], fill='#363946')
-          for x in (128, 330): box(x, 380, x + 54, 446, '#1d1b22', 10); box(x + 8, 424, x + 46, 430, '#3a3844', 2)
-          for x in range(186, 316, 38): box(x, 214, x + 26, 232, '#ff8c66', 4)
-          poly([(180, 226), (332, 226), (362, 312), (150, 312)], '#e14a2b'); poly([(192, 240), (320, 240), (342, 304), (170, 304)], '#9fe0f2'); poly([(214, 240), (246, 240), (222, 304), (186, 304)], '#d3f4fb')
-          box(108, 300, 404, 400, '#ff5f3d', 16); box(108, 300, 404, 326, '#ff7d5a', 12); box(108, 314, 404, 326, '#ff7d5a')
-          for x in (222, 266): box(x, 300, x + 24, 352, '#fffaf0'); box(x, 226, x + 24, 240, '#fffaf0')
-          box(196, 340, 316, 376, '#1b2c33', 8)
-          for y in (350, 361): box(204, y, 308, y + 4, '#52707a', 2)
-          for x in (124, 324): box(x, 334, x + 64, 374, '#fffaf0', 9); box(x + 8, 342, x + 56, 366, '#ffe27a', 6)
-          box(100, 388, 412, 412, '#e6ebee', 9); box(100, 402, 412, 412, '#b9c3c9', 5); box(222, 386, 290, 408, '#fffaf0', 4); box(230, 394, 282, 400, '#1d4745', 2)
-          out = sys.argv[1] if len(sys.argv) > 1 else '.'
-          for n in (512, 192): im.resize((n, n), Image.LANCZOS).quantize(200, dither=0).save(f'{out}/icon-{n}.png', optimize=True)
-          END
-          cat > /tmp/up5/a.txt <<'END'
-          abandon glory estate true congress hill illness appear dumb mind tag vital animal intact dirt load rather glad duck digital panel move basic deny hover drift cook switch again bright tired achieve mom afford elbow secret flower tiny inherit bridge world picnic catch marriage exact prepare convince nature swing ability cruise stay lens post fluid journey ensure fiber tree real dilemma column nuclear message female trash eight job key suit exist resource behave camp agree afford feature slot submit baby primary coffee carpet anxiety item essay advance inquiry cup escape bridge saddle laugh outside rely move morning embody able noodle hold senior penalty breeze flavor much slot exist agree place acid ability door obey sweet soap pupil also pet follow danger hawk virtual swap wave tackle estate fork network bless sand scissors supreme quote payment cattle lunch save decide jewel merge impose ahead swing where piano robust about day sugar common caution pudding crack limb walk category humble weather spike gap merge session sketch change fish rich upper shrug toast sad toilet castle pig box inner bag uniform audit term rough basket purchase enact quote balance magic liquid wife ozone clown mule vibrant junior sense layer above absurd soon lonely million mouse prevent father floor couch index cart ride omit rescue cook glance shaft guard neither hair deal thumb address bread empty remain pride entry answer soda later february word frost child scene thrive ripple toe indicate cube elevator february hold feel daring machine fork absent badge unusual tube dumb check bird volume width behind thunder salad attack convince question hawk glimpse bracket catch company guess brave tumble govern frame describe scorpion trim column tortoise code auto profit sweet amount garage input priority inflict barrel lunar safe dirt amused spare violin jar ask pyramid absorb camp crouch crisp forward spread laugh tell ritual flush baby aisle soup shiver harbor shock acquire pottery dog cloth sight door loan miracle capital country pilot mistake pool industry about town between fat subway slogan twist dutch over glue task poem stem guard type refuse chuckle mule evil abstract camp camp critic city wire again time awkward muffin seat trouble candy twice build mother favorite silver tuna question put lake crash weekend trim wash void ceiling lamp gather enact isolate left ostrich host panel quit opera resemble swift dawn shed dry run confirm green abuse muffin key absurd below ostrich try tube day hold come salad erupt tissue bounce opera tower thank ladder diamond renew office woman great belt intact normal lesson impact taxi mix wage extend paddle already robust crisp execute release tail catalog stairs parrot arm decide pelican appear setup kite peasant frog divide abuse click flush cinnamon excuse rare olive vacuum speak robot square reward bright recycle aerobic lemon miracle local artist muffin memory income genuine seminar sheriff crouch glide nurse cram walk cost burger slow income beach inquiry phrase nice pole embark barely adjust buddy switch chase train busy flower elbow access unit canyon drink rail actual they trophy brand picture remember family turtle shallow before rude unfair power render argue prosper brown waste stand layer urban solve banana top donkey rate artefact thing cigar ritual install upper empty salmon bring color pulp mass gadget lounge weird cash dwarf bike accident leader grab turn attack forward dignity industry gallery unable blush enemy basket magic depart safe erase path senior salon want become gift palm maze notice state travel lend rent bracket trust spoon time deny supply glow dust forest mean combine arch stand raven acid genre note dismiss artefact account goose fat glance moral fox vault attend hour switch law area blouse fun drive group sun duck champion simple vicious country salt debris today monkey dice practice spider stairs mechanic twist conduct range about foot tiger angry verb artwork artist shadow smart test multiply element bring sugar leopard accuse unit camera tape tennis live absorb inhale fog solid radio winter hurt wing cousin they fog mad side zoo window silent infant leg rescue original limit depart suit candy stamp clerk miracle case friend brother ensure oak clay movie deposit flip oak kidney tray mail reopen start club achieve animal forget switch lamp tortoise zero mule diesel alter guess seven sell foot youth bubble film quiz glory energy peasant angle orchard void swamp loyal yellow wine tool resemble arrive clown fee next nurse cement photo hedgehog menu virus ethics exhibit gather husband major travel orient kind traffic acid avocado snake rent tumble laundry reform afford replace autumn appear retire rug post forum project engine demise skill fashion digital boring peanut across hold kiwi glove fog chief script purse rather motor south clump oven damp suspect butter melody prefer gift salon spread culture jacket toy similar width acoustic endorse island solar panda clean dry lab popular bitter youth cage snake nation hamster square pave distance before alter wisdom claw source gravity build power mimic source script blame canvas blind honey tag eternal bus cheap random goose heavy elite letter design smoke van episode dog dress water acquire bright stove wisdom income source click leaf violin load rotate keen warrior carpet enhance smile confirm buddy crime search diagram dolphin sustain room sweet frame save check render cement promote basket rigid until clump wash people peace maximum junior oblige jeans atom book pizza venue lava whip glide across erase fire high already soccer shallow tent inch diet correct price train tomorrow expand kitchen stereo aisle online debris lumber burden rude slot joy proof bridge bundle axis dad renew coach arch hope damage carbon adjust borrow stamp useless gaze few label sheriff sight ancient worth north worth act render rare shift reason buzz fresh winter proud jazz butter total hungry virtual wool crisp congress hidden blush month kind mansion crew wedding parade abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon above cross
-          END
-      - name: Check that everything is exactly the tested one
+      - name: Make the new game file and check that it is exactly the tested one
         run: |
           set -e
-          echo "d4d2999a318bc21513278e4897058ce2f3e1f7e567ba0fa32f23364fb3b62b02  index.html" | sha256sum -c
-          echo "cf975dec21dc667fd81cfb99ca274d07ad74001f8baba6698d2c2cfc86634da5  manifest.webmanifest" | sha256sum -c
-          echo "cdf5cb870ba28fded8dd423f10a5535b49b8c212f6a9fc27d5e3e9354d060d75  sw.js" | sha256sum -c
-          git archive origin/update up | tar x -C /tmp
-          pip install --quiet mnemonic==0.21 pillow==13.0.0
+          echo "93a00604dcc04b2aa56ce5d3686111df0c9f4cfa0c541bed07048d0da5d38c5d  index.html" | sha256sum -c
+          mkdir /tmp/up /tmp/up6 && git archive origin/update up up6 | tar x -C /tmp
+          pip install --quiet mnemonic==0.21
           python3 -c "from mnemonic import Mnemonic; print('\n'.join(Mnemonic('english').wordlist))" > /tmp/list.txt
           cp index.html /tmp/old.bin
-          node --max-old-space-size=4000 /tmp/up/unpack.mjs /tmp/up5 /tmp/list.txt /tmp/old.bin index.html 1008295 93a00604dcc04b2aa56ce5d3686111df0c9f4cfa0c541bed07048d0da5d38c5d
-          python3 /tmp/icon.py .
-          python3 -c "from PIL import Image; import hashlib; print(*[hashlib.sha256(Image.open(f'icon-{n}.png').convert('RGB').tobytes()).hexdigest() for n in (512, 192)])" | grep -x "6aaa87b559bb872baa5313712708020aef639100c38b71ba9252cf7dc656eae7 3907f4885a89dc320e371778017b6a70ee7374c2a8844d83d8d0932859ef8b76"
+          node --max-old-space-size=4000 /tmp/up/unpack.mjs /tmp/up6 /tmp/list.txt /tmp/old.bin /tmp/index.html 1335952 15dbf25591a287c6fbd883585cb7c28f5fa0ed39cbb2f41655246911accb1bf6
+          cp /tmp/index.html index.html
       - name: Put it on main
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html manifest.webmanifest sw.js icon-192.png icon-512.png
-          git commit -m "Heat City as an app: own icon on the home screen, opens without the browser and without internet"
+          git add index.html
+          git commit -m "New main menu with friends, planes, army and visitors, towers with a lift, people and cars by the time of day"
           git push origin HEAD:main
