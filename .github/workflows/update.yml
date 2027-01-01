@@ -16,17 +16,17 @@ jobs:
       - name: Make the new game file and check that it is exactly the tested one
         run: |
           set -e
-          echo "93a00604dcc04b2aa56ce5d3686111df0c9f4cfa0c541bed07048d0da5d38c5d  index.html" | sha256sum -c
-          mkdir /tmp/up /tmp/up6 && git archive origin/update up up6 | tar x -C /tmp
+          echo "15dbf25591a287c6fbd883585cb7c28f5fa0ed39cbb2f41655246911accb1bf6  index.html" | sha256sum -c
+          mkdir /tmp/up /tmp/up8 && git archive origin/update up up8 | tar x -C /tmp
           pip install --quiet mnemonic==0.21
           python3 -c "from mnemonic import Mnemonic; print('\n'.join(Mnemonic('english').wordlist))" > /tmp/list.txt
           cp index.html /tmp/old.bin
-          node --max-old-space-size=4000 /tmp/up/unpack.mjs /tmp/up6 /tmp/list.txt /tmp/old.bin /tmp/index.html 1335952 15dbf25591a287c6fbd883585cb7c28f5fa0ed39cbb2f41655246911accb1bf6
+          node --max-old-space-size=4000 /tmp/up/unpack.mjs /tmp/up8 /tmp/list.txt /tmp/old.bin /tmp/index.html 1638125 1a13b8c18c2ece03de617fc47ad7b1828d24bdaf4e79ef67763988c46d84364d
           cp /tmp/index.html index.html
       - name: Put it on main
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add index.html
-          git commit -m "New main menu with friends, planes, army and visitors, towers with a lift, people and cars by the time of day"
+          git commit -m "Street life, things that happen, car radio, fireworks, petrol stations and a mechanic who comes to you"
           git push origin HEAD:main
