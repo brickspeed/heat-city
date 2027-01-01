@@ -7827,7 +7827,7 @@ const motorOf = S => S.extra === 'police' && S.shape === 'sedan' ? 'eight' : MOT
 const Snd = {
   on: store.get('sound', true), ctx: null, last: {}, loops: {}, live: 0, room: 0.2, canPan: false,
   start() {
-    if (this.ctx) { this.wake(true); return; }
+    Voices.load(); if (this.ctx) { this.wake(true); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     try {
       const c = this.ctx = new AC(); c.resume().catch(() => {}); this.canPan = !!c.createStereoPanner;
@@ -8884,10 +8884,46 @@ const Input = {
   }
 };
 
+// ── Recorded voices ──
+// voices.bin: 4 bytes length, a list in JSON ({ g: voice -> 1 for a woman, l: line -> [[voice, start, bytes, seconds]] }), then one small mp3 per line.
+// Until it has loaded, or without it, everybody babbles as before.
+const Voices = {
+  L: null, G: null, bin: null, at: 0, tries: 0, busy: false, cat: null, done: new Map(), live: [], heard: new Map(),
+  ALSO: { fanCar: 'fan', fanSee: 'fan', fanAsk: 'fan' }, ROLE: { harry: 1, adam: 1, earl: 1 },
+  load() {
+    if (this.L || this.busy || this.tries > 2 || !/^http/.test(location.protocol)) return; this.busy = true; this.tries++;
+    fetch('voices.bin').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => { const n = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); this.at = 4 + n; this.bin = b; this.G = h.g; this.L = h.l; }).catch(() => { setTimeout(() => this.load(), 20000); }).then(() => { this.busy = false; });
+  },
+  woman(w) { const L = w === Player ? Player.look : w.look || w.driver && w.driver.look || w.car && w.car.driver || w.driver; if (L && L.style !== undefined) return !L.beard && !!(L.style === 2 || L.style === 3 || L.skirt); return (w.id || 0) % 2 === 1; },
+  // which recording goes with this line: a man's or a woman's voice, and a neighbour of the line when the line itself was not recorded
+  cast(who, text) {
+    if (!this.L) return null; if (!this.cat) { this.cat = new Map(); for (const k in LINES) for (const t of LINES[k]) if (!this.cat.has(t)) this.cat.set(t, k); }
+    const g = this.woman(who) ? 1 : 0, fits = c => this.ROLE[c[0]] || this.G[c[0]] === g, own = this.L[text], k = this.cat.get(text), now = performance.now(), fresh = t => now - (this.heard.get(t) || -9e9) > 9000;
+    if (own) { const c = own.find(fits); if (c && (fresh(text) || !k)) return [text, c]; if (!k) return [text, own[0]]; } if (!k) return null;
+    const all = []; for (const q of [k, this.ALSO[k]]) if (q) for (const t of LINES[q]) for (const c of this.L[t] || []) all.push([t, c]); if (!all.length) return null;
+    const a = all.filter(q => fits(q[1])), b = a.filter(q => fresh(q[0])), l = b.length ? b : a.length ? a : all; return l[floor(Math.random() * l.length)];
+  },
+  // true when the line will be heard, or when it is right that it is not
+  play(who, text, c) {
+    const S = Snd, x = S.ctx; if (!x || !S.on) return true; const me = who === Player, v = me ? 0.8 : 1.05 * S.far(who.x, who.z, 15); this.heard.set(text, performance.now()); if (v < 0.03) return true;
+    const now = x.currentTime; this.live = this.live.filter(q => q.end > now); const old = this.live.find(q => q.who === who); if (old) this.stop(old); else if (this.live.length >= 4) { const q = this.live.reduce((a, b) => b.v < a.v ? b : a); if (q.v > v) return false; this.stop(q); }
+    const alien = who.look && who.look.alien, rate = alien ? 1.38 : me ? 1 : 0.94 + ((who.id || 0) * 37 % 13) / 100, q = { who, v, end: now + c[3] / rate + 0.3, s: null, g: null, off: false }; this.live.push(q);
+    const go = buf => {
+      if (q.off || !S.on) return; const s = x.createBufferSource(), g = x.createGain(), L = [s, g]; s.buffer = buf; s.playbackRate.value = rate; g.gain.value = v; s.connect(g); let o = g; const p = me || !S.canPan ? 0 : S.side(who.x, who.z);
+      if (abs(p) > 0.05) { o = x.createStereoPanner(); o.pan.value = p; g.connect(o); L.push(o); } o.connect(me ? S.near : S.air); if (S.room > 0.1) { const e = x.createGain(); e.gain.value = 0.16; g.connect(e); e.connect(S.echo); L.push(e); }
+      q.s = s; q.g = g; q.end = x.currentTime + buf.duration / rate; s.onended = () => { for (const n of L) n.disconnect(); }; s.start(x.currentTime, 0.03);
+    };
+    const key = c[1], buf = this.done.get(key); if (buf) { this.done.delete(key); this.done.set(key, buf); go(buf); return true; }
+    x.decodeAudioData(this.bin.slice(this.at + c[1], this.at + c[1] + c[2]), b => { this.done.set(key, b); if (this.done.size > 70) this.done.delete(this.done.keys().next().value); go(b); }, () => { q.end = 0; }); return true;
+  },
+  stop(q) { q.off = true; q.end = 0; if (q.g) { const t = Snd.ctx.currentTime; q.g.gain.setTargetAtTime(0, t, 0.02); try { q.s.stop(t + 0.1); } catch (e) { /* over */ } } },
+  hush() { for (const q of this.live) this.stop(q); this.live.length = 0; }
+};
+
 const Bubbles = {
   list: [],
   init() { for (let i = 0; i < 6; i++) { const el = document.createElement('div'); el.hidden = true; $('bubbles').append(el); this.list.push({ el, who: null, t: 0, w: 0, h: 0 }); } },
-  say(who, text, sec = 2.6) { const far = hypot(who.x - Player.x, who.z - Player.z); if (far > (Player.mode === 'foot' ? 32 : 62)) return; let b = this.list.find(q => q.who === who && q.t > 0) || this.list.find(q => q.t <= 0); if (!b) { b = this.list[0]; for (const q of this.list) if (q.t < b.t) b = q; } b.who = who; b.t = sec; b.el.textContent = text; b.el.hidden = false; b.w = b.el.offsetWidth; b.h = b.el.offsetHeight; who.say = sec; Snd.talk(who === Player ? 0.9 : 0.75 + (who.id * 37 % 60) / 100, who.x, who.z, /!/.test(text), !!who.cop); },
+  say(who, text, sec = 2.6) { const far = hypot(who.x - Player.x, who.z - Player.z); if (far > (Player.mode === 'foot' ? 32 : 62)) return; const rec = Voices.cast(who, text); if (rec) { text = rec[0]; sec = max(sec, rec[1][3] + 0.35); } let b = this.list.find(q => q.who === who && q.t > 0) || this.list.find(q => q.t <= 0); if (!b) { b = this.list[0]; for (const q of this.list) if (q.t < b.t) b = q; } b.who = who; b.t = sec; b.el.textContent = text; b.el.hidden = false; b.w = b.el.offsetWidth; b.h = b.el.offsetHeight; who.say = sec; if (!rec || !Voices.play(who, text, rec[1])) Snd.talk(who === Player ? 0.9 : 0.75 + (who.id * 37 % 60) / 100, who.x, who.z, /!/.test(text), !!who.cop); },
   update(dt) {
     for (const b of this.list) {
       if (b.t <= 0) continue; b.t -= dt; const w = b.who; if (b.t <= 0 || w.gone || (w === Player && Player.mode === 'car')) { b.t = 0; b.el.hidden = true; continue; }
@@ -8895,7 +8931,7 @@ const Bubbles = {
       const x = clamp((_v1.x + 1) / 2 * innerWidth - b.w / 2, 4, innerWidth - b.w - 4), y = max(4, (1 - _v1.y) / 2 * innerHeight - b.h - 9); b.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
     }
   },
-  clear() { for (const b of this.list) { b.t = 0; b.el.hidden = true; } }
+  clear() { Voices.hush(); for (const b of this.list) { b.t = 0; b.el.hidden = true; } }
 };
 
 const ICON = { plane: '<path d="M12 2.500c1 0 1.500 1.200 1.500 3V9l8 5v2l-8-2.500V18l2.500 2v1.500L12 20.500 8 21.500V20l2.500-2v-4.500L2.500 16v-2l8-5V5.500c0-1.800.5-3 1.500-3z"/>', door: '<path d="M6 21V4h12v17M3 21h18M14.500 12.500v.5"/>', car: '<path d="M3 16v-4l2-5h12l4 5v4zM3 12h18"/><circle cx="7.500" cy="17" r="2"/><circle cx="16.500" cy="17" r="2"/>', talk: '<path d="M4 5h16v11h-9l-5 4v-4H4zM8 9.500h8M8 12.500h5"/>', bag: '<path d="M5 8h14l1 12H4zM9 8c0-6 6-6 6 0"/>', mask: '<path d="M3 9c6-3 12-3 18 0 0 6-3 9-6 9-1.500 0-2-2-3-2s-1.500 2-3 2c-3 0-6-3-6-9z"/><path d="M7.500 12h2.500M14 12h2.500"/>', hand: '<path d="M8 21l-3-7 2-1 2 2V5.500a1.300 1.300 0 0 1 2.600 0V11l6 1.500c1 .3 1.400 1 1.200 2L18 21"/>' };
