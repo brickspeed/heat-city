@@ -7217,7 +7217,7 @@ const Jobs = {
   tell(who, k, wait = 4.5) { if (U.uTime.value < this.note_ && wait) return; this.note_ = U.uTime.value + wait; Bubbles.say(who, pickLine(k), 2.8); },
   win(sum, stars, small) {
     const J = this.cur; if (!J) return; sum = max(10, round(sum / 10) * 10); stars = clamp(round(stars), 1, 3); const r0 = this.rank(), b = this.best[J.k] || (this.best[J.k] = [0, 0, 0]); b[0]++; b[1] = max(b[1], stars); b[2] += stars; store.set('jobs', this.best); const i = this.list.indexOf(J.s); if (i >= 0) this.list.splice(i, 1); if (J.D.sea) this.addSea(J.k, Math.random, false, J.s); else this.add(J.k, Player.px(), Player.pz(), 140, 560); this.end();
-    Hud.pop('★'.repeat(stars) + '☆'.repeat(3 - stars), (small ? small + '  ' : '') + '+' + cash$(sum), true, 2.6); Snd.jackpot(); Player.earn(sum); Fame.did(J.k === 'race' && stars > 2 ? 'won' : 'job', 1 + stars); if (Player.mode === 'foot' && Player.stun <= 0) { Player.act = Player.actLen = 1.1; Player.actPose = 'cheer'; Player.actTh = undefined; Player.pn++; } Player.save();
+    Hud.pop('★'.repeat(stars) + '☆'.repeat(3 - stars), (small ? small + '  ' : '') + '+' + cash$(sum), true, 2.6); Snd.jackpot(); Player.earn(sum); Crew.pay(sum); Fame.did(J.k === 'race' && stars > 2 ? 'won' : 'job', 1 + stars); if (Player.mode === 'foot' && Player.stun <= 0) { Player.act = Player.actLen = 1.1; Player.actPose = 'cheer'; Player.actTh = undefined; Player.pn++; } Player.save();
     const r = this.rank(); if (r > r0) this.after = { t: 2.8, f: () => { Hud.pop(RANKS[r][1], 'Your new rank  +' + cash$(RANKS[r][2]), true, 2.4); Player.earn(RANKS[r][2]); Snd.chime(4); Fame.did('rank', 6, { rank: RANKS[r][1] }); } };
   },
   fail(why, quiet) { const J = this.cur; if (!J) return; const s = J.s; this.end(); if (quiet) { Game.hints.unshift({ t: 0.4, text: why, s: 3.4 }); return; } Hud.pop('Not this time', why, false, 2); Snd.sad(); this.retry = { s, t: 9 }; this.card_ = ''; },
@@ -7653,7 +7653,7 @@ const Town = {
   did(kind, weight) { Fame.did(kind, weight); },
   reset() { this.ev = null; this.wait = 24; this.was = []; this.at = 0; this.favour = 0; this.stray = []; Fires.list.length = 0; },
   calm() { const P = Player; return state === 'play' && !Wanted.stars && !Jobs.cur && !Inside.on && !P.ko && !Game.busy && !P.ride && !Mechanic.work && !Service.R && !Heist.on && !Front.out && (P.mode === 'foot' ? P.y < 12 : P.car && !P.car.sky && !isBoat(P.car)) && Sea.out(P.px(), P.pz()) < 0 && this.first(); },
-  first() { if (Net.on) for (const m of Net.mates.values()) if (m.here && m.tag < Net.tag && hypot(m.px - Player.px(), m.pz - Player.pz()) < 320) return false; return true; },
+  first() { if (Net.on) for (const m of Net.mates.values()) if (m.here && m.mode !== 'r' && m.tag < Net.tag && hypot(m.px - Player.px(), m.pz - Player.pz()) < 320) return false; return true; },
   step(dt) {
     for (let k = this.stray.length - 1; k >= 0; k--) { const v = this.stray[k]; if (v.gone || v === Player.car || v.driver) this.stray.splice(k, 1); else if (hypot(v.x - Player.px(), v.z - Player.pz()) > 45 && !Life.seen(v.x, v.z)) { Fleet.remove(v); this.stray.splice(k, 1); } }
     const E = this.ev; if (E) { E.t += dt; for (const p of E.men) if (p.scene === E && (p.gone || p.state !== 'scene' && p.state !== 'talk' && p.state !== 'film')) { E.lost = (E.lost || 0) + 1; E.hit = p; if (p.gone) p.scene = null; else Scenes.free(p); } if (E.D.step(E, dt) === false || E.t > (E.D.max || 90)) this.finish(); return; }
@@ -8887,7 +8887,7 @@ const Net = {
     else if (k === 'b') { const x = r.num(-XZ, XZ, 3), z = r.num(-XZ, XZ, 3), y = r.num(-12, SKY_TOP, 2), R = r.num(0, 16, 1); this.lastHit = { m, t: performance.now() }; blast(x, y, z, R, 1, null, true); }
     else if (k === 'r') { const x = r.num(-XZ, XZ, 3), z = r.num(-XZ, XZ, 3), y = r.num(-12, SKY_TOP, 2), a = r.num(-PI, PI, 2), vy = r.num(-24, 24, 1); if (rockets.length < 12) rockets.push({ x, y, z, vx: sin(a) * 30, vz: cos(a) * 30, vy, t: 2.4, g: 2, fake: true }); if (this.sees(m)) Snd.shot('party', x, z); }
     else if (k === 'm') { const x = r.num(-XZ, XZ, 3), z = r.num(-XZ, XZ, 3), y = r.num(-12, SKY_TOP, 2), vx = r.num(-140, 140, 2), vz = r.num(-140, 140, 2), vy = r.num(-140, 140, 2), q = SHOT_IDS[r.int(1)], t = r.num(0, 6, 1), g = r.num(0, 30, 1); if (!q || rockets.length > 24) return; rockets.push({ k: q, x, y, z, vx, vy, vz, t, g, fake: true }); if (this.sees(m)) { if (q === 'shell') { Arms.bang(x, y, z, true); let b = null, bd = 9; for (const v of Fleet.near) if (v.spec.tracks) { const d = hypot(v.x - x, v.z - z); if (d < bd) { bd = d; b = v; } } if (b) { b.aim = atan2(vx, vz); b.gunK = 1; } } else if (q !== 'bomb') Snd.play(q === 'bolt' ? 'zap' : 'launch', 0.5, 1, x, z, 0, 0.3, 30); } }
-    else if (k === 'G') Party.hear(m, r); else if (k === 'J') Gunner.heard(m, r); else if (k === 'H') Gunner.blow(r);
+    else if (k === 'G') Party.hear(m, r); else if (k === 'J') Gunner.heard(m, r); else if (k === 'H') Gunner.blow(r); else if (k === 'M') Crew.heard(m, r);
     else if (k === 'c') { const n = r.int(1) % PHRASES.length; if (m.here) { Bubbles.say(m.car || m, PHRASES[n], 3); Hud.feed(m.name + ': ' + PHRASES[n], m.col); } }
     else if (k === 'k') { const who = r.rest(3); let by = ''; for (const q of this.mates.values()) if (q.tag === who) by = q.name; if (who === this.tag) { by = 'You'; Hud.pop('You got ' + m.name, '+$50'); P.earn(50); } Hud.feed(by ? by + ' knocked out ' + m.name : m.name + ' was knocked out', m.col); }
     else if (k === 'v') { const seed = r.int(5), what = r.s[r.i++], i = what === 't' || what === 'g' ? r.int(1) : 0; Heist.news(seed, what, i); if (what === 's') Hud.feed(m.name + (Heist.gems(seed) ? ' is robbing the jeweller' : ' is robbing the bank'), m.col); }
@@ -9796,7 +9796,7 @@ const Gunner = {
     const R = ITEMS[cur.id].range * 1.25, eye = Cam.yaw + Cam.orb; let b = null, bs = 1e9;
     const test = (o, w, all) => { const dx = o.x - v.x, dz = o.z - v.z, dy = o.y - v.y, d = hypot(dx, dz, dy); if (d > R || d < 1.6) return; const a = abs(angDiff(eye, atan2(dx, dz))); if (!all && a > (d < 8 ? 1 : 0.55)) return; const s = d * 0.5 + a * (all ? 4 : 15) + w - (o === this.target ? 5 : 0); if (s < bs && (abs(dy) > 3 ? clearLine(v.x, v.y + 1.6, v.z, o.x, o.y + 1, o.z) : sight(v.x, v.z, o.x, o.z, v.y + 1.5))) { bs = s; b = o; } };
     for (const p of People.list) if (!p.dummy && !p.gone && p.state !== 'fly' && p.state !== 'down' && p.state !== 'rise') { const net = p.state === 'net', c = p.cop || net && p.nst === 'cop'; if (net && (p.nst === 'fly' || p.nst === 'down')) continue; test(p, c ? -9 : 6, c); }
-    for (const o of Fleet.near) if (o !== v && !o.wreck && !o.sunk && o.mode !== 'show') { const c = this.chaser(o); if (o.mate && !(Net.fights && o.mate.fights)) continue; test(o, c ? -1 : o.mate ? 4 : o.driver ? 14 : 30, c); }
+    for (const o of Fleet.near) if (o !== v && !o.wreck && !o.sunk && o.mode !== 'show') { const c = this.chaser(o) || Crew.is(o); if (o.mate && !(Net.fights && o.mate.fights)) continue; test(o, c ? -1 : o.mate ? 4 : o.driver ? 14 : 30, c); }
     if (Net.fights) for (const m of Net.mates.values()) if (m.foot && m.fights && m.hp > 0) test(m, 2); this.target = b;
   },
 
@@ -9822,7 +9822,7 @@ const Gunner = {
   bang(id, x, y, z, s, c, v, far) { Snd.shot(id, far ? x : undefined, far ? z : undefined); FX.burst(x, y, z, 4, { c: [0xffe27a, 0xfff6d0, 0xffb13d], glow: 1, s: lerp(0.34, 0.17, Cam.mix), v: 2, up: 1, g: 0, life: 0.12, r: 0.1, vx: s * 7 + v.vx, vz: c * 7 + v.vz, floor: v.y }); flashes.push({ x, z, r: 9, t: 0.07, m: 0.07, c: [1, 0.8, 0.45] }); },
 
   // ── for the others: my shots, and what I hit that belongs to them ──
-  tell(o, d, vx, vz) { if (!Net.on || !o.gid) return; const h = this.blows.get(o.gid); if (h) { h.d += d; h.vx = vx; h.vz = vz; } else this.blows.set(o.gid, { d, vx, vz }); },
+  tell(o, d, vx, vz) { if (!Net.on || !o.gid) return; if (Crew.is(o)) Crew.helped = performance.now(); const h = this.blows.get(o.gid); if (h) { h.d += d; h.vx = vx; h.vz = vz; } else this.blows.set(o.gid, { d, vx, vz }); },
   post(dt) { if ((this.sendT -= dt) > 0) return; this.sendT = 0.2; if (this.n) { const g = this.men.get(Net.tag); if (g) Net.say('J', int64(ITEM_IDS.indexOf(g.item), 1) + put64(angDiff(0, this.aim), -PI, PI, 2) + int64(min(40, this.n), 1)); this.n = 0; } for (const [gid, h] of this.blows) Net.say('H', put64(min(100, h.d), 0, 100, 2) + put64(clamp(h.vx, -32, 32), -32, 32, 1) + put64(clamp(h.vz, -32, 32), -32, 32, 1) + gid); this.blows.clear(); },
   heard(m, r) { const id = ITEM_IDS[r.int(1)] || 'hand', a = r.num(-PI, PI, 2), n = r.int(1), v = this.car(m); if (!v) return; const g = this.man(m.tag, m); g.v = v; g.seat = this.seat(v, m.tag, m); if (!this.armed(id)) { g.wave = 1.6; return; } g.item = id; g.aim = a; g.t = 2.2; g.left = min(6, g.left + n); People.scare(v.x, v.z, 27); },
   blow(r) { const d = r.num(0, 100, 2), vx = r.num(-32, 32, 1), vz = r.num(-32, 32, 1), id = r.rest(12); if (!id) return; for (const v of Fleet.list) if (v.gid === id) { if (v.mode !== 'net' && v !== Player.car && !v.wreck) v.hurt(d); return; } for (const p of People.list) if (p.gid === id) { if (p.state !== 'net' && p.state !== 'fly' && p.state !== 'down') Player.damage(p, d, vx, vz, 3, 'shot'); return; } },
@@ -9848,6 +9848,95 @@ const Gunner = {
     const T = this.target; if (this.busy > 0 && T && C.orbT > 0.9 && C.mix > 0.5) { const e = angDiff(C.yaw + C.orb, atan2(T.x - P.car.x, T.z - P.car.z)); if (abs(e) > 0.2) C.orb += clamp(e * 1.6, -2.3, 2.3) * dt; } else if (C.orbT > 5 && this.busy <= 0) { C.orb = damp(C.orb, 0, 1.3, dt); C.orbP = damp(C.orbP, 0, 1.3, dt); } C.orb = angDiff(0, C.orb);
   }
 };
+
+// ── One job for the whole car ──
+// The driver has the job. Everybody who rides with him sees the same card and gets the same money.
+const Crew = {
+  J: null, key: '', t: 0, told: false, n: 0, bags: [], open: [], helped: -1e9, F: new Float32Array(12), H: new Float32Array(12),
+
+  // the truck everybody is after: mine, or the one a friend is after
+  is(o) { const J = Jobs.cur; if (J && J.k === 'truck' && J.v === o) return J.st < 2; if (!Net.on || !o.gid) return false; for (const m of Net.mates.values()) if (m.prey && m.prey === o.gid && m.here) return true; return false; },
+  prey() { const J = Jobs.cur, L = J && J.k === 'truck' && J.v && J.st < 2 && !J.v.gone ? [J.v] : []; if (Net.on) for (const m of Net.mates.values()) if (m.prey && m.here) { const v = Net.carBy(m.prey); if (v && !L.includes(v)) L.push(v); } return L; },
+  riders() { const c = Player.car; return Net.on && !!c && !Player.ride && Gunner.riders(c).length > 0; },
+
+  step(dt) {
+    const P = Player, J = Jobs.cur, now = performance.now(); this.t -= dt;
+    if (J && Net.on && (J.k === 'truck' || this.riders())) {
+      const v = J.k === 'truck' && J.v && J.st < 2 && !J.v.gone ? J.v.gid || '' : '', cut = s => String(s || '').replace(/[,|]/g, ' ').slice(0, 34), b = J.bar === null ? 0 : 1 + round(sat(J.bar) * 20), key = J.k + b + J.text + J.sub + v; if (this.t <= 0 && key !== this.key || this.t < -3) { this.key = key; this.t = 0.6; this.told = true; Net.say('M', 't' + int64(Object.keys(JOBS).indexOf(J.k), 1) + int64(b, 1) + int64(J.clock === null || J.up ? 4095 : clamp(ceil(J.clock), 0, 4000), 2) + cut(J.text) + '|' + cut(J.sub) + '|' + v); }
+    } else if (this.told) { this.told = false; this.key = ''; Net.say('M', 'x'); }
+    const m = P.ride, q = m && m.job && !J && !Party.on && now - m.jobT < 8000 ? m.job : null; if (q) { if (q.clock !== null) q.clock = max(0, q.clock - dt); this.J = q; Hud.job(q); } else if (this.J) { this.J = null; if (!J) Hud.job(null); }
+    for (let i = this.bags.length - 1; i >= 0; i--) {
+      const b = this.bags[i]; b.t += dt; if (b.t > 30) { this.bags.splice(i, 1); continue; } if (!b.J || b.t < 0.7) continue; const c = P.mode === 'car' && !P.ride ? P.car : null, me = c ? c.covers(b.x, b.z, 1.5) && abs(c.y - b.y) < 3 : P.mode === 'foot' && hypot(P.x - b.x, P.z - b.z) < 1.8; let on = me;
+      if (!on && Net.on) for (const m of Net.mates.values()) if (m.here && (m.mode === 'c' || m.mode === 'f') && hypot(m.x - b.x, m.z - b.z) < (m.mode === 'c' ? 3 : 1.8)) on = true; if (on) { this.bags.splice(i, 1); this.got(b); if (Net.on) Net.say('M', 'g' + int64(b.id, 1)); if (b.J === J) { J.got++; J.sum += b.val; } }
+    }
+    for (let i = this.open.length - 1; i >= 0; i--) { const q = this.open[i]; q.t += dt; if (!q.v || q.v.gone) q.v = q.gid ? Net.carBy(q.gid) : null; if (q.t > 90 || q.v && q.v.wreck) this.open.splice(i, 1); }
+  },
+  pay(n) { if (Net.on) Net.say('M', 'p' + int64(clamp(round(n), 0, 99999), 3)); },
+
+  // doors open, and bags on the road
+  doors(v) { this.open.push({ v, gid: v.gid || '', t: 0 }); if (Net.on && v.gid) Net.say('M', 'o' + v.gid); this.bang(v); },
+  bang(v) { const s = sin(v.th), c = cos(v.th); Snd.smash('crate', v.x, v.z); FX.burst(v.x - s * 3.4, v.y + 1.6, v.z - c * 3.4, 34, { c: [0x6fbf73, 0xfffaf0, 0x9be0a0], s: 0.18, v: 6, up: 6, g: 6, life: 1.4, r: 0.8, floor: v.y }); },
+  toss(v, J, val) { const s = sin(v.th), c = cos(v.th), a = (Math.random() - 0.5) * 4.4, x = v.x - s * 8 + c * a, z = v.z - c * 8 - s * a, y = max(groundAt(x, z).h, SEA_Y); this.n = (this.n + 1) % 64; this.put(this.n, v, x, y, z, J, val); if (Net.on) Net.say('M', 'b' + int64(this.n, 1) + put64(x, -XZ, XZ, 3) + put64(z, -XZ, XZ, 3) + put64(y, -12, SKY_TOP, 2) + (v.gid || '')); },
+  put(id, v, x, y, z, J, val) { const s = v ? sin(v.th) : 0, c = v ? cos(v.th) : 0; this.bags.push({ id, x, y, z, x0: v ? v.x - s * 3.3 : x, y0: v ? v.y + 1.3 : y + 2, z0: v ? v.z - c * 3.3 : z, t: 0, J: J || null, val: val || 0 }); if (this.bags.length > 24) this.bags.shift(); if (v) Snd.whoosh(); },
+  got(b) { Snd.cash(); FX.burst(b.x, b.y + 0.8, b.z, 16, { c: [0x6fbf73, 0xfffaf0, 0x9be0a0], s: 0.16, v: 4, up: 6, g: 6, life: 1, r: 0.5, floor: b.y }); Cam.hit(0.05); },
+  clear() { this.bags = this.bags.filter(b => !b.J); if (Net.on) Net.say('M', 'c'); },
+
+  heard(m, r) {
+    const P = Player, k = r.s[r.i++], now = performance.now();
+    if (k === 't') { const q = Object.keys(JOBS)[r.int(1)], b = r.int(1), c = r.int(2), [text, sub = '', v = ''] = r.s.slice(r.i, r.i + 90).split('|'); if (!q) return; m.prey = /^[A-Za-z0-9_-]{1,12}$/.test(v) ? v : ''; m.jobT = now; m.job = Object.assign(m.job && m.job.k === q ? m.job : {}, { k: q, text: text.slice(0, 34), sub: m.prey && b ? 'Shoot the truck!' : sub.slice(0, 34), bar: b ? (b - 1) / 20 : null, clock: c > 4000 ? null : c }); }
+    else if (k === 'x') { m.job = null; m.prey = ''; }
+    else if (k === 'p') { const n = min(6000, r.int(3)); if (P.ride !== m && now - this.helped > 240000 || now - (m.payT || -1e9) < 15000) return; m.payT = now; this.helped = -1e9; P.earn(n); Hud.pop('Your share', '+' + cash$(n), true, 2.2); Snd.jackpot(); }
+    else if (k === 'o') { const gid = r.rest(12), v = Net.carBy(gid); this.open.push({ v, gid, t: 0 }); if (v) this.bang(v); if (P.ride === m) Hud.pop('The doors are open!', 'Grab the money', true, 1.6); }
+    else if (k === 'b') { const id = r.int(1), x = r.num(-XZ, XZ, 3), z = r.num(-XZ, XZ, 3), y = r.num(-12, SKY_TOP, 2), v = Net.carBy(r.rest(12)); this.put(id, v, x, y, z); this.bags[this.bags.length - 1].m = m; }
+    else if (k === 'g') { const id = r.int(1), i = this.bags.findIndex(b => b.m === m && b.id === id); if (i >= 0) this.got(this.bags.splice(i, 1)[0]); }
+    else if (k === 'c') this.bags = this.bags.filter(b => b.m !== m);
+  },
+
+  dots() { const L = this.prey().map(v => [v.x, v.z, 10]); for (const b of this.bags) L.push([b.x, b.z, 7]); return L; },
+  draw() {
+    const t = U.uTime.value, C = Crowd, R = C.R, T = C.T; for (const v of this.prey()) { const d = hypot(v.x - Player.px(), v.z - Player.pz()); if (d < 230) { Jobs.arrow(v.x, v.z, 0x35b56a, clamp(d / 18, 1.7, 3)); Jobs.beam(v.x, v.z, 0x35b56a, 0.8 * smooth(14, 40, d)); } }
+    for (const b of this.bags) {
+      if (hypot(b.x - Cam.x, b.z - Cam.z) > 150) continue; const u = min(1, b.t / 0.65), up = sin(u * PI) * 1.9, late = b.t > 24 && floor(t * 6) % 2; if (late) continue; C.root(lerp(b.x0, b.x, u), lerp(b.y0, b.y + 0.55 + sin(t * 3 + b.id) * 0.1, u) + up, lerp(b.z0, b.z, u), u < 1 ? b.t * 9 : t * 1.8 + b.id, 0, 1.5);
+      C.part(R, T, 0, 0, 0, 0, 0, 0, 0, 0, 0.74, 0.62, 0.56, 0xe9dcae); C.part(R, T, 0, 0, 0, 0, 0, 0, 0.4, 0, 0.26, 0.24, 0.24, 0xd6c58f); C.part(R, T, 0, 0, 0, 0, 0, 0, 0.3, 0, 0.34, 0.08, 0.32, 0x8f5f33); C.part(R, T, 0, 0, 0, 0, 0, 0, 0, 0, 0.78, 0.2, 0.6, 0x35b56a); if (u === 1) Jobs.beam(b.x, b.z, 0x49d97f, 0.6); Lights.add(b.x, b.z, 5, 0.25, 0.8, 0.4);
+    }
+    for (const q of this.open) {
+      const v = q.v; if (!v || v.gone || !v.bm || !Cabin.list.includes(v)) continue; const M = v.bm, e = 2.1 * smooth(0, 0.3, q.t) + sin(t * 11) * 0.06 * min(1, v.speed / 8), H = this.H; Rig.joint(this.F, M, 0, 1.56, -3.18, 0, 0, 0); Rig.box(this.F, 0, 0, 0, 1.96, 1.68, 0.05, 0x17161c); for (let k = 0; k < 5; k++) Rig.box(this.F, -0.7 + k * 0.35, -0.66 + (k % 2) * 0.14, -0.06, 0.3, 0.24, 0.14, k % 2 ? 0x6fbf73 : 0x4fa860);
+      for (const s of [1, -1]) { Rig.joint(H, M, s * 1.03, 1.56, -3.17, s * e, 0, 0); Rig.box(H, -s * 0.49, 0, 0, 0.98, 1.7, 0.07, 0x6d7278); Rig.box(H, -s * 0.49, 0.38, -0.045, 0.4, 0.22, 0.02, 0x35505c); }
+    }
+  }
+};
+Object.assign(JOB_ICON, { cash: 'M2.500 7h19v10h-19zM12 9.500a2.500 2.500 0 1 0 .01 0M5.500 12h.5M18 12h.5' });
+Object.assign(LINES, { truck: ['Hands off the truck!', 'This is a bank on wheels!', 'It is not my money, but still!', 'I only drive it!', 'Nobody told me about this!'], truckOut: ['The doors! THE DOORS!', 'I am not paid enough for this.', 'Take it! Just let me drive!'] });
+
+// ── The money truck ──
+// Ram it until the doors break, or let a friend shoot them open. Then bags fly out, and the police come.
+Object.assign(JOBS, {
+  truck: {
+    name: 'Money Truck', col: 0x35b56a, n: 2, first: [70, 240], glyph: 'cash', max: l => 260 + l * 40, bags: l => 5 + min(4, l >> 1),
+    info() { return 'Ram the bank truck until the doors break, or let a friend in your car shoot them open. Grab the bags and lose the police.'; }, pay(l) { return 800 + l * 160; },
+    sign(b) { for (let k = 0; k < 3; k++) { const x = k % 2 * 0.16 - 0.08; b(x, -0.4 + k * 0.36, 0, 1.5, 0.3, 0.84, k % 2 ? 0x6fbf73 : 0x4fa860); b(x, -0.4 + k * 0.36, 0, 0.3, 0.32, 0.88, 0xfffaf0); } },
+    start(J) {
+      const P = Player, x = P.px(), z = P.pz(), th = P.mode === 'car' ? P.car.th : P.th; let C = null, s = 0; for (let n = 0; n < 12 && !s; n++) { C = Course.make(x, z, th + n * PI / 2, 1800); if (!C || C.len < 800) continue; for (let k = 90; k < 300 && !s; k += 15) { const p = C.point(k); if (hypot(p[0] - x, p[1] - z) > 88 && !Fleet.list.some(v => hypot(v.x - p[0], v.z - p[1]) < 9)) s = k; } } if (!s) { Jobs.fail('The truck stays in the bank today'); return; }
+      J.C = C; J.clock = null; J.st = 0; J.door = J.max = this.max(J.l); J.got = 0; J.n = J.left = this.bags(J.l); const v = J.v = this.add(J, 'piggy', s, 18); v.paint = 0x7d848c; v.siren = true; v.hurt = d => this.crack(J, d); v.ram_ = h => { if (h > 2.5) this.crack(J, h * 4.5); }; if (Net.on) Net.gid(v); J.guards = []; for (let k = 0; k < (J.l > 4 ? 2 : J.l > 1 ? 1 : 0); k++) { const e = this.add(J, 'cousin', s - 12 - k * 10, 24); e.paint = 0x1d1f25; e.ram_ = () => { }; J.guards.push(e); }
+      this.way(J); if (J.l < 3) Hud.tip(Crew.riders() ? 'Drive close, your friend shoots' : 'Ram the truck from behind', 2.8);
+    },
+    add(J, id, s, top) { const p = J.C.point(s), o = -2.6, v = Racer.add(id, p[0] + cos(p[2]) * o, p[1] - sin(p[2]) * o, p[2], top, 17, J.C); Object.assign(v.race, { s, side: o, hold: false, low: 0.62, me: () => v.race.s - clamp(Jobs.dist(v) - 26, 0, 90) }); v.vx = sin(p[2]) * 14; v.vz = cos(p[2]) * 14; v.speed = v.vf = 14; v.keep = true; J.cars.push(v); return v; },
+    way(J) { const v = J.v; J.wayT = 1.1; if (Jobs.dist(v) > 55) Route.set(v.x, v.z, 'the truck', this.col); else Route.clear(); },
+    crack(J, d) { if (J.st > 1 || !(d > 0)) return; if (!J.loud) { J.loud = 1; J.st = 1; J.v.spec.top = 23 + min(5, J.l * 0.6); Snd.alarm(); Jobs.tell(J.v, 'truck', 0); } J.door -= d; if (J.door <= 0) this.open(J); },
+    open(J) { const v = J.v; J.st = 2; J.u = 0.4; J.clock = null; v.spec.top = 15; delete v.hurt; v.hp = max(v.hp, v.spec.hp * 0.5); Route.clear(); Crew.doors(v); Hud.pop('The doors are open!', 'Grab the money', true, 1.8); Snd.jackpot(); Jobs.tell(v, 'truckOut', 0); Wanted.add(HEAT[clamp(2 + floor(J.l / 3), 2, 4)] + 3); Police.rush = 2; },
+    step(J, dt) {
+      const P = Player, v = J.v, c = P.mode === 'car' && !P.ride ? P.car : null, d = Jobs.dist(v); if (J.st < 2 || J.left) { if (v.mode === 'race' && v.speed > 4) Town.yield(v); for (const [k, e] of J.guards.entries()) if (e.mode === 'race' && !e.gone) { e.spec.top = clamp(v.speed + clamp((v.race.s - 11 - k * 9 - e.race.s) * 0.5, -6, 9), 3, 34); e.race.me = () => e.race.s; if (c && d < 45) e.race.side = clamp(P.local(v, c.x, c.z)[0], -3.4, 3.4); } }
+      if (J.st < 2) {
+        if (c === v) { J.st = 3; J.got = J.n; J.sum = this.pay(J.l); J.clock = J.bar = null; Route.clear(); delete v.hurt; delete v.ram_; v.siren = false; Hud.pop('You took the whole truck!', '', true, 1.8); Wanted.add(HEAT[3] + 3); return; }
+        if (v.gone || v.sunk || v.mode !== 'race') { Jobs.fail(v.sunk ? 'The money went swimming' : 'The truck is back at the bank'); return; } v.hp = max(v.hp, v.spec.hp * 0.55); v.fire = 0; if (d < 45 && !J.st) J.st = 1; if ((J.wayT -= dt) <= 0) this.way(J); J.text = J.st ? 'Break the doors' : 'Catch the money truck'; J.sub = 'Bank in ' + max(50, round((J.C.len - v.race.s) / 50) * 50) + ' m'; J.bar = J.st ? sat(J.door / J.max) : null; J.hotbar = J.bar !== null && J.bar < 0.35; return;
+      }
+      if (J.st === 2) { if (J.left && !v.gone && (J.u -= dt) <= 0) { J.u = 1.15; J.left--; Crew.toss(v, J, this.pay(J.l) / J.n); } J.text = 'Grab the money'; J.sub = J.got + ' of ' + J.n + ' bags'; J.bar = J.got / J.n; J.hotbar = false; if (v.gone) J.left = 0; if (J.got < J.n && (J.left || Crew.bags.some(b => b.J === J))) return; if (!J.got) { Jobs.fail('All the money is gone'); return; } J.st = 3; J.bar = null; if (J.got === J.n) Hud.pop('All of it!', '', true, 1.2); return; }
+      if (J.st === 3) { J.text = 'Lose the police'; J.sub = 'Get out of sight'; if (Wanted.stars) return; J.st = 4; J.goal = Jobs.goal(150, 380, 'the hideout'); J.text = 'Go to the hideout'; J.sub = 'Stop in the ring'; return; }
+      if (c && Jobs.dist(J.goal) < 6 && c.speed < 3) { if (Wanted.stars) { J.sub = 'Not with the police behind you'; return; } Jobs.win(J.sum, J.got >= J.n ? 3 : J.got > J.n * 0.55 ? 2 : 1, 'Fresh from the bank'); }
+    },
+    stop(J) { for (const v of J.cars) { delete v.hurt; delete v.ram_; v.keep = false; if (v.mode === 'race') { v.siren = false; v.mode = 'loose'; v.calm = 1.8; v.lane = 0; v.cruise = 14; v.back = null; } } Crew.clear(); }
+  }
+});
 
 const Voices = {
   L: null, G: null, bin: null, at: 0, tries: 0, busy: false, cat: null, done: new Map(), live: [], heard: new Map(),
@@ -10011,7 +10100,7 @@ const Hud = {
     if (plan.base) { const p = at(plan.base.x, plan.base.z); if (p) this.mark_(g, p, 'base', 14); } if (plan.air) { const p = at(plan.air.x, plan.air.z); if (p) this.mark_(g, p, 'air', 14); } if (plan.tower) { const p = at(plan.tower.x, plan.tower.z); if (p) this.mark_(g, p, 'tower', 14); }
     for (const h of plan.homes) { const own = Home.isMine(h); if (!own && !Home.owner(h)) continue; const p = at(h.x, h.z, own); if (p) this.mark_(g, p, plan.homes.length > 1 ? 'home' + h.n : 'mine', own && Bag.sum ? 14 + sin(U.uTime.value * 6) * 2 : 12); }
     { const v = !foot && !Player.ride && !Jobs.cur && $('life').classList.contains('hot') && Mechanic.near(); if (v) this.jobMark(g, at(v.x, v.z, true), 'fix', 13); }
-    if (Jobs.cur) { for (const v of Jobs.cur.cars) if (v.race && !v.race.done) { const p = at(v.x, v.z, true); dot(p, 8, '#ff4fa3', '#10302f'); } } else { let b = null, bd = 1e9; for (const s of Jobs.list) { const d = hypot(s.x - x, s.z - y); if (d < bd) { bd = d; b = s; } } for (const s of Jobs.list) { const p = at(s.x, s.z, s === b); if (p) this.jobMark(g, p, s.k, 12); } }
+    for (const [X, Y, r] of Crew.dots()) dot(at(X, Y, true), r, '#4fe08a', '#10302f'); if (Jobs.cur) { if (Jobs.cur.k !== 'truck') for (const v of Jobs.cur.cars) if (v.race && !v.race.done) { const p = at(v.x, v.z, true); dot(p, 8, '#ff4fa3', '#10302f'); } } else { let b = null, bd = 1e9; for (const s of Jobs.list) { const d = hypot(s.x - x, s.z - y); if (d < bd) { bd = d; b = s; } } for (const s of Jobs.list) { const p = at(s.x, s.z, s === b); if (p) this.jobMark(g, p, s.k, 12); } }
     if (!Jobs.cur) for (const [X, Y, col, edge] of [...Party.dots(), ...Town.dots(), ...Service.dots(), ...Law.dots()]) { const p = at(X, Y, edge); if (p) dot(p, 9, col, '#fffaf0'); }
     if (this.last && foot && !this.last.gone) { const p = at(this.last.x, this.last.z, true); if (p) dot(p, 7, '#ffc23d', '#10302f'); }
     const blink = floor(U.uTime.value * 5) % 2; for (const v of Fleet.list) if (v.spec.heli && v.siren) { const p = at(v.x, v.z, true), r = U.uTime.value * 9; dot(p, 10, blink ? '#ff3b30' : '#2f6bff', '#fffaf0'); g.lineWidth = 3; g.strokeStyle = '#fffaf0'; g.beginPath(); for (const e of [0, PI / 2]) { g.moveTo(p[0] - cos(r + e) * 15, p[1] - sin(r + e) * 15); g.lineTo(p[0] + cos(r + e) * 15, p[1] + sin(r + e) * 15); } g.stroke(); }
@@ -10328,7 +10417,7 @@ function driveStep(dt) {
     v.step(inp, DT); acc -= DT;
     for (const b of Fleet.near) {
       if (b === v || b.gone) continue; const bx = b.vx, bz = b.vz, bs = b.spin, h = clash(v, b); if (h <= 0.6) continue; if (v.spec.tracks && !b.spec.tracks && b.spec.mass < 4 && !b.mate && v.speed > 2) { v.vx = lerp(v.vx, sin(v.th) * v.vf, 0.7); v.vz = lerp(v.vz, cos(v.th) * v.vf, 0.7); Arms.crush(b, v); continue; } if (b.mate) { Net.bump(b, b.vx - bx, b.vz - bz, b.spin - bs, h); continue; } if (b.mode === 'cop') { if (h > 6) Crime.seen('cop', v.x, v.z, 10); if (h > 4) b.ease = 0.9 + Math.random() * 0.8; continue; }
-      if (b.spec.id === 'piggy' && h > 5) piggy(b, h);
+      if (b.ram_) { b.ram_(h); continue; } if (b.mode === 'net' && h > 2.5 && Crew.is(b)) { Gunner.tell(b, h * 4.5, 0, 0); continue; } if (b.spec.id === 'piggy' && h > 5) piggy(b, h);
       const live = b.driver; Traffic.hit(b, v, h); if (live) Law.bump(b, h); if (live && h > 5) { b.scared = h > 13 ? 1 : 0; if (h > 9 && !b.wanted) Crime.seen('ram', v.x, v.z, 5); }
     }
   }
@@ -10446,7 +10535,7 @@ function tick(dt, draw = true) {
       if (car.blocked > 0.7 && stuckTip <= 0) { stuckTip = 7; Hud.tip(!Input.touchMode ? 'Hold S to back up' : Input.now === 'wheel' ? 'Hold Brake to back up' : 'Hold both sides to back up', 2.6, 'car'); } stuckTip -= dt;
     } else P.walk(dt, inp);
     Game.step(dt); Act.update(dt); Jobs.step(dt); Mechanic.step(dt); Use.step(dt); if (Inside.on) { const W = Outlook.on && Inside.door; Inside.update(dt); if (W) Fleet.update(dt, W.x, W.z); if (Inside.on) People.update(dt, W ? W.x : P.x, W ? W.z : P.z, false); } else { const fx = P.mode === 'car' ? Cam.x : P.x, fz = P.mode === 'car' ? Cam.z : P.z; Fleet.update(dt, fx, fz); if (P.ride) P.rideStep(); People.update(dt, fx, fz, P.mode === 'car'); }
-    Gunner.step(dt); Cabin.step(dt); Police.update(dt); Boats.step(dt); Heli.step(dt); Army.step(dt); Base.step(dt); Club.step(dt); Hunt.step(dt); Party.step(dt); Strips.step(dt); Kit.step(dt); Critters.step(dt); Scenes.step(dt); Horn.step(dt); Town.step(dt); Service.step(dt); Real.step(dt); Fires.step(dt); Fame.step(dt); Show.step(dt); Kit.mine(dt); if (!Inside.on) Pit.step(dt); Cash.step(dt); P.shotsStep(dt); Arms.step(dt); Wreck.step(dt); Net.update(dt);
+    Gunner.step(dt); Crew.step(dt); Cabin.step(dt); Police.update(dt); Boats.step(dt); Heli.step(dt); Army.step(dt); Base.step(dt); Club.step(dt); Hunt.step(dt); Party.step(dt); Strips.step(dt); Kit.step(dt); Critters.step(dt); Scenes.step(dt); Horn.step(dt); Town.step(dt); Service.step(dt); Real.step(dt); Fires.step(dt); Fame.step(dt); Show.step(dt); Kit.mine(dt); if (!Inside.on) Pit.step(dt); Cash.step(dt); P.shotsStep(dt); Arms.step(dt); Wreck.step(dt); Net.update(dt);
   } else if (P.car) { P.car.step(idle, DT); P.car.ev.length = 0; P.car.blend(1); if (state === 'title') { Fleet.update(dt, P.car.x, P.car.z); People.update(dt, P.car.x, P.car.z, true); Cabin.step(dt); Front.step(dt); Kit.step(dt); Critters.step(dt); Scenes.step(dt); Show.step(dt); } }
   if (!Inside.on) for (const v of Fleet.near) if (v !== P.car && (v.mode === 'cop' || v.mode === 'loose' || v.mode === 'net' || v.mode === 'race' || v.mode === 'sail' || v.mode === 'army' || v.mode === 'alien') && (v.speed > (v.spec.boat ? 1.5 : 4) || v.sky) && abs(v.x - Cam.x) < 70 && abs(v.z - Cam.z) < 70) trailFx(v, dt, false);
   Cam.update(dt); Wreck.shoot(dt); if (state === 'title') Front.tags(); Snd.engine(P.mode === 'car' ? P.car : null, dt); Radio.step(dt); Music.step(dt); Debris.step(dt); Loose.step(dt); stepJets(dt, Cam.x, Cam.z);
@@ -10454,7 +10543,7 @@ function tick(dt, draw = true) {
   const fw = lerp(lerp(8, 15, Cam.port), Inside.on ? 0 : 12, Cam.mix), ya = P.mode === 'foot' ? Cam.fyaw : Cam.yaw; Weather.step(dt); if (view) Sky.time(dt); else { Sky.update(dt, Cam.x + sin(ya) * fw, Cam.z + cos(ya) * fw); carLights(); }
   if (on) { Hud.update(dt); Tidy.step(dt); Route.step(dt); Bubbles.update(dt); if (Net.on) Net.tags(); }
   if (!draw) { Fleet.nb = 0; return; }
-  nearMode(Cam.mix > 0.25); if (Inside.on) Inside.peek(); if (on) { if (view) ROOMS.tower.draw(); markers(); Jobs.draw(); Party.draw(); Club.draw(); Mechanic.draw(); Use.draw(); Arms.draw(); } People.draw(Cam.x, Cam.z, Cam.mix > 0.5); Net.draw(); P.draw(); Front.draw(); Cabin.begin(); Home.draw(); if (view) { Outlook.go(); People.draw(Cam.x, Cam.z, true); } Fleet.draw(Cam.x, Cam.z, view ? 175 : Inside.on ? Inside.kind === 'mine' ? 40 : -1 : lerp(110, 160, Cam.mix)); Cabin.draw(); Gunner.draw(); Critters.draw(Cam.x, Cam.z); Scenes.draw(); Kit.draw(); Town.draw(); Service.draw(); Real.draw(); Fame.draw(); Props.draw(); Heli.draw(); Strips.draw(); Crowd.flush(); Fleet.drawBlobs();
+  nearMode(Cam.mix > 0.25); if (Inside.on) Inside.peek(); if (on) { if (view) ROOMS.tower.draw(); markers(); Jobs.draw(); Party.draw(); Club.draw(); Mechanic.draw(); Use.draw(); Arms.draw(); } People.draw(Cam.x, Cam.z, Cam.mix > 0.5); Net.draw(); P.draw(); Front.draw(); Cabin.begin(); Home.draw(); if (view) { Outlook.go(); People.draw(Cam.x, Cam.z, true); } Fleet.draw(Cam.x, Cam.z, view ? 175 : Inside.on ? Inside.kind === 'mine' ? 40 : -1 : lerp(110, 160, Cam.mix)); Cabin.draw(); Gunner.draw(); if (on) Crew.draw(); Critters.draw(Cam.x, Cam.z); Scenes.draw(); Kit.draw(); Town.draw(); Service.draw(); Real.draw(); Fame.draw(); Props.draw(); Heli.draw(); Strips.draw(); Crowd.flush(); Fleet.drawBlobs();
   if (view) { FX.flush(); Spark.flush(); Marks.flush(); Outlook.frame(dt); return; }
   flushPools(); FX.flush(); Spark.flush(); Marks.flush(); Lights.render(renderer, Cam.x, Cam.z); Gi.step(dt, Cam.x, Cam.z);
   Sky.water.position.x = round(camera.position.x / 6) * 6; Sky.water.position.z = round(camera.position.z / 6) * 6;
