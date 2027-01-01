@@ -2283,16 +2283,30 @@ FILL[T.AIR] = function* (C, r, R) {
   GB.c(0x4b4b50, 1, 1); F(a0, mid - hw, a1, mid + hw, CURB + 0.03); GB.c(C_LINE, 1, 11); F(a0, mid - hw + 0.6, a1, mid - hw + 1, CURB + 0.05); F(a0, mid + hw - 1, a1, mid + hw - 0.6, CURB + 0.05); for (let a = 8; a < L - 6; a += 16) F(a, mid - 0.35, a + 8, mid + 0.35, CURB + 0.05);
   for (const [on, a] of [[first, 13], [last, L - 25]]) if (on) for (let k = 0; k < 8; k++) F(a, mid - hw + 2.2 + k * 2.9, a + 12, mid - hw + 3.8 + k * 2.9, CURB + 0.05);
   WB.c(0xffe9b0).f(1); for (let a = 7; a < L; a += 15) for (const s of [-1, 1]) WB.cbox(X(a, mid + s * (hw + 0.8)), CURB, Z(a, mid + s * (hw + 0.8)), 0.3, 0.22, 0.3); WB.f(); for (let a = 15; a < L; a += 30) for (const s of [-1, 1]) C.lamp(X(a, mid + s * hw), Z(a, mid + s * hw), 9, 0xffe0a0, 0.45); yield;
-  for (let k = 0; k < 4; k++) if (R.road[k] && !R.road[k].br) { const Q = frame(R, k); for (let a = 4; a < Q.L - 3; a += 3.6) if (abs(a - Q.L / 2) > 8) C.put('panel', Q.X(a, 1.4), Q.Z(a, 1.4), Q.out, { y: CURB }); for (const a of [Q.L * 0.2, Q.L * 0.8]) C.street('lamp', Q.X(a, 3), Q.Z(a, 3), Q.out, { y: CURB }); }
+  const Gt = Club.gate(), side = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+  for (let k = 0; k < 4; k++) {
+    if (isA(C.i + side[k][0], C.j + side[k][1])) continue; const Q = frame(R, k), short = (k % 2 === 1) === alongX, n = round(Q.L / 4), w = Q.L / n, gate = !!Gt && Gt.i === C.i && Gt.j === C.j && Gt.k === k; let from = -1;
+    for (let m = 0; m <= n; m++) {
+      const a = (m + 0.5) * w, b = alongX ? Q.Z(a, 1) - R.z0 : Q.X(a, 1) - R.x0, open = m === n || gate && abs(a - Q.L / 2) < 6 + w / 2 || short && abs(b - mid) < hw + 2.5;
+      if (!open) { if (from < 0) from = m * w; const q = Q.rc(m * w, 0.9, (m + 1) * w, 1.25), t = Q.rc(m * w, 0.82, (m + 1) * w, 1.33); WB.c(m % 2 ? 0xe6e0d2 : 0xdcd5c5, 1, L_.concrete).f(); WB.box(q[0], CURB, q[1], q[2], CURB + 2.5, q[3]); WB.c(0xe8622c); WB.box(t[0], CURB + 2.5, t[1], t[2], CURB + 2.8, t[3], false, true); continue; }
+      if (from >= 0) { const q = Q.rc(from, 0.9, m * w, 1.25); C.solid(q[0], q[1], q[2], q[3], CURB + 2.8); from = -1; } if (m < n && short) C.put('panel', Q.X(a, 1.1), Q.Z(a, 1.1), Q.out, { y: CURB });
+    }
+    if (gate) {
+      const box = (a0, b0, a1, b1, y0, y1, hard) => { const q = Q.rc(a0, b0, a1, b1); WB.box(q[0], y0, q[1], q[2], y1, q[3], false, y0 > CURB + 0.3); if (hard) C.solid(q[0], q[1], q[2], q[3], y1); }, m = Q.L / 2, e = 6.3;
+      for (const u of [-1, 1]) { WB.c(0xfffaf0, 1, L_.concrete).f(); box(m + u * e - 0.35, 0.5, m + u * e + 0.35, 1.5, CURB, CURB + 1.5, true); WB.c(0xffc53d).f(0.8); box(m + u * e - 0.2, 0.8, m + u * e + 0.2, 1.2, CURB + 1.5, CURB + 1.75); WB.f(); }
+      WB.c(0xe8622c, 1, 0).f(); box(m + 7.3, 2.1, m + 9.9, 4.7, CURB, CURB + 1, true); WB.c(0xcfe6ee).f(0.25); box(m + 7.4, 2.2, m + 9.8, 4.6, CURB + 1, CURB + 2.2); WB.c(0xfffaf0).f(); box(m + 7, 1.8, m + 10.2, 5, CURB + 2.2, CURB + 2.5); C.lamp(Q.X(m, 3), Q.Z(m, 3), 12, 0xfff0d0, 0.8);
+      { const q = Q.rc(m - 6, 0.95, m + 6, 1.15); C.solid(q[0], q[1], q[2], q[3], CURB + 1.3); } Club.bar(C, 'air', Q.X(m, 1.05), Q.Z(m, 1.05), Q.al, 6);
+    }
+    if (R.road[k] && !R.road[k].br) for (const a of [Q.L * 0.2, Q.L * 0.8]) C.street('lamp', Q.X(a, 3), Q.Z(a, 3), Q.out, { y: CURB });
+  }
   const hang = (a, b, w, d, col) => { const n = 10, h = w * 0.42, p = k => { const t = k / n * PI; return [-cos(t) * w / 2, sin(t) * h]; }, V = (u, y, v) => [X(a + u, b + v), CURB + y, Z(a + u, b + v)]; WB.c(col, 1, L_.metal).f(); for (let k = 0; k < n; k++) { const [u0, y0] = p(k), [u1, y1] = p(k + 1), A = V(u0, y0, -d / 2), B = V(u0, y0, d / 2), D = V(u1, y1, d / 2), E = V(u1, y1, -d / 2); if (alongX) { WB.quad(...A, ...B, ...D, ...E); WB.quad(...B, ...A, ...E, ...D); } else { WB.quad(...B, ...A, ...E, ...D); WB.quad(...A, ...B, ...D, ...E); } const c0 = V(0, 0, -d / 2); WB.tri(...c0, ...E, ...A); WB.tri(...c0, ...A, ...E); } const q0 = V(-w / 2, 0, -d / 2), q1 = V(-w / 2 + 0.8, 0, d / 2), q2 = V(w / 2 - 0.8, 0, -d / 2), q3 = V(w / 2, 0, d / 2), q4 = V(-w / 2, 0, -d / 2), q5 = V(w / 2, 0, -d / 2 + 0.6), S = (m, o, t) => C.solid(min(m[0], o[0]), min(m[2], o[2]), max(m[0], o[0]), max(m[2], o[2]), t); S(q0, q1, h); S(q2, q3, h); S(q4, q5, h); C.roofs.push([min(q0[0], q3[0]), min(q0[2], q3[2]), max(q0[0], q3[0]), max(q0[2], q3[2]), h + CURB]); C.lamp(X(a, b + d * 0.5), Z(a, b + d * 0.5), 13, 0xfff0d0, 0.7); };
   if (L > 60) { hang(L * 0.27, 17, 22, 20, r.pick([0xb9c2c8, 0x7f9fb0, 0xc7a27a])); if (!first) hang(L * 0.74, 17, 22, 20, r.pick([0xb9c2c8, 0x7f9fb0, 0xa9b58a])); } yield;
   if (first) {
     const x = X(L * 0.72, 13), z = Z(L * 0.72, 13); WB.c(0xe6e0d2, 1, L_.concrete).f(); WB.cyl(x, CURB, z, 2.6, 2.1, 16, 12, false); WB.c(0xd8523f); WB.cyl(x, CURB + 16, z, 3.2, 3.9, 0.7, 12, true); WB.c(0xcfe6ee).f(0.25); WB.cyl(x, CURB + 16.7, z, 3.5, 4.1, 2.5, 12, false); WB.c(0xf4efe4).f(); WB.cyl(x, CURB + 19.2, z, 4.4, 4.0, 0.5, 12, true); WB.cbox(x, CURB + 19.7, z, 0.18, 4, 0.18); WB.c(0xff4b3e).f(1); WB.cbox(x, CURB + 23.7, z, 0.5, 0.5, 0.5); WB.f(); C.solid(x - 2.4, z - 2.4, x + 2.4, z + 2.4, 20);
   }
   const fly = (a, b, th) => C.parks.push({ x: X(a, b), z: Z(a, b), th, y: CURB, id: 'pigeon', c: r(), key: C.key * 1000 + C.parks.length }), out = alongX ? 0 : PI / 2, go = alongX ? PI / 2 : 0;
-  const n = r.int(1, 2); for (let k = 0; k < n; k++) fly(L * (0.36 + k * 0.42) + r.range(-3, 3), W * 0.4, out + r.range(-0.16, 0.16)); if (first) fly(30, mid, go); if (last && !first) fly(L - 30, mid, go + PI); yield;
+  const n = r.int(1, 2); for (let k = 0; k < n; k++) fly(L * (0.36 + k * 0.42) + r.range(-3, 3), W * 0.4, out + r.range(-0.16, 0.16)); yield;
   if (last) { const a = L - 20, b = W * 0.36; GB.c(0x5a5a60, 1, 1).f(); F(a - 8, b - 8, a + 8, b + 8, CURB + 0.04); GB.c(0xf0b23c, 1, 11); for (const [p, q, u, v] of [[-7, -7, 7, -6.5], [-7, 6.5, 7, 7], [-7, -7, -6.5, 7], [6.5, -7, 7, 7]]) F(a + p, b + q, a + u, b + v, CURB + 0.06); GB.c(C_LINE, 1, 11); F(a - 3, b - 3.6, a - 2, b + 3.6, CURB + 0.06); F(a + 2, b - 3.6, a + 3, b + 3.6, CURB + 0.06); F(a - 2, b - 0.5, a + 2, b + 0.5, CURB + 0.06); C.parks.push({ x: X(a, b), z: Z(a, b), th: alongX ? PI / 2 : 0, y: CURB, id: 'chopper', c: r(), key: C.key * 1000 + C.parks.length }); }
-  if (!first && !last && r.chance(0.8)) ramp(C, X(L * 0.5, mid + 8.6), Z(L * 0.5, mid + 8.6), alongX ? r.pick([1, 3]) : r.pick([0, 2]), 7, 12, 3.2, 0xff8a4a, CURB + 0.02);
   for (let k = 0; k < 7; k++) { const x = X(r.range(6, L - 6), 0) , b = r.range(28, 34), a = r.range(6, L - 6); if (freeSpot(C, X(a, b), Z(a, b), 2)) C.put(r.pick(['barrel', 'crate', 'cone', 'cone', 'crate']), X(a, b), Z(a, b), r() * 3, { y: CURB, t: tintFor('barrel', r) }); }
 };
 FILL[T.WATER] = function* (C, r, R) {
@@ -2496,7 +2510,7 @@ FILL[T.BASE] = function* (C, r, R) {
   WB.c(0xffe9b0).f(1); for (let a = 7; a < L; a += 14) for (const s of [-1, 1]) { const x = X(a, mid + s * (hw + 0.7)), z = Z(a, mid + s * (hw + 0.7)); WB.cbox(x, y, z, 0.28, 0.2, 0.28); } WB.f(); for (let a = 14; a < L; a += 28) C.lamp(X(a, mid), Z(a, mid), 11, 0xffe0a0, 0.4); yield;
 
   const wall = (p0, q0, p1, q1) => { const n = max(1, round(max(abs(p1 - p0), abs(q1 - q0)) / 4.2)), al = abs(p1 - p0) > abs(q1 - q0); for (let k = 0; k < n; k++) { const u = k / n, w = (k + 1) / n, A = lerp(p0, p1, u), B = lerp(p0, p1, w), D = lerp(q0, q1, u), E = lerp(q0, q1, w); WB.c(k % 2 ? 0xbdb8a8 : 0xb3ae9e, 1, L_.concrete).f(); box(A, D, al ? B : p1 + 0.4, al ? q1 + 0.4 : E, y, y + 3); WB.c(OL); box(al ? A : A - 0.05, al ? D - 0.05 : D, al ? A + 0.5 : p1 + 0.45, al ? q1 + 0.45 : D + 0.5, y, y + 3.25); WB.c(0x8b9096); for (const h of [3.35, 3.65]) box(A, D, al ? B : p1 + 0.06, al ? q1 + 0.06 : E, y + h, y + h + 0.06); } const q = rc(p0, q0, al ? p1 : p1 + 0.4, al ? q1 + 0.4 : q1); C.solid(q[0], q[1], q[2], q[3], y + 3.1, -1); };
-  const w0 = first ? 0.6 : 0, w1 = last ? L - 0.6 : L, gate = !first && !last, g0 = L / 2 - 6.5, g1 = L / 2 + 6.5, k0 = P.sea; if (gate) { wall(w0, 0.5, g0, 0.5); wall(g1, 0.5, w1, 0.5); } else wall(w0, 0.5, w1, 0.5);
+  const w0 = first ? 0.6 : 0, w1 = last ? L - 0.6 : L, gate = !first && !last, g0 = L / 2 - 6.5, g1 = L / 2 + 6.5, k0 = P.sea; if (gate) { wall(w0, 0.5, g0, 0.5); wall(g1, 0.5, w1, 0.5); { const q = rc(g0, 0.6, g1, 0.8); C.solid(q[0], q[1], q[2], q[3], y + 1.3); } Club.bar(C, 'base', X(L / 2, 0.7), Z(L / 2, 0.7), alongX ? PI / 2 : 0, 6.5); } else wall(w0, 0.5, w1, 0.5);
   if (first && R.road[(k0 + 2) % 4]) { wall(w0, W - 1, L * 0.5 - 6, W - 1); wall(L * 0.5 + 6, W - 1, w1, W - 1); for (const a of [-4.4, -1.5, 1.5, 4.4]) put('barrier', L * 0.5 + a, W - 0.8, thV); } else wall(w0, W - 1, w1, W - 1);
   for (const [on, a] of [[first, 0.6], [last, L - 1]]) if (on) { wall(a, 0.5, a, mid - hw - 2); for (let v = mid - hw - 0.4; v < W - 1.5; v += 3) put('panel', a + 0.2, v + 1.4, thA, { t: 0xd9e0b8 }); }
   const tower = (a, v, ph) => { const x = X(a, v), z = Z(a, v); WB.c(0x7a6a4a, 1, L_.plank).f(); for (const s of [-1, 1]) for (const t of [-1, 1]) WB.cbox(x + s * 1.35, y, z + t * 1.35, 0.26, 7.2, 0.26); for (const h of [2.2, 4.6]) { WB.cbox(x, y + h, z - 1.35, 2.7, 0.18, 0.12); WB.cbox(x, y + h, z + 1.35, 2.7, 0.18, 0.12); WB.cbox(x - 1.35, y + h, z, 0.12, 0.18, 2.7); WB.cbox(x + 1.35, y + h, z, 0.12, 0.18, 2.7); } WB.cbox(x, y + 7.2, z, 3.8, 0.24, 3.8, false, true); WB.c(OL); rim(x - 1.9, z - 1.9, x + 1.9, z + 1.9, y + 7.44, 1.05, 0.14); WB.c(0x7a6a4a, 1, L_.plank); for (const s of [-1, 1]) for (const t of [-1, 1]) WB.cbox(x + s * 1.7, y + 8.4, z + t * 1.7, 0.16, 1.5, 0.16); WB.c(DK, 1, L_.metal); WB.taper(x, y + 9.9, z, 4.4, 4.4, 0.6, 0.6, 1.2); C.solid(x - 1.5, z - 1.5, x + 1.5, z + 1.5, y + 7.44); (C.search || (C.search = [])).push([x, y + 8.9, z, ph]); };
@@ -3405,7 +3419,7 @@ const SHAPES = (() => {
       B.c(P, 1, gl).f(0, 0, 1); stud(B, 4.4, 2.1, 0.8, () => 3.74, null); stud(B, -1.9, -2.6, 0.8, () => 3.74, null); B.taper(0, 3.6, -0.05, 2.2, 3.5, 1.9, 2.9, 0.34, 0, 0);
       for (const s of [-1, 1]) {
         part(B, s > 0 ? PART.sideL : PART.sideR); B.c(P, 1, gl).f(0, 0, 1); wing(B, [s * 0.7, 3.8, 1.55], [s * 7.2, 4.0, 0.75], [s * 7.2, 4.0, -0.75], [s * 0.7, 3.8, -1.45], 0.3); B.c(0xffc53d, 1, gl).f(); wing(B, [s * 7.2, 4.0, 0.75], [s * 8.1, 4.03, 0.6], [s * 8.1, 4.03, -0.7], [s * 7.2, 4.0, -0.75], 0.3); B.c(P, 1, gl).f(0, 0, 1); stud(B, 0.6, -0.7, 2.6, x => lerp(3.94, 4.14, (x * s + 2.9) / 6.1), null, s * 4.3);
-        for (const x of [2.9, 5.4]) { B.c(P, 0.9, gl).f(0, 0, 1); B.tube([s * x, 3.55, 2.1], [s * x, 3.6, -0.9], 0.46, 0.26, LOD ? 7 : 12); B.c(0xffc53d, 1, gl).f(); B.tube([s * x, 3.55, 2.1], [s * x, 3.55, 2.55], 0.3, 0.05, LOD ? 6 : 10); B.c(0x17181c, 1, 0).f(); for (let k = 0; k < 4; k++) { B.mtx = mat(s * x, 3.55, 2.28, 0, 0, k * PI / 2 + x); B.cbox(0, 0.12, 0, 0.17, 0.98, 0.05, false, true); B.mtx = null; } } part(B, 0);
+        for (const x of [2.9, 5.4]) { B.c(P, 0.9, gl).f(0, 0, 1); B.tube([s * x, 3.55, 2.1], [s * x, 3.6, -0.9], 0.46, 0.26, LOD ? 7 : 12); B.c(0xffc53d, 1, gl).f(); B.tube([s * x, 3.55, 2.1], [s * x, 3.55, 2.55], 0.3, 0.05, LOD ? 6 : 10); } part(B, 0);
         B.c(P, 1, gl).f(0, 0, 1); wing(B, [s * 0.05, 5.95, -5.9], [s * 2.7, 6.0, -6.3], [s * 2.7, 6.0, -7.1], [s * 0.05, 5.95, -7.2], 0.16); B.c(0xffc53d, 1, gl).f(); B.cbox(s * 2.76, 5.9, -6.7, 0.1, 0.2, 0.84, false, true);
         part(B, s > 0 ? PART.lampRL : PART.lampRR); B.c(s > 0 ? 0xe0281f : 0x2fbf5a, 1, gl).f(0, 0, 0, s > 0 ? 4 : 5); B.cbox(s * 8.12, 3.95, 0, 0.1, 0.14, 0.34, false, true); part(B, 0);
       }
@@ -3633,7 +3647,7 @@ const Fleet = {
       const i = M.n++, a = M.m.instanceMatrix.array, o = i * 16, th = v.rth, fl = v.flip || 0, cy = cos(th), sy = sin(th); let px0 = v.rx, py0 = v.ry + v.hv * 0.8 + (S.boat ? 0 : 0.0), pz0 = v.rz;
       if (fl) { const c = S.H * 0.4, sf = sin(fl), cf = cos(fl), h = abs(sf) * S.W * 0.48 + (cf > 0 ? cf * c : -cf * (S.H - c)); px0 += cy * c * sf; pz0 -= sy * c * sf; py0 += h - c * cf; }
       const x = v.rpitch + v.bp, z = v.rroll + v.br + fl, cx = cos(x), sx = sin(x), cz = cos(z), sz = sin(z);
-      a[o] = cy * cz + sy * sx * sz; a[o + 1] = cx * sz; a[o + 2] = -sy * cz + cy * sx * sz; a[o + 3] = 0; a[o + 4] = -cy * sz + sy * sx * cz; a[o + 5] = cx * cz; a[o + 6] = sy * sz + cy * sx * cz; a[o + 7] = 0; a[o + 8] = sy * cx; a[o + 9] = -sx; a[o + 10] = cy * cx; a[o + 11] = 0; a[o + 12] = px0; a[o + 13] = py0; a[o + 14] = pz0; a[o + 15] = 1; if (S.wing && v.sky) { const m = S.shape === 'jet' ? 1.6 : 1.8; a[o + 12] -= a[o + 4] * m; a[o + 13] += (1 - a[o + 5]) * m; a[o + 14] -= a[o + 6] * m; } if (v.squash) { const q = 1 - 0.68 * min(1, v.squash); a[o + 4] *= q; a[o + 5] *= q; a[o + 6] *= q; } if (S.shape === 'heli') Heli.see(v, a, o); else if (S.shape === 'prop') Props.see(v, a, o); else if (S.tracks) Arms.see(v, a, o); if (abs(v.rx - Cam.x) < 60 && abs(v.rz - Cam.z) < 60) Cabin.see(v, a, o);
+      a[o] = cy * cz + sy * sx * sz; a[o + 1] = cx * sz; a[o + 2] = -sy * cz + cy * sx * sz; a[o + 3] = 0; a[o + 4] = -cy * sz + sy * sx * cz; a[o + 5] = cx * cz; a[o + 6] = sy * sz + cy * sx * cz; a[o + 7] = 0; a[o + 8] = sy * cx; a[o + 9] = -sx; a[o + 10] = cy * cx; a[o + 11] = 0; a[o + 12] = px0; a[o + 13] = py0; a[o + 14] = pz0; a[o + 15] = 1; if (S.wing && v.sky) { const m = S.shape === 'jet' ? 1.6 : 1.8; a[o + 12] -= a[o + 4] * m; a[o + 13] += (1 - a[o + 5]) * m; a[o + 14] -= a[o + 6] * m; } if (v.squash) { const q = 1 - 0.68 * min(1, v.squash); a[o + 4] *= q; a[o + 5] *= q; a[o + 6] *= q; } if (S.shape === 'heli') Heli.see(v, a, o); else if (S.shape === 'prop' || S.shape === 'cargo') Props.see(v, a, o); else if (S.tracks) Arms.see(v, a, o); if (abs(v.rx - Cam.x) < 60 && abs(v.rz - Cam.z) < 60) Cabin.see(v, a, o);
       const c = M.m.instanceColor.array, p = v.paint; c[i * 3] = (p >> 16 & 255) / 255; c[i * 3 + 1] = (p >> 8 & 255) / 255; c[i * 3 + 2] = (p & 255) / 255;
       const l = M.lamp.array, on = v.driver || v.mode === 'player'; l[i * 4] = on ? max(0.12, night * 1.4) : 0.06; l[i * 4 + 1] = v.wreck ? -1 : v.braking || v.hand ? 1.5 : on ? 0.1 + night * 0.35 : 0.08; l[i * 4 + 2] = v.rev ? 1.1 : 0; l[i * 4 + 3] = v.siren ? 1.7 : 0;
       const D = M.at, dn = v.dents, q3 = [D.iD0.array, D.iD1.array, D.iD2.array]; for (let k = 0; k < 3; k++) for (let e = 0; e < 4; e++) q3[k][i * 4 + e] = dn ? dn[k * 4 + e] : 0; const q = D.iPart.array; q[i * 4] = (v.lost || 0) | ((S.heli && S.shape !== 'heli' || S.shape === 'jet' || S.shape === 'cargo') && v.sky && v.ry - v.gh > 2 || S.shape === 'prop' && v.spinK > 0 ? 1 << PART.extra : 0); q[i * 4 + 1] = v.hang || 0; q[i * 4 + 2] = v.hang ? 0.55 + min(0.5, v.speed * 0.02) + sin(U.uTime.value * 21 + v.id) * min(0.09, v.speed * 0.004) : 0; q[i * 4 + 3] = 0;
@@ -4789,7 +4803,7 @@ const Player = {
   unstick() { for (const v of Fleet.near) if (v.covers(this.x, this.z, 0.3)) { const [lx, lz] = this.local(v, this.x, this.z), p = this.world(v, (sign(lx) || 1) * (v.spec.W / 2 + 0.45), lz); this.x = p[0]; this.z = p[1]; } },
   take(v, quiet) {
     if (v.mate) { this.board(v); return; } if (v.mode === 'net' && !Net.adopt(v)) return; v.ep = ((v.ep | 0) + 1) & 63; v.driver = null; Wanted.swap(v); if (!v.mine) Crime.seen('theft', v.x, v.z, 5);
-    if (v.key) { plan.gone.add(v.key); if (!v.mine && Base.owns(v)) Base.took(v); } if (v.mode === 'lane' || v.mode === 'sleep') Traffic.hit(v, null, 0); v.mode = 'player'; v.moved = true; v.mine = true; v.siren = false; v.keep = false; this.car = v; this.mode = 'car'; if (v.spec.two) v.flip = v.flipV = 0; v.safe = v.safe || { x: v.x, z: v.z, th: v.th }; acc = 0; Input.car = v; v.cand.length = 0; if (isBoat(v)) { v.vyS = 0; v.low = 0; } else if (!v.sky) { v.gather(); v.y = v.floor(v.x, v.z, v.y + 0.4); } v.gh = v.sky ? v.gh : v.y; if (v.spec.fly || v.spec.arm) Air.hint(v); this.item.visible = false; if (!quiet) { Snd.ignite(v); FX.burst(v.x - sin(v.th) * (v.spec.L / 2), v.y + 0.35, v.z - cos(v.th) * (v.spec.L / 2), 6, { c: [0xb9b6b0, 0xd8d5cf], s: 0.25, s1: 0.8, g: 0, up: 0.8, v: 1, life: 0.7, floor: v.y }); v.hvv += 1.2; const own = v.deed, text = Mechanic.sit(v); Hud.tip(text, text.length > 30 ? 3.2 : 1.8); if (own !== v.deed) Hud.health(); } else Mechanic.sit(v); Act.cur = null; Hud.mode(); Cam.swap();
+    if (v.key) { plan.gone.add(v.key); if (!v.mine) { if (Base.owns(v)) Base.took(v); Hunt.took(v); } } if (v.mode === 'lane' || v.mode === 'sleep') Traffic.hit(v, null, 0); v.mode = 'player'; v.moved = true; v.mine = true; v.siren = false; v.keep = false; this.car = v; this.mode = 'car'; if (v.spec.two) v.flip = v.flipV = 0; v.safe = v.safe || { x: v.x, z: v.z, th: v.th }; acc = 0; Input.car = v; v.cand.length = 0; if (isBoat(v)) { v.vyS = 0; v.low = 0; } else if (!v.sky) { v.gather(); v.y = v.floor(v.x, v.z, v.y + 0.4); } v.gh = v.sky ? v.gh : v.y; if (v.spec.fly || v.spec.arm) Air.hint(v); this.item.visible = false; if (!quiet) { Snd.ignite(v); FX.burst(v.x - sin(v.th) * (v.spec.L / 2), v.y + 0.35, v.z - cos(v.th) * (v.spec.L / 2), 6, { c: [0xb9b6b0, 0xd8d5cf], s: 0.25, s1: 0.8, g: 0, up: 0.8, v: 1, life: 0.7, floor: v.y }); v.hvv += 1.2; const own = v.deed, text = Mechanic.sit(v); Hud.tip(text, text.length > 30 ? 3.2 : 1.8); if (own !== v.deed) Hud.health(); } else Mechanic.sit(v); Act.cur = null; Hud.mode(); Cam.swap();
   },
   board(v) { this.ride = v.mate; this.car = v; this.mode = 'car'; Input.car = v; this.item.visible = false; this.target = null; Hud.tip('Riding with ' + v.mate.name, 2.4); Act.cur = null; Hud.mode(); Cam.swap(); },
   rideStep() { const v = this.car, m = this.ride; if (!v || v.gone || v.mate !== m || !m.here) { Net.dropOff(m); return; } this.x = v.x; this.y = v.y; this.z = v.z; this.th = v.th; this.vx = v.vx; this.vz = v.vz; },
@@ -5954,12 +5968,12 @@ const Heli = {
   v: null, wait: 2, fuel: 0, lock: 0, spot: [0, 0], shown: [],
   init() {
     const G = new GeoBuilder(900); G.c(0x3b3e46, 1, 2).f(); G.cyl(0, -0.06, 0, 0.2, 0.16, 0.2, 9); for (let k = 0; k < 4; k++) { G.mtx = mat(0, 0, 0, 0, k * PI / 2, 0); G.c(0x2b2d34, 1, 0); G.cbox(0, 0.02, 2.2, 0.26, 0.035, 4.0, false, true); G.c(0xf2c230); G.cbox(0, 0.02, 4.28, 0.26, 0.036, 0.24, false, true); } G.mtx = null;
-    const m = this.blades = new THREE.InstancedMesh(G.build(), MAT.body, 12), d = this.disc = new THREE.InstancedMesh(new THREE.CircleGeometry(4.4, 28).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: 0x1b1e24, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide }), 12); m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(36).fill(1), 3); d.renderOrder = 15; m.castShadow = true; m.customDepthMaterial = DEPTH.solid; for (const x of [m, d]) { x.instanceMatrix.setUsage(THREE.DynamicDrawUsage); x.count = 0; x.visible = false; x.frustumCulled = false; x.matrixAutoUpdate = false; rides.add(x); }
+    const m = this.blades = new THREE.InstancedMesh(G.build(), MAT.body, 32), d = this.disc = new THREE.InstancedMesh(new THREE.CircleGeometry(4.4, 28).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: 0x1b1e24, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide }), 32); m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(96).fill(1), 3); d.renderOrder = 15; m.castShadow = true; m.customDepthMaterial = DEPTH.solid; for (const x of [m, d]) { x.instanceMatrix.setUsage(THREE.DynamicDrawUsage); x.count = 0; x.visible = false; x.frustumCulled = false; x.matrixAutoUpdate = false; rides.add(x); }
   },
   reset() { if (this.v && !this.v.gone) Fleet.remove(this.v); this.v = null; this.wait = 3; this.lock = 0; },
   see(v, a, o) { (v.mx || (v.mx = new THREE.Matrix4())).fromArray(a, o); this.shown.push(v); },
   draw() {
-    const L = this.shown; let n = 0; for (const v of L) { if (n > 5) break; const w = v.mode === 'heli' || v.mode === 'net' ? 1 : v.rpm || 0; v.turn = ((v.turn || 0) + w * 0.61 + 0.002) % TAU; for (const t of [0, 1]) { _m1.copy(v.mx).multiply(t ? mat(0.24, 2.08, -6.2, v.turn * 2.3, 0, 0) : mat(0, 3.04, -0.45, 0, v.turn, 0)); if (t) _m1.multiply(mat(0, 0, 0, 0, 0, PI / 2)).multiply(_m2.makeScale(0.2, 1, 0.2)); this.blades.setMatrixAt(n * 2 + t, _m1); this.disc.setMatrixAt(n * 2 + t, w > 0.5 ? _m1 : _m2.makeScale(0, 0, 0)); } n++; }
+    const L = this.shown; let n = 0; L.sort((a, b) => (b === Player.car) - (a === Player.car)); for (const v of L) { if (n > 15) break; const w = v.mode === 'heli' || v.mode === 'net' ? 1 : max(v.rpm || 0, v.mode === 'player' && !v.wreck && !v.sunk ? 0.55 : 0); v.turn = ((v.turn || 0) + w * 0.61 + 0.002) % TAU; for (const t of [0, 1]) { _m1.copy(v.mx).multiply(t ? mat(0.24, 2.08, -6.2, v.turn * 2.3, 0, 0) : mat(0, 3.04, -0.45, 0, v.turn, 0)); if (t) _m1.multiply(mat(0, 0, 0, 0, 0, PI / 2)).multiply(_m2.makeScale(0.2, 1, 0.2)); this.blades.setMatrixAt(n * 2 + t, _m1); this.disc.setMatrixAt(n * 2 + t, w > 0.5 ? _m1 : _m2.makeScale(0, 0, 0)); } n++; }
     for (const m of [this.blades, this.disc]) { m.count = n * 2; m.visible = n > 0; if (n) m.instanceMatrix.needsUpdate = true; } L.length = 0;
   },
   ceil(x, z, y) { let h = 1e9; for (const C of chunksNear(x, z)) for (const r of C.roofs) if (x > r[0] && x < r[2] && z > r[1] && z < r[3] && r[4] > y + 0.8 && r[4] < h) h = r[4]; return h; },
@@ -6333,7 +6347,7 @@ const Air = {
     v.fxT = min(v.fxT, 0.1);
   },
   hint(v) {
-    const S = v.spec, k = S.wing ? S.floats ? 'floats' : S.arm ? 'jet' : 'plane' : S.fly ? S.heli ? 'heli' : 'hover' : S.arm; if (!k) return; const K = (S.wing ? 'fly2_' : 'use_') + k, n = store.get(K, 0); if (n > 2) return; store.set(K, n + 1); const t = Input.touchMode, L = S.wing ? [(t ? 'Hold Gas' : 'Hold W') + (S.floats ? ' and swim straight ahead' : ' on a long straight street') + '. It takes off by itself', t ? 'Up and Down turn the nose. Let go, and it flies level again' : 'Space and Shift turn the nose. Let go, and it flies level again'] : k === 'hover' ? [t ? 'Press Fly, and the wheels leave the ground' : 'Press R, and the wheels leave the ground', t ? 'Up to climb, Down to land. Roofs are fine too' : 'Space to climb, Shift to land. Roofs are fine too'] : k === 'heli' ? [t ? 'Hold Up to climb. Gas flies forward' : 'Hold Space to climb. W flies forward', t ? 'Down lands, on the street or on a roof' : 'Shift lands, on the street or on a roof'] : [t ? 'Press Fire. The gun aims by itself' : 'Press Space to fire. The gun aims by itself', 'Small cars? Just drive over them'];
+    const S = v.spec, k = S.wing ? S.floats ? 'floats' : S.arm ? 'jet' : 'plane' : S.fly ? S.heli ? 'heli' : 'hover' : S.arm; if (!k) return; const K = (S.wing ? 'fly3_' : 'use_') + k, n = store.get(K, 0); if (n > 2) return; store.set(K, n + 1); const t = Input.touchMode, L = S.wing ? [(t ? 'Hold Gas' : 'Hold W') + (S.floats ? ' and swim straight ahead' : ' and get fast') + (t ? '. Then hold Fly to pull up' : '. Then hold Space to pull up'), t ? 'It flies where the nose points. Up lifts it, Down drops it' : 'It flies where the nose points. Space lifts it, Shift drops it'] : k === 'hover' ? [t ? 'Press Fly, and the wheels leave the ground' : 'Press R, and the wheels leave the ground', t ? 'Up to climb, Down to land. Roofs are fine too' : 'Space to climb, Shift to land. Roofs are fine too'] : k === 'heli' ? [t ? 'Hold Up to climb. Gas flies forward' : 'Hold Space to climb. W flies forward', t ? 'Down lands, on the street or on a roof' : 'Shift lands, on the street or on a roof'] : [t ? 'Press Fire. The gun aims by itself' : 'Press Space to fire. The gun aims by itself', 'Small cars? Just drive over them'];
     Game.hints.unshift({ t: 1.4, text: L[0], on: 'car', s: 3.6 }, { t: 3.4, text: L[1], on: 'car', s: 4 }); if (S.wing) Game.hints.splice(2, 0, { t: 7, text: t ? 'Fast enough? Keep holding Up, and it flies a looping' : 'Fast enough? Keep holding Space, and it flies a looping', on: 'car', s: 4 }, { t: 9, text: t ? 'Landing: let go of Gas, then hold Down. With Gas it is a dive' : 'Landing: let go of W, then hold Shift. With W it is a dive', on: 'car', s: 5 });
   },
   over(x, z, y) { return y - Player.floor(x, z, y, 0.6); },
@@ -6416,7 +6430,7 @@ const Arms = {
       else if (K === 'bolt') { FX.add(r.x, r.y, r.z, 0, 0, 0, 0.1, 0.55, 0.3, 0, 0x9dffb0, 1, -9); FX.add(r.x, r.y, r.z, r_(), r_(), r_(), 0.3, 0.22, 0.05, 0, 0x3dff7a, 1, -9); Glow.add(r.x, r.y, r.z, 2.2, 0.15, 0.75, 0.3); Lights.add(r.x, r.z, 9, 0.2, 1, 0.4); }
       else { const l = hypot(r.vx, r.vy, r.vz) || 1, th = atan2(r.vx, r.vz), ti = -Math.asin(clamp(r.vy / l, -1, 1)), C = Crowd; C.root(r.x, r.y, r.z, th, ti, 1); const b = (x, y, z, a, e, c, col) => C.part(C.R, C.T, 0, 0, 0, 0, 0, x, y, z, a, e, c, col);
         if (K === 'bomb') { b(0, 0, 0, 0.44, 0.44, 1.0, 0x4c5a31); b(0, 0, 0.56, 0.3, 0.3, 0.2, 0xffc53d); b(0, 0, -0.6, 0.72, 0.07, 0.3, 0x3a4326); b(0, 0, -0.6, 0.07, 0.72, 0.3, 0x3a4326); } else { b(0, 0, 0, 0.22, 0.22, K === 'shell' ? 0.6 : 1.1, K === 'shell' ? 0xe8b44a : 0xf4f1ea); b(0, 0, K === 'shell' ? 0.36 : 0.6, 0.15, 0.15, 0.2, K === 'shell' ? 0xc98a2e : 0xe0382e); if (K === 'rocket') { b(0, 0, -0.5, 0.6, 0.05, 0.24, 0x8b9096); b(0, 0, -0.5, 0.05, 0.6, 0.24, 0x8b9096); FX.add(r.x - r.vx / l * 0.8, r.y - r.vy / l * 0.8, r.z - r.vz / l * 0.8, -r.vx * 0.1, 0, -r.vz * 0.1, 0.07, 0.4, 0.1, 0, 0xffc46b, 1, -9); } r.sm = (r.sm || 0) + dt * (K === 'rocket' ? 60 : 34); while (r.sm > 1) { r.sm--; const u = Math.random() * dt; FX.add(r.x - r.vx * u, r.y - r.vy * u, r.z - r.vz * u, r_(), r_() + 0.4, r_(), 0.55 + Math.random() * 0.4, 0.16, 0.6, 0, 0xe6e2da, 0, -9); } } Lights.add(r.x, r.z, 9, 0.9, 0.6, 0.3); }
-      if (!bang) continue; rockets.splice(i, 1); if (r.fake) continue; const S = SHOTS[K], y = max(0.6, r.y); if (K === 'bolt') this.zap(r); else { blast(r.x, y, r.z, S.R, S.k, r.foe || r.from && r.from.mode !== 'player' ? r.from || null : null); if (K === 'party') this.confetti(r); }
+      if (!bang) continue; rockets.splice(i, 1); if (r.fake) continue; const S = SHOTS[K], y = max(0.6, r.y); if (K === 'bolt') this.zap(r); else { blast(r.x, y, r.z, S.R, S.k, r.foe || r.from && r.from.mode !== 'player' ? r.from || null : null); if (r.ace) Wreck.shot(r, S.R + 2); if (K === 'party') this.confetti(r); }
     }
   },
   confetti(r) { for (let k = 0; k < 40; k++) { const a = Math.random() * TAU, e = Math.random() * 1.4, v = 10 + Math.random() * 8; FX.add(r.x, r.y + 0.5, r.z, sin(a) * cos(e) * v, sin(e) * v + 2, cos(a) * cos(e) * v, 0.8 + Math.random() * 0.5, 0.22, 0.12, 9, [0xff5f3d, 0xffd34e, 0x49e6dc, 0xff8fd0, 0xb6f25a][k % 5], 1, 0); } },
@@ -6474,16 +6488,16 @@ Object.assign(LINES, {
 });
 const Army = {
   jetT: 5, ufoT: 1, scareT: 0, shake: 0, side: 0, told: 0,
-  reset() { this.jetT = 5; this.ufoT = 1; this.shake = this.side = 0; for (const v of Fleet.list.slice()) if (v.mode === 'army' || v.mode === 'alien') Fleet.remove(v); Player.towed = null; },
+  reset() { Hunt.reset(); this.jetT = 5; this.ufoT = 1; this.shake = this.side = 0; for (const v of Fleet.list.slice()) if (v.mode === 'army' || v.mode === 'alien') Fleet.remove(v); Player.towed = null; },
   me() { const P = Player, c = P.mode === 'car' ? P.car : null, o = this.o || (this.o = {}); o.x = P.px(); o.z = P.pz(); o.y = Inside.on ? 0 : c ? c.y : P.y; o.vx = c ? c.vx : P.vx || 0; o.vz = c ? c.vz : P.vz || 0; o.vy = c && c.sky ? c.vy : 0; o.sky = !!c && !!c.sky && c.y - c.gh > 5; o.car = c; o.hid = Inside.on || Use.hid || Heli.roofed(o.x, o.z, o.y); return o; },
   sees() { const o = this.me(); if (o.hid) return false; for (const v of Fleet.list) if ((v.mode === 'army' || v.mode === 'alien') && v.hp > 0 && hypot(v.x - o.x, v.z - o.z, v.y - o.y) < 95) return true; return false; },
   count(m) { let n = 0; for (const v of Fleet.list) if (v.mode === m) n++; return n; },
 
   step(dt) {
     const S = Wanted.stars, o = this.me(), on = S > 5 && !Inside.on && !Player.ko; this.guns(dt, o);
-    if (S > 4 && S < 7 && Police.seenT < 1.5 && !Inside.on && !Player.ko) Wanted.add(dt * (S === 5 ? 2.4 : 2.0) / (S === 5 ? 0.3 : 0.25));
-    if (S === 6 && on) { this.jetT -= dt; if (this.jetT <= 0 && !this.count('army')) { this.jetT = 12 + Math.random() * 5; if (Police.seenT < 4) this.raid(o); } } else if (S < 6) this.jetT = 4;
-    if (S === 7 && on) { this.ufoT -= dt; if (this.ufoT <= 0 && this.count('alien') < 2) { this.ufoT = this.count('alien') ? 22 : 9; this.visit(o); } } else if (S < 7) this.ufoT = 1.5;
+    if (!Hunt.on && S > 4 && S < 7 && Police.seenT < 1.5 && !Inside.on && !Player.ko) Wanted.add(dt * (S === 5 ? 2.4 : 2.0) / (S === 5 ? 0.3 : 0.25));
+    if (S === 6 && on && !Hunt.on) { this.jetT -= dt; if (this.jetT <= 0 && !this.count('army')) { this.jetT = 12 + Math.random() * 5; if (Police.seenT < 4) this.raid(o); } } else if (S < 6) this.jetT = 4;
+    if (S === 7 && on && !Hunt.on) { this.ufoT -= dt; if (this.ufoT <= 0 && this.count('alien') < 2) { this.ufoT = this.count('alien') ? 22 : 9; this.visit(o); } } else if (S < 7) this.ufoT = 1.5;
     const c = o.car; if (c && c.tow && !Player.ride) { const s = abs(inp.steer) > 0.45 ? sign(inp.steer) : 0; if (s && s !== this.side) { this.side = s; if (++this.shake > 5) this.free(c); } } else { this.shake = 0; this.side = 0; } Snd.sky2(this.near(o));
   },
   near(o) { let j = null, u = null; for (const v of Fleet.list) if (v !== Player.car && !v.wreck && (v.mode === 'army' || v.mode === 'alien' || v.mode === 'net' && v.sky)) { const d = hypot(v.x - o.x, v.z - o.z, v.y - o.y); if (v.spec.shape === 'jet') { if (!j || d < j[0]) j = [d, v]; } else if (v.spec.shape === 'saucer' && (!u || d < u[0])) u = [d, v]; } return [j, u]; },
@@ -6501,15 +6515,15 @@ const Army = {
 
   raid(o) {
     const a = (hypot(o.vx, o.vz) > 6 ? atan2(o.vx, o.vz) : Math.random() * TAU) + (Math.random() < 0.65 ? 0 : PI) + (Math.random() - 0.5) * 0.5, s = sin(a), c = cos(a), sp = max(62, o.vx * s + o.vz * c + 36), R = 235, v = Fleet.add('goose', o.x - s * R, o.z - c * R, a); v.mode = 'army'; v.driver = soldierLook(newLook()); v.hp = 170; v.y = o.sky ? clamp(o.y + 4, 22, 110) : 36; v.sky = v.air = true; v.gh = 0; v.vx = s * sp; v.vz = c * sp; v.speed = v.vf = sp; v.gas = 1; v.still(); v.job = { hunt: o.sky, n: o.sky ? 3 : 6, t: 0, a, life: o.sky ? 17 : 14 };
-    Hud.tip(o.sky ? 'A jet is behind you. Turn hard when it shoots' : 'A jet is coming. Get out of its line', 2.6); Snd.alarm();
+    if (!Hunt.on) Hud.tip(o.sky ? 'A jet is behind you. Turn hard when it shoots' : 'A jet is coming. Get out of its line', 2.6); Snd.alarm(); return v;
   },
   jet(v, dt) {
     if (v.hp <= 0) { this.down(v, dt); return; } const J = v.job || (v.job = { n: 0, t: 0, life: 4, a: v.th }), o = this.me(), s0 = sin(v.th), c0 = cos(v.th), dx = o.x - v.x, dz = o.z - v.z, D = hypot(dx, dz); J.life -= dt; J.t -= dt; const fast = hypot(o.vx, o.vz); let want = J.a, ty = 36, sp = max(62, o.vx * s0 + o.vz * c0 + 36);
-    if (J.hunt && J.n > 0 && J.life > 0 && !o.hid) { want = atan2(dx, dz); ty = clamp(o.y + 1.5, 16, 125); sp = D > 70 ? max(66, fast + 34) : max(34, fast + (D - 30) * 0.7); const e = abs(angDiff(v.th, want)); if (J.t <= 0 && D < 120 && D > 18 && e < 0.3 && clearLine(v.x, v.y + 1.4, v.z, o.x, o.y + 1, o.z)) { J.t = 2.6; J.n--; J.a = v.th; const p = v.spot((J.n % 2 ? 1 : -1) * 2.4, 1.2, 1.4), q = max(66, fast + 34), l = hypot(dx, o.y - v.y, dz); Snd.play('launch', 0.9, 0.9, p[0], p[2], 0, 0.4, 40); Arms.push('rocket', p[0], p[1], p[2], dx / l * q, (o.y - v.y) / l * q, dz / l * q, { from: v, foe: 1, goal: Player, bend: 0.95, t: 3.4 }); Hud.pop('Rocket!', 'Turn hard', false); Snd.alarm(); } }
+    if (J.hunt && J.n > 0 && J.life > 0 && !o.hid) { want = atan2(dx, dz); ty = clamp(o.y + 1.5, 16, 125); sp = J.ace ? D > 90 ? max(60, fast + 26) : max(38, fast + (D - 45) * 0.5) : D > 70 ? max(66, fast + 34) : max(34, fast + (D - 30) * 0.7); const e = abs(angDiff(v.th, want)); if (J.t <= 0 && D < 120 && D > 18 && e < 0.3 && clearLine(v.x, v.y + 1.4, v.z, o.x, o.y + 1, o.z)) { J.t = J.ace ? 3.2 : 2.6; J.n--; J.a = v.th; const p = v.spot((J.n % 2 ? 1 : -1) * 2.4, 1.2, 1.4), q = max(66, fast + 34), l = hypot(dx, o.y - v.y, dz); Snd.play('launch', 0.9, 0.9, p[0], p[2], 0, 0.4, 40); Arms.push('rocket', p[0], p[1], p[2], dx / l * q, (o.y - v.y) / l * q, dz / l * q, { from: v, foe: 1, goal: Player, bend: J.ace ? 0.9 : 0.95, t: 3.4, ace: J.ace }); Hud.pop('Rocket!', 'Turn hard', false); Snd.alarm(); } }
     else if (J.n > 0 && !J.hunt) {
       const h = v.y - max(0, o.y), T = sqrt(2 * max(4, h) / 22), kx = 0.5, ax = o.x + o.vx * T * 0.75 - v.x, az = o.z + o.vz * T * 0.75 - v.z, along = ax * s0 + az * c0, gap = along - v.speed * kx * T; if (J.fix === undefined && along > 70) { const e = atan2(ax, az); want = J.a = v.th + clamp(angDiff(v.th, e), -0.6, 0.6); } if (gap < 46 && J.t <= 0) { J.fix = 1; J.t = 0.27; J.n--; const x = v.x + s0 * v.speed * kx * T, z = v.z + c0 * v.speed * kx * T, w = (Math.random() - 0.5) * 3, X = x + c0 * w, Z = z - s0 * w; Arms.warn(X, max(0, groundAt(X, Z).h), Z, 7, T); Arms.push('bomb', v.x, v.y + 0.6, v.z, (X - v.x) / T, 0, (Z - v.z) / T, { from: v, foe: 1, g: 22, t: T + 0.5 }); Snd.play('whoosh', 0.8, 0.45, v.x, v.z, 0, 0.2, 40); }
     } else { ty = 70; if (D > 235 || J.life < -9) { Fleet.remove(v); return; } }
-    v.topT = (v.topT || 0) - dt; if (v.topT <= 0) { v.topT = 0.15; v.roof = max(Heli.top(v.x, v.z, 9), Heli.top(v.x + v.vx * 0.8, v.z + v.vz * 0.8, 9)); } ty = max(ty, v.roof + 7); this.steer(v, want, sp, ty, dt, 1.25, 0.016);
+    v.topT = (v.topT || 0) - dt; if (v.topT <= 0) { v.topT = 0.15; v.roof = max(Heli.top(v.x, v.z, 9), Heli.top(v.x + v.vx * 0.8, v.z + v.vz * 0.8, 9)); } ty = max(ty, v.roof + 7); this.steer(v, want, sp, ty, dt, J.ace ? J.slow : 1.25, 0.016);
   },
   steer(v, want, sp, ty, dt, rate, bank) { const w = clamp(angDiff(v.th, want) * 2.2, -rate, rate); v.w = damp(v.w, w, 3.5, dt); v.th += v.w * dt; v.speed = v.vf = damp(v.speed, sp, 1.2, dt); v.vx = sin(v.th) * v.speed; v.vz = cos(v.th) * v.speed; v.vy = damp(v.vy, clamp((ty - v.y) * 1.3, -22, 26), 3, dt); v.x += v.vx * dt; v.z += v.vz * dt; v.y += v.vy * dt; v.pitch = damp(v.pitch, -atan2(v.vy, max(20, v.speed)) * 0.85, 4, dt); v.roll = damp(v.roll, clamp(-v.w * v.speed * bank, -1.05, 1.05), 4, dt); v.air = v.sky = true; v.gas = 1; v.gh = max(0, groundAt(v.x, v.z).h); v.still(); v.gy = v.gh; if (v.hp < v.spec.hp * 0.25) this.smoke(v, 1); },
   smoke(v, n) { for (let k = 0; k < n; k++) FX.add(v.x + (Math.random() - 0.5) * 2, v.y + 1.4, v.z + (Math.random() - 0.5) * 2, 0, 0.6, 0, 1.3, 0.5, 1.9, 0, 0x4a4a50, 0, -9); },
@@ -6568,7 +6582,7 @@ const Base = {
     this.t -= dt; if (this.t <= 0) { this.t = 0.45; if (M.length < (S > 2 ? 4 : 8) && People.list.length < 60) { const q = this.spot(px, pz, S ? 34 : 26, 120); if (q) this.soldier(...q); } }
     if (this.loud > 0) { this.loud -= dt; const n = floor(this.loud / 1.4); if (n !== this.loudN) { this.loudN = n; if (this.near(px, pz, 60)) Snd.howl(clamp((B.x0 + B.x1) / 2, px - 40, px + 40), clamp((B.z0 + B.z1) / 2, pz - 40, pz + 40)); } }
     if (inn && !this.friend()) {
-      let w = null, wd = 58; for (const p of M) if (!p.cop && p.state === 'walk') { const d = hypot(p.x - px, p.z - pz); if (d < wd && sight(p.x, p.z, px, pz, 1.6)) { wd = d; w = p; } } this.seen += dt * (w ? 1 : 0.25);
+      let w = null, wd = 58; for (const p of M) if (!p.cop && p.state === 'walk') { const d = hypot(p.x - px, p.z - pz); if (d < wd && sight(p.x, p.z, px, pz, 1.6)) { wd = d; w = p; } } this.seen += dt * (w ? 1.7 : 0.5);
       if (this.seen > 0.3 && !this.told) { this.told = 1; if (S < 3) { Hud.tip('No visitors here. Leave, or they come after you', 3); Snd.no(); } if (w) w.talk(pickLine('guard'), 2.4); }
       if (S < 3) { for (const p of M) if (!p.cop && p.state === 'walk' && hypot(p.x - px, p.z - pz) < 34) { p.wait = 0.4; p.pose = 'aim'; People.face(p, px, pz, dt); } if (this.seen > 3.4) this.alarm(); }
       else { this.wake += dt; for (const p of M) if (!p.cop && p.state === 'walk' && this.wake > 0.5) this.hunt(p); if (S > 3 && this.wake > 7) this.crew(px, pz); }
@@ -6577,11 +6591,84 @@ const Base = {
   crew(px, pz) { this.wake = -9; if (Police.cars().filter(v => v.spec.tracks && !v.wreck).length > 1) return; const v = Fleet.near.find(v => v.spec.tracks && v.mode === 'sleep' && v.key && !v.mine && !v.wreck && hypot(v.x - px, v.z - pz) > 16); if (!v || v.mode === 'net') return; plan.gone.add(v.key); Traffic.hit(v, null, 0); Police.man(v); Snd.ignite(v); Hud.tip('A tank starts up', 2); }
 };
 
+// ── The flying club: a gate, a membership that costs money every day, and planes you can really buy ──
+const Club = {
+  on: 0, day: -1, seen: 0, told: 0, bars: [], JOIN: 1500, DAY: 300, LIST: ['pigeon', 'chopper', 'pelican', 'hornet', 'goose'],
+  load() { this.on = store.get('club', 0) ? 1 : 0; },
+  set(n) { this.on = n; store.set('club', n); },
+  sells(id) { return !!plan.air && !!CARS[id].wing && !CARS[id].floats; },
+  owns(v) { const A = plan.air, k = floor(v.key / 1000); return !!A && A.cells.some(([i, j]) => i * 100 + j === k); },
+  gate() {
+    const P = plan, A = P.air; if (!A) return null; if (P.gate_) return P.gate_; const L = A.cells, is = (i, j) => L.some(c => c[0] === i && c[1] === j), ax = L[0][1] === L[1][1], mids = L.filter(([i, j]) => ax ? is(i - 1, j) && is(i + 1, j) : is(i, j - 1) && is(i, j + 1)), S = ax ? [0, 2] : [3, 1]; let b = null;
+    for (const k of S) for (const [i, j] of mids) { const q = P.rect[i][j].road[k]; if (!b && q && !q.br) b = [i, j, k]; } if (!b) b = [...mids[0], S[0]]; const F = frame(P.rect[b[0]][b[1]], b[2]), a = F.L / 2 + 13, box = [1e9, 1e9, -1e9, -1e9]; for (const [i, j] of L) { const R = P.rect[i][j]; box[0] = min(box[0], R.x0); box[1] = min(box[1], R.z0); box[2] = max(box[2], R.x1); box[3] = max(box[3], R.z1); }
+    const mid = ax ? box[1] + (P.rect[b[0]][b[1]].z1 - P.rect[b[0]][b[1]].z0) * 0.68 : box[0] + (P.rect[b[0]][b[1]].x1 - P.rect[b[0]][b[1]].x0) * 0.68;
+    return P.gate_ = { i: b[0], j: b[1], k: b[2], box, desk: { k: 'club', x: F.X(a, -1.3), z: F.Z(a, -1.3), px: F.X(a, 2.9), pz: F.Z(a, 2.9), out: F.out, th: F.out - PI / 2, ok: true }, strip: ax ? { x: box[0] + 24, z: mid, th: PI / 2 } : { x: mid, z: box[1] + 24, th: 0 } };
+  },
+  inside(x, z, m = 1.5) { const G = this.gate(); return !!G && x > G.box[0] + m && x < G.box[2] - m && z > G.box[1] + m && z < G.box[3] - m; },
+  bar(C, kind, x, z, al, w) { this.bars = this.bars.filter(b => b.key !== C.key && chunks.has(b.key)); this.bars.push({ key: C.key, kind, x, z, al, w, k: 0, solid: C.solids[C.solids.length - 1] }); },
+  step(dt) {
+    const P = Player, t = Sky.t; if (this.on && this.day >= 0 && this.day - t > 0.5) { if (P.money < this.DAY) { this.set(0); Hud.tip('No money for the flying club. Your membership is over', 3.6); Snd.no(); } else { P.earn(-this.DAY); Hud.tip('Flying club: ' + cash$(this.DAY) + ' for a new day', 2.6); } } this.day = t;
+    if (Inside.on) return; const x = P.px(), z = P.pz(), c = P.mode === 'car' && !P.ride ? P.car : null, y = c ? c.y : P.y;
+    for (const b of this.bars) { const d = hypot(b.x - x, b.z - z), want = d < 17 && (b.kind === 'air' ? this.on || this.inside(x, z) : Base.friend() || Wanted.stars > 2) ? 1 : 0; if (want !== b.want) { b.want = want; if (d < 40) Snd.shutter(b.x, b.z); } b.k = approach(b.k, want, dt / 0.7); b.solid.top = b.k > 0.5 ? -5 : CURB + 1.3; if (!want && d < 11 && b.kind === 'air' && !(this.tipT > U.uTime.value) && !Shop.on) { this.tipT = U.uTime.value + 9; Hud.tip('Members only. The flying club is right beside the gate', 3); } }
+    const own = c && c.deed === 'b' && c.spec.wing; if (this.inside(x, z) && !this.on && !own && !P.ko && !Wanted.stars && !(c && c.sky) && y < 12) { this.seen += dt; if (this.seen > 0.6 && !this.told) { this.told = 1; Hud.tip('You are not a member. Airport security is watching you', 3); Snd.no(); } if (this.seen > 6) { this.seen = 0; this.told = 0; Wanted.raise(2); Hud.tip('Airport security called the police', 2.6); } } else if (this.seen > 0) { this.seen = max(0, this.seen - dt); if (!this.seen) this.told = 0; }
+  },
+  draw() {
+    if (Inside.on) return; for (const b of this.bars) { if (hypot(b.x - Cam.x, b.z - Cam.z) > 130) continue; Crowd.root(b.x, CURB + 1.1, b.z, b.al - PI / 2, 0, 1); for (const s of [-1, 1]) { const n = 5, w = (b.w - 0.1) / n; for (let q = 0; q < n; q++) Crowd.part(Crowd.R, Crowd.T, s * b.w, 0, 0, 0, -s * b.k * 1.35, -s * (q + 0.5) * w, 0, 0, w, 0.2, 0.14, q % 2 ? 0xfffaf0 : b.kind === 'air' ? 0xe0382e : 0x55632f); } }
+  },
+  open() {
+    const no = Inside.on ? 'Go outside first' : Wanted.stars ? 'Lose the police first' : Player.ride ? 'Get out of this car first' : ''; if (Player.ko || Game.busy || state !== 'play') return; if (no) { Snd.no(); Hud.tip(no, 2.2); return; } Shop.panel('club'); Snd.click(); this.show(); if (!Dealer.busy) Dealer.shoot();
+  },
+  show() {
+    const M = Player.money, rows = [['', this.on ? 'You are a member' : 'Membership', this.on ? `The gate opens for you. It costs ${cash$(this.DAY)} every day in the city.` : `The gate opens for you, and you may use the runway. After that ${cash$(this.DAY)} every day in the city. Stop any time.`, this.on ? 'Stop' : 'Join', this.on ? '' : cash$(this.JOIN), () => { if (this.on) { this.set(0); Snd.click(); } else { if (Player.money < this.JOIN) { Snd.no(); Hud.tip('Not enough money. Do a job first', 2); return; } Player.earn(-this.JOIN); this.set(1); this.day = Sky.t; Snd.jackpot(); Player.save(); } this.show(); }, false, !this.on && M < this.JOIN]];
+    for (const id of this.LIST) { const S = CARS[id], q = CAR_LIST.find(c => c[0] === id), own = Dealer.own.has(id), poor = !own && M < q[1]; rows.push([`<img class="car" alt="" data-car="${id}" src="${Dealer.pics[id] || PIXEL}">`, S.name, `${round(S.top * (S.kmh || 4.6))} km/h. ${q[2]}`, own ? 'Fly it' : 'Buy', own ? 'Yours' : cash$(q[1]), () => { if (!this.on) { Snd.no(); Hud.tip('Members only. Join the club first', 2.4); return; } if (poor) { Snd.no(); Hud.tip(cash$(q[1] - Player.money) + ' to go', 2.2); return; } Dealer.at = this.gate().strip; Dealer.pick(id, q[1]); }, false, poor || !this.on]); }
+    Hud.sheet('Flying Club', rows, 'Close');
+  }
+};
+
+// ── The air force hunts stolen aircraft ──
+const Hunt = {
+  on: false, v: null, t: 0, hide: 0, need: 9, N: 2, kills: 0, next: 0, aces: [], cold: 0, off: 0, last: 0,
+  reset() { this.end(); this.cold = 0; Buyer.drop(); },
+  took(v) { const S = v.spec, b = Base.owns(v); if (!S.fly || S.floats || S.boat || S.shape === 'saucer' || !(b ? Wanted.stars : Club.owns(v))) return; v.hot = 1; this.cold = b ? 3.4 : 2.4; if (!b) Wanted.raise(2); Hud.pop('Stolen!', 'The engine needs a moment', false, 2.2); },
+  warm(dt) { this.cold -= dt; inp.gas = inp.up = 0; },
+  start(v) { Object.assign(this, { on: true, v, t: 0, hide: 0, kills: 0, next: 5, off: 0, last: 0, aces: [], N: v.spec.arm ? 2 : 1 }); this.need = this.N > 1 ? 12 : 11; this.met = false; Hud.tip('This plane is stolen. The air force is coming for it', 3.2); Snd.alarm(); },
+  leave() { for (const a of this.aces) if (!a.gone && a.job) { a.job.ace = 0; a.job.hunt = false; a.job.n = 0; a.job.life = 0; } this.aces = []; },
+  end() { if (!this.on) return; this.on = false; this.leave(); this.v = null; if (!Jobs.cur) Hud.job(null); },
+  sees(a, o) { const dx = o.x - a.x, dz = o.z - a.z, D = hypot(dx, dz); return D < (o.y < 20 ? 75 : 150) && abs(angDiff(a.th, atan2(dx, dz))) < 0.95 && clearLine(a.x, a.y + 1, a.z, o.x, o.y + 1, o.z); },
+  step(dt) {
+    Buyer.step(); const P = Player, c = P.mode === 'car' && !P.ride ? P.car : null; if (!this.on) { if (c && c.hot === 1 && c.sky && !c.wreck && !c.torn && !c.smashed && c.hp > 0 && !P.ko) this.start(c); return; }
+    const v = this.v; if (c !== v || v.gone || v.wreck || v.smashed || v.torn || v.hp <= 0 || P.ko) { this.off += dt; if (v.gone || v.wreck || v.smashed || v.torn || v.hp <= 0 || P.ko || this.off > 2) { this.end(); return; } } else this.off = 0;
+    this.t += dt; const o = Army.me(), A = this.aces; for (let k = A.length - 1; k >= 0; k--) if (A[k].gone || A[k].hp <= 0) { if (A[k].hp <= 0) { this.kills++; this.next = 7; } A.splice(k, 1); }
+    if (this.kills >= this.N) { this.win('You shot them down'); return; }
+    this.next -= dt; if (A.length + this.kills < this.N && this.next <= 0 && !o.hid) { this.next = 3; const a = Army.raid(o); Object.assign(a.job, { hunt: true, ace: 1, slow: v.spec.mass > 5 ? 0.6 : 0.95, n: 99, life: 1e9, t: 2.6 }); A.push(a); if (!this.last) { this.last = 1; Hud.pop('Land that plane!', 'Or they shoot you down', true, 2.4); Hud.tip('Turn hard, and fly low behind houses until they lose you', 4.5); } }
+    if (this.last) { const see = !o.hid && A.some(a => this.sees(a, o)); this.see = see; if (see) this.met = true; if (this.met || this.t > 25) this.hide = clamp(this.hide + (see ? -dt * 0.45 : dt), 0, this.need); if (this.hide >= this.need) { this.win('They lost you'); return; } }
+    if (!Jobs.cur) Hud.job({ k: 'buyer', text: !this.last ? 'The air force is on its way' : this.see ? 'They see you' : 'They are losing you', sub: !this.last ? 'Get ready' : this.see ? 'Turn hard, fly low' : 'Stay out of sight', clock: null, bar: this.last ? this.hide / this.need : null, hotbar: this.see }); Hud.jobOn && (Hud.jobOn = null);
+  },
+  win(text) { const v = this.v; this.end(); v.hot = 2; Wanted.clear(true); Hud.pop('Shaken off!', text, true, 2.4); Snd.jackpot(); Fame.did('lost', 6, { n: 5 }); Buyer.make(v); }
+};
+// ── What to do with a stolen plane ──
+const Buyer = {
+  s: null, v: null,
+  spot() {
+    const P = plan, L = [], x = Player.px(), z = Player.pz(), add = (X, Z, th, w, n, t) => { const d = hypot(X - x, Z - z), B = P.base; L.push([(d < 320 ? 320 - d : d > 800 ? d - 800 : 0) + (w < 9 ? 400 : 0) - min(n, 5) * 40 + (t === T.DOWN || t === T.STRIP ? 200 : 0) + (B && hypot(X - B.x, Z - B.z) < 230 ? 300 : 0) + Math.random() * 90, { k: 'buyer', x: X, z: Z, px: X, pz: Z, out: th, th, ok: true, big: 11 }]); };
+    const run = (n, m, at, put) => { for (let i = 0; i <= n; i++) { let k0 = -1; for (let j = 0; j <= m; j++) { const q = j < m && at(i, j); if (q && !q.br && (q.kind === 'avenue' || q.kind === 'street')) { if (k0 < 0) k0 = j; } else { if (k0 >= 0 && j - k0 > 1) put(i, floor((k0 + j) / 2), j - k0); k0 = -1; } } } };
+    run(P.NX, P.NZ, (i, j) => P.v[i][j], (i, j, n) => add(P.xs[i], (P.zs[j] + P.zs[j + 1]) / 2, 0, P.wx[i], n, P.cell[min(i, P.NX - 1)][j])); run(P.NZ, P.NX, (j, i) => P.h[j][i], (j, i, n) => add((P.xs[i] + P.xs[i + 1]) / 2, P.zs[j], PI / 2, P.wz[j], n, P.cell[i][min(j, P.NZ - 1)])); L.sort((a, b) => a[0] - b[0]); return L.length ? L[0][1] : null;
+  },
+  drop() { const i = Jobs.list.indexOf(this.s); if (i >= 0) Jobs.list.splice(i, 1); if (this.s && Route.goal && Route.goal[0] === this.s.x) Route.clear(); this.s = this.v = null; },
+  make(v) { this.drop(); const s = this.spot(); if (!s) return; this.s = s; this.v = v; Jobs.list.push(s); if (!Jobs.cur) Route.set(s.x, s.z, 'The Night Mechanic', JOBS.buyer.col); Game.hints.unshift({ t: 2.6, text: 'The plane is yours to sell. Land on the wide street that is marked on your map', s: 5 }); },
+  step() { const v = this.v; if (v && (v.gone || v.wreck || v.smashed || v.torn || v.sunk)) this.drop(); },
+  open() {
+    const v = this.v, P = Player; if (!v || P.car !== v || P.ko || Game.busy) { Snd.no(); return; } const id = v.spec.id, p = listPrice(id), sell = round(p * 0.25 / 100) * 100, cost = round(p * 0.35 / 100) * 100, own = Dealer.own.has(id), pic = `<img class="car" alt="" data-car="${id}" src="${Dealer.pics[id] || PIXEL}">`; Shop.panel('club'); Snd.click(); if (!Dealer.busy) Dealer.shoot();
+    const rows = [[pic, 'Sell it', 'He pays cash, and tomorrow it has another colour.', 'Sell', '+' + cash$(sell), () => { Shop.close(); this.drop(); v.hot = 0; P.exit(true); Fleet.remove(v); if (P.last === v) P.last = null; P.earn(sell); Hud.pop('+' + cash$(sell), v.spec.name + ' sold', true, 2.2); Snd.jackpot(); Fame.did('haul', 6, { cash: cash$(sell) }); P.save(); }]];
+    if (!own) rows.push(['', 'New papers', 'The plane is yours for good. Next time it waits for you at the airport.', 'Make it mine', cash$(cost), () => { if (P.money < cost) { Snd.no(); Hud.tip(cash$(cost - P.money) + ' to go', 2.2); return; } Shop.close(); P.earn(-cost); this.drop(); v.hot = 0; v.deed = 'b'; Dealer.own.add(id); store.set('cars', [...Dealer.own]); if (Dream.id === id) Dream.next(); Hud.pop(v.spec.name, 'It is yours now', true, 2.2); Snd.jackpot(); Hud.health(); P.save(); }, false, P.money < cost]); Hud.sheet('The Night Mechanic', rows, 'Not now');
+  }
+};
+
 const GP = 13;
 Car.prototype.runUp = function (inp, dt) {
   const S = this.spec, W = S.wing, v = this.vf; this.winged = false; this.landT = max(0, (this.landT || 0) - dt); if (this.wreck || this.sunk || this.tow || this.squash || abs(this.flip || 0) > 0.3) return;
   const mine = this.mode === 'player' && !inp.park, fell = this.air && this.airT > 0.16 && this.y - this.gh > 0.7;
-  if (mine && v >= W.off && !inp.down && inp.gas > 0.5 && (inp.up || v >= W.off * 1.22 && this.landT <= 0) || fell && v > W.min) { this.lift(fell && !inp.up ? 1 : inp.up ? 6 : 17); this.up0 = U.uTime.value; this.still_ = false; }
+  if (mine && v >= W.off && !inp.down && inp.gas > 0.5 && inp.up || fell && v > W.min) { this.lift(fell && !inp.up ? 1 : 6); this.up0 = U.uTime.value; this.still_ = false; }
   else if (mine && inp.up && v < W.off && !this.air) { if (!this.told) { this.told = true; this.ev.push(['slow']); } } else this.told = false;
 };
 Car.prototype.wingStep = function (inp, dt) {
@@ -6603,20 +6690,26 @@ Car.prototype.wingStep = function (inp, dt) {
   }
   const lift = smooth(W.min * 0.74, W.min * 1.22, V), hold = smooth(W.min * 0.5, W.min * 1.25, V), k = V / W.min, back = abs(g) > PI / 2, cg = cos(g), bottom = -asin(min(1, (1.1 + 1.05 * h) / max(V, 6)));
   if (this.torn || up < 0 && on && inp.gas > 0.5 && (this.dive || g < -0.5 && h > 11)) this.dive = true; else this.dive = false;
+  const real = on && !wait && !this.torn && this.mode === 'player', idle_ = inp.gas < 0.5; if (real) this.hop = 0;
   let q;
   if (this.wreck) q = clamp(angDiff(g, -1.1) * 2, -1.5, 1.5);
   else if (up > 0) {
     let cap = 9; if (!back && g < 1.15) { if (k < 2) cap = k < 1.15 ? lerp(-0.05, 0.28, sat((k - 0.95) * 5)) : lerp(0.28, 0.95, sat((k - 1.15) / 0.75)); if (this.y > S.roof - 10) cap = min(cap, 1.1 * sat((S.roof + 10 - this.y) / 20)); } if (!back && g > 1 && abs(this.steer) > 0.55) cap = min(cap, 1.5); q = g > cap ? max(-0.9, (cap - g) * 3) : min(W.pull, (cap - g) * 5);
+  } else if (real && !back) {
+    // no helping hand: the nose stays where you put it. Too slow, and it drops. Only a flat approach without gas is rounded off above the ground
+    const sink = max(0, 1.25 - k) * 1.5, soft = idle_ && g > -0.6; let want, lo = 0.7, hi = 0.7;
+    if (up < 0) { want = min(g, idle_ ? -0.42 : -1.45); lo = W.pull; hi = 0; } else { want = abs(g) < 0.17 ? h < 1.7 ? (1.7 - h) * 0.06 : 0 : g; if (idle_) { want = min(g, -asin(clamp((2.2 + 5 * x * x) / GP, 0, 0.42))); lo = 0.4; } want -= sink; }
+    if (this.y > S.roof) want = min(want, -0.06); if (soft && want < bottom) { want = bottom; hi = 1.6; } q = clamp((want - g) * 4, -lo, hi);
   } else if (back) q = W.pull;
   else {
     const want = up < 0 ? -1.36 : this.hop ? 0.27 : wait ? clamp((46 - this.y) * 0.03, -0.2, 0.3) : this.y > S.roof ? -0.12 : h < 1.7 && gas > 0.35 ? (1.7 - h) * 0.06 : -asin(clamp((1 - gas) * (2.2 + 5 * x * x) / GP * lerp(1, 0.6, sat(k - 1.4)), 0, 0.42)) - max(0, 1.3 - k) * 0.9, d = (this.dive ? want : max(want, min(bottom, 0))) - g;
     q = up < 0 ? clamp(d * 5, -W.pull, W.pull) : clamp(d * 2.4, -0.9, 1.1);
   }
-  if (g < 0 && !this.wreck && !this.dive && on && (back || g < bottom)) q = max(q, min(3.4, V * (1 - cg) / max(h - 1.5, 1) * 1.12));
+  if (g < 0 && !this.wreck && !this.dive && on && (back || g < bottom) && (!real || up > 0 || idle_ && g > -0.6)) q = max(q, min(3.4, V * (1 - cg) / max(h - 1.5, 1) * 1.12));
   this.q = damp(this.q, q * hold + (1 - lift) * clamp(angDiff(g, -1.2) * 1.7, -1.6, 1.6), 9, dt); g += this.q * dt; if (g > PI) { g -= TAU; p.pitch += TAU; } else if (g < -PI) { g += TAU; p.pitch -= TAU; }
 
   let acc = S.acc * gas * (1 - x * abs(x)) * sat((S.roof + 62 - this.y) / 40) - (1 - gas) * (2.2 + 5 * x * x) - GP * sin(g); if (inp.brake) acc -= 9; if (x > 1) acc -= (V - top) * 0.9; V = max(1.5, V + acc * dt);
-  this.sag = damp(this.sag, (1 - lift) * 9, 1.6, dt); if (this.wreck) this.vy -= 24 * dt; else this.vy = V * sin(g) - this.sag;
+  this.sag = damp(this.sag, (1 - lift) * 9, 1.6, dt); if (this.wreck) this.vy -= 24 * dt; else this.vy = V * sin(g) - this.sag - (real && up <= 0 && h > 4 ? (1 - cos(this.bank)) * V * 0.1 : 0);
   if (on && lift < 0.45 && !this.still_ && h > 3) { this.still_ = true; this.ev.push(['stall']); } else if (lift > 0.85) this.still_ = false;
   this.y = min(this.y + this.vy * dt, SKY_TOP - 4); { const c = Heli.ceil(this.x, this.z, this.y) - S.H - 0.25; if (this.y > c && c > rest) { this.y = max(c, this.y - 14 * dt); this.vy = min(this.vy, 0); this.hop = 0; if (!back) g = min(g, 0); } }
   if (this.y <= rest) {
@@ -6638,7 +6731,7 @@ Car.prototype.wingStep = function (inp, dt) {
   if (steep > 0.4) { this.twist += (this.w + this.spin) * dt; if (abs(this.twist) > TAU * 0.96) { this.twist = 0; this.ev.push(['trick', 'spin', this.deep]); } } else if (!steep) this.twist = 0;
 
   const s = this.sky ? 1 : 0, rT = (clamp(-this.w * 0.04 - this.w * V * (S.arm ? 0.0165 : 0.0225), -1.15, 1.15) * max(0, cos(g)) * (1 - steep) + (1 - lift) * sin(U.uTime.value * 7 + this.id) * 0.1) * s; this.bank += (this.torn && s ? -this.torn * 4.4 : clamp(angDiff(this.bank, rT) * (s ? 5 : 9), -4.6, 4.6)) * dt; if (this.bank > PI) { this.bank -= TAU; p.roll -= TAU; } else if (this.bank < -PI) { this.bank += TAU; p.roll += TAU; }
-  this.aoa = damp(this.aoa, s * (0.1 * sat(2 - k) * max(0, cos(g)) + this.q * 0.05), 4, dt); if (!s) { this.pitch = damp(this.pitch, 0, 9, dt); } else this.pitch = -(g + this.aoa); this.roll = this.bank;
+  this.aoa = damp(this.aoa, s * (0.05 * sat(2 - k) * max(0, cos(g)) + this.q * 0.05), 4, dt); if (!s) { this.pitch = damp(this.pitch, 0, 9, dt); } else this.pitch = -(g + this.aoa); this.roll = this.bank;
   this.brv += (-this.br * 70 - this.brv * 10) * dt; this.br += this.brv * dt; this.bpv += (-this.bp * 70 - this.bpv * 10) * dt; this.bp += this.bpv * dt; this.hvv += (sin(U.uTime.value * 1.9 + this.id) * 0.05 * s - this.hv) * 60 * dt - this.hvv * 9 * dt; this.hv = clamp(this.hv + this.hvv * dt, -0.3, 0.3); this.fw = damp(this.fw, this.steer * 0.5, 12, dt);
 };
 Car.prototype.wings = function () {
@@ -6660,11 +6753,11 @@ const Props = {
   shown: [],
   init() {
     const G = new GeoBuilder(900); Body.blades(G, 0, 0); const D = new GeoBuilder(400); { const N = 26; for (const f of [1, -1]) for (let k = 0; k < N; k++) { const a = k / N * TAU, b = (k + 1) / N * TAU, p = (t, r) => [sin(t) * r, cos(t) * r, 0]; for (const [r0, r1, c] of [[0.14, 0.95, 0x30333a], [0.95, 1.12, 0xffd34e]]) { D.c(c).f(); if (f > 0) D.quad(...p(b, r0), ...p(b, r1), ...p(a, r1), ...p(a, r0)); else D.quad(...p(a, r0), ...p(a, r1), ...p(b, r1), ...p(b, r0)); } } }
-    const m = this.blades = new THREE.InstancedMesh(G.build(), MAT.body, 10), d = this.disc = new THREE.InstancedMesh(D.build(), new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.3, depthWrite: false }), 10); m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(30).fill(1), 3); d.renderOrder = 15; for (const x of [m, d]) { x.instanceMatrix.setUsage(THREE.DynamicDrawUsage); x.count = 0; x.visible = false; x.frustumCulled = false; x.matrixAutoUpdate = false; rides.add(x); }
+    const m = this.blades = new THREE.InstancedMesh(G.build(), MAT.body, 48), d = this.disc = new THREE.InstancedMesh(D.build(), new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.3, depthWrite: false }), 48); m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(144).fill(1), 3); d.renderOrder = 15; for (const x of [m, d]) { x.instanceMatrix.setUsage(THREE.DynamicDrawUsage); x.count = 0; x.visible = false; x.frustumCulled = false; x.matrixAutoUpdate = false; rides.add(x); }
   },
-  see(v, a, o) { const on = (v.driver || v.mode === 'player' || v.mode === 'net' && v.sky) && !v.wreck && !v.sunk && !v.posing; v.spinK = approach(v.spinK || 0, on ? v.sky ? 1 : 0.5 + 0.5 * (v.gas || 0) : 0, on ? 0.02 : 0.007); if (v.spinK > 0) { (v.mx || (v.mx = new THREE.Matrix4())).fromArray(a, o); this.shown.push(v); } },
+  see(v, a, o) { const on = (v.driver || v.mode === 'player' || v.mode === 'net' && v.sky) && !v.wreck && !v.sunk && !v.posing; v.spinK = approach(v.spinK || 0, on ? v.sky ? 1 : 0.5 + 0.5 * (v.gas || 0) : 0, on ? 0.02 : 0.007); if (v.spinK > 0 || v.spec.shape === 'cargo') { (v.mx || (v.mx = new THREE.Matrix4())).fromArray(a, o); this.shown.push(v); } },
   draw() {
-    const L = this.shown; let n = 0; for (const v of L) { if (n > 9) break; v.turn = ((v.turn || 0) + v.spinK * 0.93) % TAU; _m1.copy(v.mx).multiply(mat(0, 1.42, 3.0, 0, 0, v.turn)); this.blades.setMatrixAt(n, _m1); this.disc.setMatrixAt(n, v.spinK > 0.4 ? _m1 : _m2.makeScale(0, 0, 0)); n++; }
+    const L = this.shown; let n = 0; L.sort((a, b) => (b === Player.car) - (a === Player.car)); for (const v of L) { const big = v.spec.shape === 'cargo'; v.turn = ((v.turn || 0) + v.spinK * 0.93) % TAU; for (const x of big ? [-5.4, -2.9, 2.9, 5.4] : [0]) { if (n > 47) break; if (big && (v.lost | 0) >> (x > 0 ? PART.sideL : PART.sideR) & 1) continue; _m1.copy(v.mx).multiply(big ? mat(x, 3.55, 2.42, 0, 0, v.turn + x) : mat(0, 1.42, 3.0, 0, 0, v.turn)); this.blades.setMatrixAt(n, _m1); this.disc.setMatrixAt(n, v.spinK > 0.4 ? _m1 : _m2.makeScale(0, 0, 0)); n++; } }
     for (const m of [this.blades, this.disc]) { m.count = n; m.visible = n > 0; if (n) m.instanceMatrix.needsUpdate = true; } L.length = 0;
   }
 };
@@ -6673,7 +6766,7 @@ const Props = {
 // A machine that flies into a wall or the ground breaks up: fireball, pieces that fly on and burn, a hole in the wall or in the street.
 const Scars = {
   list: [],
-  put(C, B) { const m = new THREE.Mesh(B.build(), MAT.prop); m.frustumCulled = false; m.receiveShadow = true; city.add(m); C.objs.push(m); this.list.push([C, m]); if (this.list.length > 12) { const [D, o] = this.list.shift(), k = D.objs.indexOf(o); if (k >= 0) { D.objs.splice(k, 1); city.remove(o); o.geometry.dispose(); } } },
+  put(C, B) { const g = B.build(); if (!g) return; const m = new THREE.Mesh(g, MAT.prop); m.frustumCulled = false; m.receiveShadow = true; city.add(m); C.objs.push(m); this.list.push([C, m]); if (this.list.length > 12) { const [D, o] = this.list.shift(), k = D.objs.indexOf(o); if (k >= 0) { D.objs.splice(k, 1); city.remove(o); o.geometry.dispose(); } } },
   solid(x, y, z) { for (const C of chunksNear(x, z)) for (const q of C.solids) if (x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1 && y > q.base && y < q.top + 1.5) return [C, q]; return null; },
   // a hole in the bricks: black inside, broken bricks around it, soot above it
   wall(x, y, z, nx, nz, R) {
@@ -6696,6 +6789,11 @@ const Scars = {
 };
 const Wreck = {
   hot: [], later: [],
+  // a rocket of the air force: three of them, and a wing is gone
+  shot(r, R) {
+    const v = Player.mode === 'car' && !Player.ride ? Player.car : null; if (!v || !v.sky || v.torn || v.wreck || hypot(v.x - r.x, v.y + 1 - r.y, v.z - r.z) > R) return; v.hp -= v.spec.hp * 0.3; Hud.health(); Cam.hit(0.6); if (v.hp > 0) { Hud.pop('Hit!', v.hp < v.spec.hp * 0.4 ? 'One more, and you go down' : 'Turn harder', false); return; } v.hp = 1;
+    if (!v.spec.wing) { v.hurt(99); return; } v.fire = 0; const s = Math.random() < 0.5 ? 1 : -1; v.torn = s; v.lost = (v.lost | 0) | 1 << (s > 0 ? PART.sideL : PART.sideR) | 1 << (s > 0 ? PART.lampRL : PART.lampRR); v.ev.push(['torn', s, v.x, v.z, 0, 0]);
+  },
   own(v) { return v.mode === 'player' || v.mode === 'loose'; },
   // into a wall with the nose. Slow is a bump, fast is the end.
   wall(v, nx, nz, px, pz) {
@@ -6965,7 +7063,7 @@ const CAR_LIST = [
   ['thunderpeach', 1500, 'Loud, orange, and wrong about corners.'], ['stinker', 1600, 'People make room for it.'], ['sundae', 1700, 'No roof. The sun is included.'], ['ouch', 1900, 'Traffic gets out of the way. Mostly.'], ['mover', 2000, 'Your whole flat fits in. Twice.'], ['blanket', 3800, 'Has a water cannon. Puts out fires and parties.'],
   ['kiwi', 2400, 'Green, light and very quick.'], ['bus', 2600, 'Bring forty friends.'], ['story', 2900, 'It goes on, and on, and on.'], ['patrol', 3400, 'Do not ask where we got it.'], ['overkill', 4200, 'Parks on top of other cars.'],
   ['piggy', 4600, 'A bank on wheels. Empty, sorry.'], ['zesty', 5500, 'The fast one. Corners are optional.'], ['maxi', 6200, 'Same question, same answer.'], ['argue', 8000, 'Wins every argument.'], ['sarge', 9500, 'Salutes when you shut the door.'],
-  ['toast', 16000, 'Two slices, 700 horses. Jumps when it is done.'], ['hammer', 24000, 'Soft seats, hard bonnet, golden teeth.'], ['pigeon', 20000, 'A small plane. It needs a long street to take off.'], ['socks', 22000, 'A plane that starts on the water. It is delivered to the beach.'], ['chopper', 28000, 'It flies. Traffic lights are for others.'], ['shark', 38000, 'It smells traffic from two miles away.'], ['hug', 45000, 'A real tank. It hugs everything it meets.'], ['cloud', 60000, 'Drives like a car. Then it takes off.'], ['comet', 80000, 'The fastest thing on wheels. Brings its own stars.'], ['goose', 95000, 'A fighter jet. Honks faster than sound.'], ['visitor', 250000, 'Used. One careful owner, nine arms.']
+  ['toast', 16000, 'Two slices, 700 horses. Jumps when it is done.'], ['hammer', 24000, 'Soft seats, hard bonnet, golden teeth.'], ['pigeon', 20000, 'A small plane. It needs a long street to take off.'], ['socks', 22000, 'A plane that starts on the water. It is delivered to the beach.'], ['chopper', 28000, 'It flies. Traffic lights are for others.'], ['shark', 38000, 'It smells traffic from two miles away.'], ['hug', 45000, 'A real tank. It hugs everything it meets.'], ['cloud', 60000, 'Drives like a car. Then it takes off.'], ['comet', 80000, 'The fastest thing on wheels. Brings its own stars.'], ['pelican', 65000, 'Carries everything. Turns like a house.'], ['hornet', 75000, 'A helicopter with rockets and a bad mood.'], ['goose', 95000, 'A fighter jet. Honks faster than sound.'], ['visitor', 250000, 'Used. One careful owner, nine arms.']
 ];
 const LADDER = ['kiwi', 'zesty', 'toast', 'pigeon', 'hammer', 'chopper', 'shark', 'hug', 'cloud', 'comet', 'goose', 'visitor'];
 const Dream = {
@@ -6975,7 +7073,7 @@ const Dream = {
   show(n) {
     const e = $('dream'), id = this.id, M = Player.money; e.hidden = !id || state === 'title' || state === 'load'; if (e.hidden) return; const price = listPrice(id), full = M >= price, key = id + M + (Dealer.pics[id] ? 1 : 0); if (key === this.key) return; this.key = key;
     e.classList.toggle('full', full); const s = e.lastElementChild; s.children[0].textContent = CARS[id].name; s.children[1].firstElementChild.style.transform = `scaleX(${clamp(M / price, 0.02, 1).toFixed(3)})`; s.children[2].textContent = full ? 'Buy it now!' : cash$(price - M) + ' to go'; e.firstElementChild.src = Dealer.pics[id] || PIXEL;
-    if (n > 0 && !full) { e.classList.remove('hop'); void e.offsetWidth; e.classList.add('hop'); } if (full && n > 0 && !this.was) { Game.hints.unshift({ t: 1.2, text: `You can buy the ${CARS[id].name} now. Any car shop has it`, s: 4.5 }); Snd.jackpot(); } this.was = full;
+    if (n > 0 && !full) { e.classList.remove('hop'); void e.offsetWidth; e.classList.add('hop'); } if (full && n > 0 && !this.was) { Game.hints.unshift({ t: 1.2, text: `You can buy the ${CARS[id].name} now. ` + (Club.sells(id) ? 'The airport sells it' : 'Any car shop has it'), s: 4.5 }); Snd.jackpot(); } this.was = full;
     if (!Dealer.pics[id] && !this.busy) { this.busy = true; setTimeout(() => { this.busy = false; if (Dealer.pics[id] || !CARS[id]) return; try { Dealer.pics[id] = Dealer.picture(id); } catch (x) { Dealer.pics[id] = PIXEL; } this.show(); }, 900); }
   }
 };
@@ -6986,7 +7084,7 @@ const Dealer = {
     if (Player.ko || Game.busy || state !== 'play') return; const no = Inside.on ? 'Go outside first' : Wanted.stars ? 'Lose the police first' : Player.ride ? 'Get out of this car first' : ''; if (no) { Snd.no(); Hud.tip(no, 2.2); return; } this.at = at || null; Shop.panel('cars'); Snd.click(); Hud.tipT = min(Hud.tipT, 0.01); this.show(); if (!this.busy) this.shoot();
   },
   show() {
-    const P = Player, row = ([id, price, text], top) => { const S = CARS[id], own = this.own.has(id), poor = !own && P.money < price, mine = poor && Dream.id === id; return [`<img class="car" alt="" data-car="${id}" src="${this.pics[id] || PIXEL}">`, (top ? 'Your dream: ' : '') + S.name, top && poor ? `${cash$(price - P.money)} to go. ${text}` : `${round(S.top * (S.kmh || 4.6))} km/h. ${text}`, own ? 'Drive it' : mine ? 'Saving' : poor ? 'Save up' : 'Buy', own ? 'Yours' : cash$(price), () => this.pick(id, price), false, poor]; }, d = CAR_LIST.find(q => q[0] === Dream.id);
+    const P = Player, row = ([id, price, text], top) => { const S = CARS[id], own = this.own.has(id), poor = !own && P.money < price, mine = poor && Dream.id === id; if (Club.sells(id)) return [`<img class="car" alt="" data-car="${id}" src="${this.pics[id] || PIXEL}">`, (top ? 'Your dream: ' : '') + S.name, own ? 'It waits for you at the airport.' : 'Planes are sold at the airport.', 'Show me', own ? 'Yours' : cash$(price), () => { const d = Club.gate().desk; Shop.close(); Route.set(d.x, d.z, 'Flying Club'); Snd.chime(2); }, false, false]; return [`<img class="car" alt="" data-car="${id}" src="${this.pics[id] || PIXEL}">`, (top ? 'Your dream: ' : '') + S.name, top && poor ? `${cash$(price - P.money)} to go. ${text}` : `${round(S.top * (S.kmh || 4.6))} km/h. ${text}`, own ? 'Drive it' : mine ? 'Saving' : poor ? 'Save up' : 'Buy', own ? 'Yours' : cash$(price), () => this.pick(id, price), false, poor]; }, d = CAR_LIST.find(q => q[0] === Dream.id);
     Hud.sheet('Car Shop', [...(d && !this.own.has(d[0]) ? [row(d, true)] : []), ...CAR_LIST.map(q => row(q))], 'Close');
   },
   pick(id, price) { const P = Player; if (!this.own.has(id)) { if (P.money < price) { const now = Dream.id === id; if (now) Snd.no(); else { Dream.set(id); Snd.chime(3); this.show(); } Hud.tip(now ? cash$(price - P.money) + ' to go. Do a job, or visit a bank' : `You are saving for the ${CARS[id].name} now`, 2.8); return; } P.earn(-price); this.own.add(id); store.set('cars', [...this.own]); if (Dream.id === id) Dream.next(); P.save(); this.fresh = true; } Snd.cash(); this.bring(id); },
@@ -6997,7 +7095,7 @@ const Dealer = {
     });
   },
   gone(id) { this.own.delete(id); store.set('cars', [...this.own]); },
-  shoot() { const id = CAR_LIST.map(q => q[0]).find(k => !this.pics[k]); this.busy = !!id && Shop.on && Shop.kind === 'cars'; if (!this.busy) return; setTimeout(() => { try { this.pics[id] = this.picture(id); for (const e of document.querySelectorAll('[data-car="' + id + '"]')) e.src = this.pics[id]; } catch (e) { this.pics[id] = PIXEL; } this.shoot(); }, 24); },
+  shoot() { const id = [...(Shop.kind === 'club' ? Club.LIST : []), ...CAR_LIST.map(q => q[0])].find(k => !this.pics[k]); this.busy = !!id && Shop.on && (Shop.kind === 'cars' || Shop.kind === 'club'); if (!this.busy) return; setTimeout(() => { try { this.pics[id] = this.picture(id); for (const e of document.querySelectorAll('[data-car="' + id + '"]')) e.src = this.pics[id]; } catch (e) { this.pics[id] = PIXEL; } this.shoot(); }, 24); },
   picture(id) {
     const S = CARS[id], W = 288, H = 192, rt = new THREE.WebGLRenderTarget(W, H), sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(20, W / H, 0.1, 90), buf = new Uint8Array(W * H * 4), list = Fleet.list, v = new Car(S, S.paints[0]), X = 9000, keep = [U.uShOn, U.uNight, U.uFogR, U.uSunDir, U.uSunCol, U.uSkyCol, U.uGndCol, U.uDetail].map(u => u.value && u.value.clone ? u.value.clone() : u.value);
     v.reset(X, 0, 0); v.y = v.p.y = 0; v.gy = -9; v.still(); v.gy = -9; v.mode = 'player'; v.posing = true; Fleet.list = [v]; Fleet.draw(X, 0, 40); Fleet.list = list; const M = Fleet.models[id], all = [M.m, M.g, Fleet.wheels, ...(S.tracks ? [Fleet.models['#turret'].m, Fleet.models['#barrel'].m] : [])].filter(Boolean); for (const m of all) sc.add(m);
@@ -7038,7 +7136,7 @@ const Jobs = {
   list: [], cur: null, near: null, best: {}, hold: false, tick: 0, note_: 0, retry: null, after: null,
   load() { const s = store.get('jobs', null); if (s && typeof s === 'object') for (const k in JOBS) if (Array.isArray(s[k])) this.best[k] = [clamp(s[k][0] | 0, 0, 9999), clamp(s[k][1] | 0, 0, 3), clamp(s[k][2] | 0, 0, 99999)]; },
   lvl(k) { return min(9, (this.best[k] || [0])[0]); }, get points() { let n = 0; for (const k in this.best) n += this.best[k][2]; return n; }, get count() { let n = 0; for (const k in this.best) n += this.best[k][0]; return n; }, rank(n = this.points) { let r = 0; while (r < RANKS.length - 1 && n >= RANKS[r + 1][0]) r++; return r; },
-  lay() { this.end(); this.near = this.retry = this.after = null; Hud.card(null); this.list = []; const R = plan.rect[plan.start[0]][plan.start[1]], x = (R.x0 + R.x1) / 2, z = (R.z0 + R.z1) / 2, r = RNG(plan.seed + 77); for (const k in JOBS) if (JOBS[k].sea) this.addSea(k, r, true); else for (let n = 0; n < JOBS[k].n; n++) this.add(k, x, z, ...(n ? [430 * n, 430 * n + 520] : JOBS[k].first), r); },
+  lay() { this.end(); this.near = this.retry = this.after = null; Hud.card(null); this.list = []; const R = plan.rect[plan.start[0]][plan.start[1]], x = (R.x0 + R.x1) / 2, z = (R.z0 + R.z1) / 2, r = RNG(plan.seed + 77); for (const k in JOBS) if (JOBS[k].sea) this.addSea(k, r, true); else for (let n = 0; n < JOBS[k].n; n++) this.add(k, x, z, ...(n ? [430 * n, 430 * n + 520] : JOBS[k].first), r); const G = Club.gate(); if (G) this.list.push(G.desk); },
   addSea(k, r = Math.random, first, not) { const L = JOBS[k].places(), q = first && L.find(s => s.first) || L.filter(s => !not || s.x !== not.x || s.z !== not.z)[floor(r() * max(1, L.length - (not ? 1 : 0)))] || L[0]; if (q) this.list.push(q); return q; },
   add(k, x, z, lo, hi, r) { const q = Curb.pick(x, z, lo, hi, this.list, r); if (q) { q.k = k; this.list.push(q); } return q; },
   dist(q) { return hypot(q.x - Player.px(), q.z - Player.pz()); },
@@ -7050,7 +7148,7 @@ const Jobs = {
       if (J.look) { const c = P.mode === 'car' && !P.ride && P.car; if (c && J.taxi !== c) { if (J.taxi) J.taxi.pal = null; J.taxi = c; c.pal = J.look; } if (J.taxi && (J.taxi.wreck || J.taxi.sunk)) { this.fail(J.taxi.sunk ? 'Your passenger had to swim' : 'Your passenger had to jump'); return; } }
       J.t += dt; J.D.step(J, dt); if (this.cur) Hud.job(this.cur); return;
     }
-    let b = null; if (!P.ko && !P.ride && !P.seq && !Inside.on && !Shop.on && !Game.busy && !Hud.bagOn && !Mechanic.work) { const sea = P.mode === 'car' && isBoat(P.car); for (const s of this.list) if (!!s.sea === sea && !(s.k === 'fix' && Mechanic.rest) && this.dist(s) < (sea ? s === this.near ? 11 : 7.5 : s === this.near ? 6.5 : P.mode === 'car' ? 4.4 : 3.2) && (s === this.near || P.mode !== 'car' || P.car.speed < (sea ? 14 : 9))) b = s; }
+    let b = null; if (!P.ko && !P.ride && !P.seq && !Inside.on && !Shop.on && !Game.busy && !Hud.bagOn && !Mechanic.work) { const sea = P.mode === 'car' && isBoat(P.car); for (const s of this.list) if (!!s.sea === sea && !(s.k === 'fix' && Mechanic.rest) && this.dist(s) < (sea ? s === this.near ? 11 : 7.5 : s === this.near ? 6.5 : P.mode === 'car' ? 4.4 : 3.2) + (s.big || 0) && (s === this.near || P.mode !== 'car' || P.car.speed < (sea ? 14 : 9))) b = s; }
     if (this.retry) { this.retry.t -= dt; if (this.retry.t <= 0 || b || P.ko) { this.retry = null; this.card_ = ''; } else b = this.retry.s; }
     this.near = b; const key = b ? b.k + b.x + (Wanted.stars ? 'w' : '') + (this.retry ? 'r' : '') + (JOBS[b.k].offer ? JOBS[b.k].offer().key : '') : ''; if (key !== this.card_) { this.card_ = key; Hud.card(b, !!this.retry); }
   },
@@ -7495,6 +7593,9 @@ Course.past = (x, z, before, after) => {
   const nodes = N.slice(0, -1).reverse().concat(F[0]), dirs = D.slice(1).reverse().map(q => (q + 2) % 4).concat(F[1]); return new Course(nodes, dirs, plan.xs[S[0]], plan.zs[S[1]]);
 };
 Course.prototype.near = function (x, z) { let b = 0, bd = 1e9; for (const p of this.pts) { const d = hypot(p[0] - x, p[1] - z); if (d < bd) { bd = d; b = p[2]; } } return this.where(x, z, b); };
+
+JOBS.club = { name: 'Flying Club', col: 0xe8622c, n: 0, first: [0, 1], glyph: 'list', offer() { return { key: 'c' + Club.on, small: Club.on ? 'Member' : 'Join for ' + cash$(Club.JOIN), text: Club.on ? 'Your planes wait on the runway. New ones are for sale.' : 'Only members may use the airport. Join here, then buy a plane.', go: 'Look' }; }, open() { Club.open(); }, sign(b) { b(0, 0, 0, 0.5, 0.45, 2.6, 0xfffaf0); b(0, 0.05, 0.3, 3.2, 0.12, 0.7, 0xe8622c); b(0, 0.3, -1.1, 0.12, 0.7, 0.5, 0xe8622c); b(0, 0.05, -1.1, 1.2, 0.1, 0.4, 0xe8622c); } };
+JOBS.buyer = { name: 'The Night Mechanic', col: 0x7a4fd0, n: 0, first: [0, 1], glyph: 'mask', offer() { const v = Buyer.v, ok = v && v === Player.car; return { key: 'b' + ok, small: ok ? v.spec.name : 'Stolen planes', text: ok ? 'He buys it, or he makes papers for it. He asks no questions.' : 'Come back with the plane you stole.', go: ok ? 'Talk to him' : 'No plane', no: ok ? 0 : 1 }; }, open() { Buyer.open(); }, sign(b) { b(0, 0, 0, 1.9, 1.0, 0.16, 0x7a4fd0); for (const s of [-1, 1]) b(s * 0.45, 0.1, 0, 0.5, 0.28, 0.22, 0xfffaf0); } };
 
 const Town = {
   ev: null, wait: 26, was: [], at: 0, favour: 0, stray: [], told: store.get('town', {}),
@@ -8995,7 +9096,7 @@ const Input = {
     if (Shop.on || Game.busy || Player.ko || Net.menu || BigMap.on || Mechanic.work) { if (Player.mode === 'car') { out.brake = 1; out.skill = 0; out.park = true; } out.jump = out.use = out.useHit = false; return out; }
     if (Player.mode === 'foot') { if (this.touchMode) { out.mx = this.mx; out.my = this.my; } else { out.mx = (k.KeyD ? 1 : 0) - (k.KeyA ? 1 : 0); out.my = (up ? 1 : 0) - (dn ? 1 : 0); if (k.ArrowLeft || k.ArrowRight) Cam.turn((k.ArrowRight ? 420 : -420) * dt, 0); } return out; }
     const V = Player.ride ? null : Player.car, S = V && V.spec, sky = !!S && !!S.fly && (!!S.heli || aloft(V)), arms = !!S && (!!S.arm || !!S.fly); let grip = false;
-    if (!this.touchMode) { out.skill = 2; out.steer = (L ? 1 : 0) - (R ? 1 : 0); out.gas = up ? 1 : 0; out.brake = dn ? 1 : 0; grip = !!k.Space; if (arms) { if (S.fly) { out.up = k.KeyR || sky && grip ? 1 : 0; out.down = sky && (k.ShiftLeft || k.ShiftRight) ? 1 : 0; } out.fire = S.arm && (k.KeyF || S.arm === 'shell' && grip) ? 1 : 0; if (sky || S.arm === 'shell') grip = false; } out.hand = grip; }
+    if (!this.touchMode) { out.skill = 2; out.steer = (L ? 1 : 0) - (R ? 1 : 0); out.gas = up ? 1 : 0; out.brake = dn ? 1 : 0; grip = !!k.Space; if (arms) { if (S.fly) { out.up = k.KeyR || (sky || S.wing) && grip ? 1 : 0; out.down = sky && (k.ShiftLeft || k.ShiftRight) ? 1 : 0; } out.fire = S.arm && (k.KeyF || S.arm === 'shell' && grip) ? 1 : 0; if (sky || S.wing || S.arm === 'shell') grip = false; } out.hand = grip; }
     else if (this.now === 'wheel') {
       if (!this.grab) this.ang = approach(damp(this.ang, 0, 8, dt), 0, 50 * dt); const P = this.pads; out.skill = 1; out.steer = clamp(-this.ang / 105, -1, 1); out.hand = P.hand; out.brake = P.brake ? 1 : 0; out.gas = P.gas || this.auto && !P.brake ? 1 : 0;
       if (arms) {
@@ -9073,7 +9174,7 @@ const Hud = {
   record(k, v) { if (v > this.best[k]) { this.best[k] = v; store.set('best', this.best); return true; } return false; }, count(k) { this.best[k] = (this.best[k] || 0) + 1; },
   mode() {
     const foot = Player.mode === 'foot', t = Input.touchMode; $('hud').className = (foot ? 'foot' : 'drive') + (Net.on ? ' online' : '') + (Player.ride ? ' ride' : '') + (t ? ' touch' : ' keys') + (t && !foot && Input.now === 'halves' ? ' halves' : '') + (foot || Player.ride ? '' : this.armK || '') + (Jobs.cur ? ' jobon' : '') + ($('card').hidden ? '' : ' cardon') + ($('srv').hidden ? '' : ' srvon') + ($('help').hidden ? '' : ' helpon') + (Full.off ? ' nofull' : '') + (Wanted.stars ? ' chased' : ''); Dream.show(); const key = foot + ' ' + t + Input.now; if (key !== this.key) { this.key = key; Input.release(true); } this.bag(false); this.items(); this.health(); if (this.tipT > 0 && this.tipFor && this.tipFor !== (foot ? 'foot' : 'car')) this.tipT = 0.01; this.act(foot ? Act.cur : null); this.stick();
-    const K = (k, s) => `<span><kbd>${k}</kbd> ${s}</span>`; const S = !foot && !Player.ride && Player.car && Player.car.spec, up_ = S && S.fly && (S.heli || aloft(Player.car)); $('keyrow').innerHTML = foot ? K('F', 'Use') + K('Space', 'Jump') + K('Q', 'Items') : (Player.ride ? '' : S && S.arm === 'shell' ? K('Space', 'Fire') : up_ ? K('Space', 'Up') + K('Shift', 'Down') + (S.arm ? K('F', S.arm === 'beam' ? 'Beam' : 'Fire') : '') : K('Space', 'Drift') + (S && S.fly ? K('R', 'Fly') : '')) + K('E', up_ && aloft(Player.car) ? 'Jump out' : 'Get out'); if (Net.on) $('keyrow').innerHTML += K('T', 'Say'); if (t || !foot) Input.free();
+    const K = (k, s) => `<span><kbd>${k}</kbd> ${s}</span>`; const S = !foot && !Player.ride && Player.car && Player.car.spec, up_ = S && S.fly && (S.heli || aloft(Player.car)); $('keyrow').innerHTML = foot ? K('F', 'Use') + K('Space', 'Jump') + K('Q', 'Items') : (Player.ride ? '' : S && S.arm === 'shell' ? K('Space', 'Fire') : up_ ? K('Space', 'Up') + K('Shift', 'Down') + (S.arm ? K('F', S.arm === 'beam' ? 'Beam' : 'Fire') : '') : S && S.wing ? K('Space', 'Take off') : K('Space', 'Drift') + (S && S.fly ? K('R', 'Fly') : '')) + K('E', up_ && aloft(Player.car) ? 'Jump out' : 'Get out'); if (Net.on) $('keyrow').innerHTML += K('T', 'Say'); if (t || !foot) Input.free();
   },
   arms() {
     const c = Player.mode === 'car' && !Player.ride && Player.car, S = c && c.spec, sky = !!S && !!S.fly && (!!S.heli || aloft(c)), key = !S || !S.fly && !S.arm ? '' : (S.fly ? ' fly' : '') + (S.arm && S.arm !== 'shell' ? ' gun ' + S.arm : '') + (S.arm === 'shell' ? ' shell' : '') + (sky ? ' sky' : '') + (aloft(c) ? ' high' : ''); if (key === this.armK) return; this.armK = key;
@@ -9306,7 +9407,7 @@ const Front = {
 
   mine(id) { return id === 'thunderpeach' || Dealer.own.has(id); },
   starter() {
-    const id = this.ride_; if (!CARS[id] || !this.mine(id) || id === 'thunderpeach' && !Dealer.own.has(id) || CARS[id].floats || Net.on && CARS[id].wing) return { id: 'thunderpeach', deed: 'f' };
+    const id = this.ride_; if (!CARS[id] || !this.mine(id) || id === 'thunderpeach' && !Dealer.own.has(id) || CARS[id].wing) return { id: 'thunderpeach', deed: 'f' };
     const k = Home.cars.findIndex(q => q.o === 'b' && q.id === id), q = k >= 0 ? Home.cars.splice(k, 1)[0] : null; if (q) Home.save(); return { id, deed: 'b', c: q ? q.c : undefined, up: q && q.up, f: q ? q.f : 1 };
   },
   park(q) {
@@ -9320,7 +9421,7 @@ const Front = {
   go(view, fast) {
     if (state !== 'title' || view === this.view) return; const was = this.view; this.view = view; $('start').className = view; if (!fast) Snd.click();
     if (was === 'cars' && this.real) { this.park(this.real); this.real = null; } if (was === 'me') { this.name(); Net.dress(); }
-    if (view === 'cars') { const v = Player.car, own = CAR_LIST.map(q => q[0]).filter(id => this.mine(id)), more = CAR_LIST.map(q => q[0]).filter(id => !this.mine(id) && !CARS[id].floats); this.list = [...new Set(['thunderpeach', ...own])].filter(id => !CARS[id].floats).concat(more); this.real = { id: v.spec.id, c: v.paint, up: v.spec.up, deed: v.deed }; this.at = max(0, this.list.indexOf(v.spec.id)); this.car(0); }
+    if (view === 'cars') { const v = Player.car, own = CAR_LIST.map(q => q[0]).filter(id => this.mine(id)), more = CAR_LIST.map(q => q[0]).filter(id => !this.mine(id) && !CARS[id].wing); this.list = [...new Set(['thunderpeach', ...own])].filter(id => !CARS[id].wing).concat(more); this.real = { id: v.spec.id, c: v.paint, up: v.spec.up, deed: v.deed }; this.at = max(0, this.list.indexOf(v.spec.id)); this.car(0); }
     if (view === 'me') { this.worn = Player.outfit | 0; $('meName').value = Net.name; this.dress(0, 0); }
     if (view === 'home') { $('fMe').firstElementChild.src = Avatar.pic(Net.kit()); $('fName').textContent = Net.name; $('fCash').textContent = Rich.on ? 'Endless money' : Player.money > 999999 ? '$' + (Player.money / 1e6).toFixed(2) + 'M' : cash$(Player.money); if (Fame.f >= 100) $('fCash').textContent += ', ' + fans$(Fame.f) + ' fans'; }
     const T = this.pose(view); if (fast) Object.assign(Cam.title, T); this.fit(fast);
@@ -9516,7 +9617,7 @@ function events(dt) {
     else if (k === 'slap') { slapFx(car, e[1]); Cam.hit(min(0.6, e[1] * 0.08)); }
     else if (k === 'flat') Hud.tip('A tyre is gone', 2, 'car'); else if (k === 'wheel') { Hud.pop('You lost a wheel', '', false); Snd.crash(12); }
     else if (k === 'far') Hud.tip(car.spec.wing ? 'Nothing but water out here. The plane turns back to the city' : 'The sea is too wild out here. Turn back to the city', 3, 'car');
-    else if (k === 'slow') Hud.tip(car.spec.floats ? 'Too slow to fly. Hold Gas and swim straight ahead' : 'Too slow to fly. Hold Gas on a long straight street', 2.6, 'car'); else if (k === 'lift') { Snd.boost(); if (!Hud.flew) { Hud.flew = 1; Hud.pop('Up, up, up!', '', true); } } else if (k === 'whirl') Snd.whoosh(); else if (k === 'trick') Planes.trick(car, e[1], e[2]); else if (k === 'stall') { Hud.tip('Too slow! More gas, or the nose drops', 1.8, 'car'); Snd.no(); } else if (k === 'touch') { if (car.spec.wing) Planes.down(car, e[1]); Snd.land(4 + e[1]); Cam.hit(min(0.3, e[1] * 0.03)); FX.burst(car.x, car.y, car.z, 12, { c: car.surf.dust === null ? 0xe9e4da : car.surf.dust, v: 6, up: 1, g: 0, s: 0.4, s1: 1.1, life: 0.7, r: 2.4, floor: car.y }); }
+    else if (k === 'slow') Hud.tip(car.spec.floats ? 'Too slow to fly. Hold Gas and swim straight ahead' : Input.touchMode ? 'Too slow to fly. Hold Gas first, then pull up' : 'Too slow to fly. Hold W first, then pull up with Space', 2.6, 'car'); else if (k === 'lift') { Snd.boost(); if (!Hud.flew) { Hud.flew = 1; Hud.pop('Up, up, up!', '', true); } } else if (k === 'whirl') Snd.whoosh(); else if (k === 'trick') Planes.trick(car, e[1], e[2]); else if (k === 'stall') { Hud.tip('Too slow! More gas, or the nose drops', 1.8, 'car'); Snd.no(); } else if (k === 'touch') { if (car.spec.wing) Planes.down(car, e[1]); Snd.land(4 + e[1]); Cam.hit(min(0.3, e[1] * 0.03)); FX.burst(car.x, car.y, car.z, 12, { c: car.surf.dust === null ? 0xe9e4da : car.surf.dust, v: 6, up: 1, g: 0, s: 0.4, s1: 1.1, life: 0.7, r: 2.4, floor: car.y }); }
     else if (k === 'boost') Snd.boost(); else if (k === 'fire') { Hud.pop('Get out!', 'Your car is on fire', true); Snd.alarm(); }
     else if (k === 'sink') { Snd.splash(); Cam.hit(0.3); sinkT = 1.1; FX.burst(car.x, SEA_Y, car.z, 46, { c: [0xffffff, 0xd6f6fa, 0x9fe6ee], v: 7, up: 13, s: 0.42, life: 1.1, r: 2.6, floor: SEA_Y, vx: car.vx * 0.2, vz: car.vz * 0.2 }); Hud.pop('Splash', '', false); Fame.did('splash', 2); }
   }
@@ -9600,7 +9701,7 @@ function tick(dt, draw = true) {
   const P = Player, on = state === 'play'; if (Game.stop > 0) { Game.stop -= dt; if (on && !Net.on) dt *= 0.12; } if (on && !Net.on && (Hud.bagOn || P.ko)) dt *= Hud.bagOn ? 0.3 : 0.55;
   U.uTime.value += dt; Rig.tick(dt); if (Net.on) Net.clock(); Lights.begin(); Crowd.begin();
   if (on) {
-    if (Cam.k < 1) Cam.k = min(1, Cam.k + dt / 1.5); Input.read(inp, dt); if (Input.touchMode && Cam.k < 0.25 || Front.out) inp.gas = 0; if (Front.out) Front.step(dt); if (sinkT > 0) inp.gas = inp.steer = 0; inp.gas0 = inp.gas; if (Jobs.hold && P.mode === 'car') { inp.gas = inp.steer = inp.brake = 0; inp.hand = true; } Fuel.drive(inp, dt);
+    if (Cam.k < 1) Cam.k = min(1, Cam.k + dt / 1.5); Input.read(inp, dt); if (Input.touchMode && Cam.k < 0.25 || Front.out) inp.gas = 0; if (Front.out) Front.step(dt); if (sinkT > 0) inp.gas = inp.steer = 0; inp.gas0 = inp.gas; if (Jobs.hold && P.mode === 'car') { inp.gas = inp.steer = inp.brake = 0; inp.hand = true; } Fuel.drive(inp, dt); if (Hunt.cold > 0) Hunt.warm(dt);
     if (P.ride) { } else if (P.mode === 'car') {
       const car = P.car; driveStep(dt); events(dt); if (P.car) trailFx(P.car, dt, true);
       if (sinkT > 0) { sinkT -= dt; if (sinkT <= 0 && P.car) P.swimOut(); }
@@ -9609,7 +9710,7 @@ function tick(dt, draw = true) {
       if (car.blocked > 0.7 && stuckTip <= 0) { stuckTip = 7; Hud.tip(!Input.touchMode ? 'Hold S to back up' : Input.now === 'wheel' ? 'Hold Brake to back up' : 'Hold both sides to back up', 2.6, 'car'); } stuckTip -= dt;
     } else P.walk(dt, inp);
     Game.step(dt); Act.update(dt); Jobs.step(dt); Mechanic.step(dt); Use.step(dt); if (Inside.on) { const W = Outlook.on && Inside.door; Inside.update(dt); if (W) Fleet.update(dt, W.x, W.z); if (Inside.on) People.update(dt, W ? W.x : P.x, W ? W.z : P.z, false); } else { const fx = P.mode === 'car' ? Cam.x : P.x, fz = P.mode === 'car' ? Cam.z : P.z; Fleet.update(dt, fx, fz); if (P.ride) P.rideStep(); People.update(dt, fx, fz, P.mode === 'car'); }
-    Cabin.step(dt); Police.update(dt); Boats.step(dt); Heli.step(dt); Army.step(dt); Base.step(dt); Strips.step(dt); Kit.step(dt); Critters.step(dt); Scenes.step(dt); Horn.step(dt); Town.step(dt); Service.step(dt); Fires.step(dt); Fame.step(dt); Show.step(dt); Kit.mine(dt); if (!Inside.on) Pit.step(dt); Cash.step(dt); P.shotsStep(dt); Arms.step(dt); Wreck.step(dt); Net.update(dt);
+    Cabin.step(dt); Police.update(dt); Boats.step(dt); Heli.step(dt); Army.step(dt); Base.step(dt); Club.step(dt); Hunt.step(dt); Strips.step(dt); Kit.step(dt); Critters.step(dt); Scenes.step(dt); Horn.step(dt); Town.step(dt); Service.step(dt); Fires.step(dt); Fame.step(dt); Show.step(dt); Kit.mine(dt); if (!Inside.on) Pit.step(dt); Cash.step(dt); P.shotsStep(dt); Arms.step(dt); Wreck.step(dt); Net.update(dt);
   } else if (P.car) { P.car.step(idle, DT); P.car.ev.length = 0; P.car.blend(1); if (state === 'title') { Fleet.update(dt, P.car.x, P.car.z); People.update(dt, P.car.x, P.car.z, true); Cabin.step(dt); Front.step(dt); Kit.step(dt); Critters.step(dt); Scenes.step(dt); Show.step(dt); } }
   if (!Inside.on) for (const v of Fleet.near) if (v !== P.car && (v.mode === 'cop' || v.mode === 'loose' || v.mode === 'net' || v.mode === 'race' || v.mode === 'sail' || v.mode === 'army' || v.mode === 'alien') && (v.speed > (v.spec.boat ? 1.5 : 4) || v.sky) && abs(v.x - Cam.x) < 70 && abs(v.z - Cam.z) < 70) trailFx(v, dt, false);
   Cam.update(dt); Wreck.shoot(dt); if (state === 'title') Front.tags(); Snd.engine(P.mode === 'car' ? P.car : null, dt); Radio.step(dt); Music.step(dt); Debris.step(dt); Loose.step(dt); stepJets(dt, Cam.x, Cam.z);
@@ -9617,7 +9718,7 @@ function tick(dt, draw = true) {
   const fw = lerp(lerp(8, 15, Cam.port), Inside.on ? 0 : 12, Cam.mix), ya = P.mode === 'foot' ? Cam.fyaw : Cam.yaw; Weather.step(dt); if (view) Sky.time(dt); else { Sky.update(dt, Cam.x + sin(ya) * fw, Cam.z + cos(ya) * fw); carLights(); }
   if (on) { Hud.update(dt); Route.step(dt); Bubbles.update(dt); if (Net.on) Net.tags(); }
   if (!draw) { Fleet.nb = 0; return; }
-  nearMode(Cam.mix > 0.25); if (Inside.on) Inside.peek(); if (on) { if (view) ROOMS.tower.draw(); markers(); Jobs.draw(); Mechanic.draw(); Use.draw(); Arms.draw(); } People.draw(Cam.x, Cam.z, Cam.mix > 0.5); Net.draw(); P.draw(); Front.draw(); Cabin.begin(); Home.draw(); if (view) { Outlook.go(); People.draw(Cam.x, Cam.z, true); } Fleet.draw(Cam.x, Cam.z, view ? 175 : Inside.on ? Inside.kind === 'mine' ? 40 : -1 : lerp(110, 160, Cam.mix)); Cabin.draw(); Critters.draw(Cam.x, Cam.z); Scenes.draw(); Kit.draw(); Town.draw(); Service.draw(); Fame.draw(); Props.draw(); Heli.draw(); Strips.draw(); Crowd.flush(); Fleet.drawBlobs();
+  nearMode(Cam.mix > 0.25); if (Inside.on) Inside.peek(); if (on) { if (view) ROOMS.tower.draw(); markers(); Jobs.draw(); Club.draw(); Mechanic.draw(); Use.draw(); Arms.draw(); } People.draw(Cam.x, Cam.z, Cam.mix > 0.5); Net.draw(); P.draw(); Front.draw(); Cabin.begin(); Home.draw(); if (view) { Outlook.go(); People.draw(Cam.x, Cam.z, true); } Fleet.draw(Cam.x, Cam.z, view ? 175 : Inside.on ? Inside.kind === 'mine' ? 40 : -1 : lerp(110, 160, Cam.mix)); Cabin.draw(); Critters.draw(Cam.x, Cam.z); Scenes.draw(); Kit.draw(); Town.draw(); Service.draw(); Fame.draw(); Props.draw(); Heli.draw(); Strips.draw(); Crowd.flush(); Fleet.drawBlobs();
   if (view) { FX.flush(); Spark.flush(); Marks.flush(); Outlook.frame(dt); return; }
   flushPools(); FX.flush(); Spark.flush(); Marks.flush(); Lights.render(renderer, Cam.x, Cam.z); Gi.step(dt, Cam.x, Cam.z);
   Sky.water.position.x = round(camera.position.x / 6) * 6; Sky.water.position.z = round(camera.position.z / 6) * 6;
@@ -9665,7 +9766,7 @@ function boot() {
   try { renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, powerPreference: 'high-performance', stencil: false }); }
   catch (e) { $('go').textContent = 'This browser has no 3D graphics'; return; }
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.BasicShadowMap; renderer.info.autoReset = true; scene.background = null; renderer.setClearColor(0xbfeaf0, 1); if (!CAMS[Cam.mode]) Cam.mode = 'chase';
-  scene.autoUpdate = true; Gi.init(); Weather.init(); Cam.shape(innerWidth, innerHeight); Sky.init(); Fleet.init(); Arms.init(); Crowd.init(); Heli.init(); Props.init(); Strips.init(); Player.init(); Bubbles.init(); Jobs.load(); Dealer.load(); Dream.load(); Fame.load();
+  scene.autoUpdate = true; Gi.init(); Weather.init(); Cam.shape(innerWidth, innerHeight); Sky.init(); Fleet.init(); Arms.init(); Crowd.init(); Heli.init(); Props.init(); Strips.init(); Player.init(); Bubbles.init(); Jobs.load(); Dealer.load(); Club.load(); Dream.load(); Fame.load();
   const size = () => { Cam.shape(innerWidth, innerHeight); Sky.cover(); Quality.apply(); if (state === 'title') { Object.assign(Cam.title, Front.pose(Front.view)); Front.fit(true); } }; Quality.init(); size(); addEventListener('resize', size); addEventListener('orientationchange', () => setTimeout(size, 250));
   Input.init($('view')); BigMap.init(); $('how').hidden = true; const click = (id, f) => $(id).addEventListener('click', f);
   Friends.load(); Front.init(); Input.tap($('pauseBtn'), () => pause(true), true); Full.init(); Input.tap($('camBtn'), () => { Cam.mode = Cam.mode === 'behind' ? 'chase' : 'behind'; store.set('cam', Cam.mode); Hud.tip('Camera: ' + CAMS[Cam.mode], 1.8); Snd.click(); }, true); click('mResume', () => { Full.auto(); pause(false); }); click('mCity', () => { if (Net.on) Net.stop(); restart(); }); click('mRoad', () => { pause(false); Game.reset(); Player.ko = null; Game.road('thunderpeach'); });
