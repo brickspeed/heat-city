@@ -3872,7 +3872,7 @@ class Car {
     }
   }
   blend(a) {
-    const p = this.p; this.rx = lerp(p.x, this.x, a); this.ry = lerp(p.y, this.y, a); this.rz = lerp(p.z, this.z, a); this.rth = p.th + angDiff(p.th, this.th) * a; this.rpitch = lerp(p.pitch, this.pitch, a); this.rroll = lerp(p.roll, this.roll, a); this.gy = this.sky ? this.floor(this.rx, this.rz, this.ry) : this.air && !this.spec.boat ? this.floor(this.rx, this.rz, this.ry) : this.ry;
+    const p = this.p; this.rx = lerp(p.x, this.x, a); this.ry = lerp(p.y, this.y, a); this.rz = lerp(p.z, this.z, a); this.rth = p.th + angDiff(p.th, this.th) * a; this.rpitch = lerp(p.pitch, this.pitch, a); this.rroll = lerp(p.roll, this.roll, a); this.gy = this.sky ? this.floor(this.rx, this.rz, this.ry) : this.air && !this.spec.boat ? this.floor(this.rx, this.rz, this.ry) : this.ry; if (this.rot_ > 0 && !this.sky) { this.rpitch -= this.rot_; this.ry += this.rot_ * 0.6; }
   }
   covers(x, z, q = 0) { const dx = x - this.x, dz = z - this.z, s = sin(this.th), c = cos(this.th), lx = dx * c - dz * s, lz = dx * s + dz * c; return abs(lx) < this.spec.W / 2 + q && abs(lz) < this.spec.L / 2 + q; }
 }
@@ -6675,8 +6675,9 @@ const GP = 13;
 Car.prototype.runUp = function (inp, dt) {
   const S = this.spec, W = S.wing, v = this.vf; this.winged = false; this.landT = max(0, (this.landT || 0) - dt); if (this.wreck || this.sunk || this.tow || this.squash || abs(this.flip || 0) > 0.3) return;
   const mine = this.mode === 'player' && !inp.park, fell = this.air && this.airT > 0.16 && this.y - this.gh > 0.7;
-  if (mine && v >= W.off && !inp.down && inp.gas > 0.5 && inp.up || fell && v > W.min) { this.lift(fell && !inp.up ? 1 : 6); this.up0 = U.uTime.value; this.still_ = false; }
-  else if (mine && inp.up && v < W.off && !this.air) { if (!this.told) { this.told = true; this.ev.push(['slow']); } } else this.told = false;
+  const pull = mine && inp.up && !inp.down && inp.gas > 0.5 && v >= W.off * 0.8; this.rot_ = approach(this.rot_ || 0, pull ? 0.27 : 0, dt * (pull ? 0.62 : 0.3));
+  if (pull && v >= W.off && this.rot_ > 0.19 || fell && v > W.min) { const r = this.rot_; this.rot_ = 0; if (r > 0.01) { this.pitch = this.p.pitch = -r; this.y += r * 0.6; this.p.y += r * 0.6; } this.lift(fell && !inp.up ? 1 : 6); this.up0 = U.uTime.value; this.still_ = false; }
+  else if (mine && inp.up && v < W.off * 0.8 && !this.air) { if (!this.told) { this.told = true; this.ev.push(['slow']); } } else this.told = false;
 };
 Car.prototype.wingStep = function (inp, dt) {
   const S = this.spec, W = S.wing, p = this.p; p.x = this.x; p.y = this.y; p.z = this.z; p.th = this.th; p.pitch = this.pitch; p.roll = this.roll; this.gather();
@@ -6713,7 +6714,7 @@ Car.prototype.wingStep = function (inp, dt) {
     q = up < 0 ? clamp(d * 5, -W.pull, W.pull) : clamp(d * 2.4, -0.9, 1.1);
   }
   if (g < 0 && !this.wreck && !this.dive && on && (back || g < bottom) && (!real || up > 0 || idle_ && g > -0.6)) q = max(q, min(3.4, V * (1 - cg) / max(h - 1.5, 1) * 1.12));
-  this.q = damp(this.q, q * hold + (1 - lift) * clamp(angDiff(g, -1.2) * 1.7, -1.6, 1.6), 9, dt); g += this.q * dt; if (g > PI) { g -= TAU; p.pitch += TAU; } else if (g < -PI) { g += TAU; p.pitch -= TAU; }
+  this.qc = q * hold; this.q = damp(this.q, q * hold + (1 - lift) * clamp(angDiff(g, -1.2) * 1.7, -1.6, 1.6), real ? 5 : 9, dt); g += this.q * dt; if (g > PI) { g -= TAU; p.pitch += TAU; } else if (g < -PI) { g += TAU; p.pitch -= TAU; }
 
   let acc = S.acc * gas * (1 - x * abs(x)) * sat((S.roof + 62 - this.y) / 40) - (1 - gas) * (2.2 + 5 * x * x) - GP * sin(g); if (inp.brake) acc -= 9; if (x > 1) acc -= (V - top) * 0.9; V = max(1.5, V + acc * dt);
   this.sag = damp(this.sag, (1 - lift) * 9, 1.6, dt); if (this.wreck) this.vy -= 24 * dt; else this.vy = V * sin(g) - this.sag - (real && up <= 0 && h > 4 ? (1 - cos(this.bank)) * V * 0.1 : 0);
@@ -6723,7 +6724,7 @@ Car.prototype.wingStep = function (inp, dt) {
     const hit = -this.vy; if (Wreck.ground(this, hit, V, back, sea)) return; this.y = rest; this.vy = 0;
     if (sea && !S.floats) { if (!on || V < W.min * 0.8 || hit > 9 || back) { if (!this.sunk) { this.sunk = true; this.sky = false; this.ev.push(['sink', V]); } } else { g = max(g, 0.02); this.q = 0; } }
     else if (up < 0 || gas < 0.35 || !on || lift < 0.6 || hit > 9 || back) {
-      this.sky = this.winged = false; this.landT = 1.3; this.hop = 0; this.air = false; this.airT = this.airMax = this.gap = this.vyS = this.vy = 0; this.hvv -= min(hit, 9) * 0.2; this.ev.push(['touch', hit]); if (back) V *= 0.3; g = 0; this.q = 0;
+      this.sky = this.winged = false; this.landT = 1.3; this.hop = 0; this.air = false; this.airT = this.airMax = this.gap = this.vyS = this.vy = 0; this.hvv -= min(hit, 9) * 0.2; this.ev.push(['touch', hit]); this.rot_ = back ? 0 : clamp(-this.pitch, 0, 0.3); this.pitch = p.pitch = 0; if (back) V *= 0.3; g = 0; this.q = 0;
       if (hit > 6.5) { this.ev.push(['crash', hit * 1.6, this.x + sf * 2, this.z + cf * 2, -sf, -cf]); this.crunch(this.x + sf * S.L * 0.45, this.z + cf * S.L * 0.45, -sf, -cf, hit * 1.7); this.hurt((hit - 6) * 9); }
     } else { g = max(g, 0.02); this.q = max(this.q, 0); }
   }
@@ -6738,7 +6739,7 @@ Car.prototype.wingStep = function (inp, dt) {
   if (steep > 0.4) { this.twist += (this.w + this.spin) * dt; if (abs(this.twist) > TAU * 0.96) { this.twist = 0; this.ev.push(['trick', 'spin', this.deep]); } } else if (!steep) this.twist = 0;
 
   const s = this.sky ? 1 : 0, rT = (clamp(-this.w * 0.04 - this.w * V * (S.arm ? 0.0165 : 0.0225), -1.15, 1.15) * max(0, cos(g)) * (1 - steep) + (1 - lift) * sin(U.uTime.value * 7 + this.id) * 0.1) * s; this.bank += (this.torn && s ? -this.torn * 4.4 : clamp(angDiff(this.bank, rT) * (s ? 5 : 9), -4.6, 4.6)) * dt; if (this.bank > PI) { this.bank -= TAU; p.roll -= TAU; } else if (this.bank < -PI) { this.bank += TAU; p.roll += TAU; }
-  this.aoa = damp(this.aoa, s * (0.05 * sat(2 - k) * max(0, cos(g)) + this.q * 0.05), 4, dt); if (!s) { this.pitch = damp(this.pitch, 0, 9, dt); } else this.pitch = -(g + this.aoa); this.roll = this.bank;
+  this.aoa = damp(this.aoa, s * (0.05 * sat(2 - k) * max(0, cos(g)) + (real ? clamp(this.qc * 0.21, -0.3, 0.34) * sat(h / 5) : this.q * 0.05)), real ? 8 : 4, dt); if (!s) { this.pitch = damp(this.pitch, 0, 9, dt); } else this.pitch = -(g + this.aoa); this.roll = this.bank;
   this.brv += (-this.br * 70 - this.brv * 10) * dt; this.br += this.brv * dt; this.bpv += (-this.bp * 70 - this.bpv * 10) * dt; this.bp += this.bpv * dt; this.hvv += (sin(U.uTime.value * 1.9 + this.id) * 0.05 * s - this.hv) * 60 * dt - this.hvv * 9 * dt; this.hv = clamp(this.hv + this.hvv * dt, -0.3, 0.3); this.fw = damp(this.fw, this.steer * 0.5, 12, dt);
 };
 Car.prototype.wings = function () {
@@ -7029,7 +7030,7 @@ const Cam = {
     const fly = !foot && aloft(c0), low_ = +(foot || (this.mode === 'behind' || fly) && this.k >= 1); this.mix = this.jump ? low_ : approach(this.mix, low_, dt * 1.7); const m = smooth(0, 1, this.mix);
     const sp = sat(car.speed / 38), chase = this.mode !== 'fixed' || foot; let goal = FIXED_YAW;
     const wing = fly && c0.spec.wing, tilt = wing ? sin(-c0.rpitch) : 0; if (foot) goal = this.fyaw; else if (wing) goal = car.rth; else if (chase) goal = car.speed > 4 && car.vf > 0 ? car.rth + angDiff(car.rth, atan2(car.vx, car.vz)) * 0.5 : car.rth;
-    const d = angDiff(this.yaw, goal), rate = wing ? 3.3 * lerp(1, 0.06, smooth(0.6, 0.95, abs(tilt))) : chase ? 3.3 * lerp(0.55, 1, sat(car.speed / 12)) : 6; this.tip = this.jump ? 0 : damp(this.tip || 0, asin(clamp(tilt, -1, 1)) * 0.74, 3.4, dt); this.yaw += this.jump ? d : clamp(d * (1 - exp(-rate * dt)), -2.5 * dt, 2.5 * dt);
+    const d = angDiff(this.yaw, goal), rate = wing ? 3.3 * lerp(1, 0.06, smooth(0.6, 0.95, abs(tilt))) : chase ? 3.3 * lerp(0.55, 1, sat(car.speed / 12)) : 6; this.tip = this.jump ? 0 : damp(this.tip || 0, asin(clamp(tilt, -1, 1)) * lerp(0.16, 0.74, smooth(0.62, 1.25, abs(asin(clamp(tilt, -1, 1))))), 3.4, dt); this.yaw += this.jump ? d : clamp(d * (1 - exp(-rate * dt)), -2.5 * dt, 2.5 * dt);
     const s = sin(this.yaw), c = cos(this.yaw), ahead = (chase ? lerp(5, Input.touchMode && Input.now === 'wheel' ? 7.5 : 16, P) : 2) * (1 - m), lead = chase ? lerp(0.16, 0.22, P) : 0.5;
     this.lookX = damp(this.lookX, car.vx * lead, 2.6, dt); this.lookZ = damp(this.lookZ, car.vz * lead, 2.6, dt); this.zoom = damp(this.zoom, sp * sp + min(0.5, max(0, car.ry) * 0.06), 1.7, dt);
     this.x = car.rx + s * ahead + this.lookX; this.z = car.rz + c * ahead + this.lookZ; this.y = this.jump ? car.ry * 0.7 : damp(this.y, car.ry * 0.7, 9, dt);
@@ -7043,7 +7044,7 @@ const Cam = {
       if (foot) {
         const mv = hypot(Player.vx, Player.vz), e = angDiff(this.fyaw, atan2(Player.vx, Player.vz)); if (this.idle > 1.3 && mv > 2 && !Player.armed && abs(e) < 2.2) this.fyaw += clamp(e, -1, 1) * dt * 0.9;
         this.aimK = damp(this.aimK || 0, Player.armed ? 1 : 0, 6, dt); a = this.fyaw; b = this.fpitch; off = lerp(0.25, 0.62, this.aimK) * lerp(1, 0.6, P); hx = Player.x; hz = Player.z; h0 = Player.y; hy = lerp(1.55, 1.68, this.aimK) - Player.lift * 2; far = lerp(5.0, 3.5, this.aimK) * lerp(1, 1.12, P) + (this.chK = damp(this.chK || 0, Player.chute, 3, dt)) * 5.5; hy += this.chK * 1.2;
-      } else { this.hi = damp(this.hi || 0, fly ? 1 : 0, 2, dt); a = this.yaw; b = clamp(0.2 + this.hi * lerp(0.08, 0.2, smooth(4, 40, c1.ry - c1.gy)) - this.tip, -0.95, 1.32); off = 0; hx = c1.rx; hz = c1.rz; h0 = c1.ry; hy = c1.spec.H + 0.75; far = 5.6 + max(c1.spec.L, c1.spec.W * 1.2) * 0.62 + this.zoom * 2.4 + this.hi * 2.6; this.fyaw = a; }
+      } else { this.hi = damp(this.hi || 0, fly ? 1 : 0, 2, dt); { const t = c1.spec.wing ? abs(asin(clamp(sin(c1.rpitch), -1, 1))) : 0; this.side_ = damp(this.side_ || 0, 0.5 * smooth(0.08, 0.5, t) * (1 - smooth(1.0, 1.35, t)), 2.2, dt); } a = this.yaw - this.side_; b = clamp(0.2 + this.hi * (c1.spec.wing ? 0.04 : lerp(0.08, 0.2, smooth(4, 40, c1.ry - c1.gy))) - this.tip, -0.95, 1.32); off = 0; hx = c1.rx; hz = c1.rz; h0 = c1.ry; hy = c1.spec.H + 0.75; far = 5.6 + max(c1.spec.L, c1.spec.W * 1.2) * 0.62 + this.zoom * 2.4 + this.hi * 2.6; this.fyaw = this.yaw; }
       if (this.wasFoot !== foot && this.lax !== undefined && !this.jump) { this.ofx = (this.ofx || 0) + this.lax - hx; this.ofz = (this.ofz || 0) + this.laz - hz; } this.wasFoot = foot; this.lax = hx; this.laz = hz; const od = this.jump ? 0 : exp(-5 * dt); this.ofx = (this.ofx || 0) * od; this.ofz = (this.ofz || 0) * od;
       const sa = sin(a), ca = cos(a), cb = cos(b), sb = sin(b); hx += this.ofx - ca * off; hz += this.ofz + sa * off; hy += this.hy = this.jump || this.hy === undefined ? h0 : damp(this.hy, h0, 14, dt);
       if (!this.under) far = min(far, this.room(hx, hy, hz, -sa * cb, sb, -ca * cb, far)); this.fd = far < this.fd ? damp(this.fd, far, 30, dt) : damp(this.fd, far, 4, dt); if (this.jump) this.fd = far;
