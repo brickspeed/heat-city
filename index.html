@@ -3692,7 +3692,7 @@ const Fleet = {
   draw(px, pz, R = 175) {
     for (const k in this.models) this.models[k].n = 0; const night = sat(U.uNight.value * 2), cam = camera.position, lod = Cam.mix > 0.4 ? 34 : 24, NW = this.wheels, FW = this.wheelsFar; let near = 0, far = 0;
     for (const v of this.list) {
-      if (abs(v.rx - px) > R || abs(v.rz - pz) > R || v.hidden) continue; const S = v.spec, dc = hypot(v.rx - cam.x, v.rz - cam.z), M = this.models[dc < lod * 1.15 || v.mode === 'player' ? S.id : S.id + '~']; if (M.n >= M.cap) continue;
+      const R_ = v.sky && v.mode !== 'player' ? max(R, 340) : R; if (abs(v.rx - px) > R_ || abs(v.rz - pz) > R_ || v.hidden) continue; const S = v.spec, dc = hypot(v.rx - cam.x, v.rz - cam.z), M = this.models[dc < lod * 1.15 || v.mode === 'player' ? S.id : S.id + '~']; if (M.n >= M.cap) continue;
       const i = M.n++, a = M.m.instanceMatrix.array, o = i * 16, th = v.rth, fl = v.flip || 0, cy = cos(th), sy = sin(th); let px0 = v.rx, py0 = v.ry + v.hv * 0.8 + (S.boat ? 0 : 0.0), pz0 = v.rz;
       if (fl) { const c = S.H * 0.4, sf = sin(fl), cf = cos(fl), h = abs(sf) * S.W * 0.48 + (cf > 0 ? cf * c : -cf * (S.H - c)); px0 += cy * c * sf; pz0 -= sy * c * sf; py0 += h - c * cf; }
       const x = v.rpitch + v.bp, z = v.rroll + v.br + fl, cx = cos(x), sx = sin(x), cz = cos(z), sz = sin(z);
@@ -4139,13 +4139,13 @@ Fleet.update = function (dt, fx, fz) {
   for (const v of this.list) if (abs(v.x - fx) < 150 && abs(v.z - fz) < 150) near.push(v);
   for (const v of this.list.slice()) {
     if (v.gone) continue; v.dtk = dt * 60;
-    if (v.mode === 'lane') Traffic.drive(v, dt); else if (v.mode === 'loose') Traffic.recover(v, dt); else if (v.mode === 'cop') Police.drive(v, dt); else if (v.mode === 'race') Racer.drive(v, dt); else if (v.mode === 'pull') Law.drive(v, dt); else if (v.mode === 'sail') Boats.drive(v, dt); else if (v.mode === 'sleep' && v.spec.boat && !v.spec.heli) Boats.bob(v); else if (v.mode === 'heli') Heli.drive(v, dt); else if (v.mode === 'army') Army.jet(v, dt); else if (v.mode === 'alien') Army.ufo(v, dt); else if (v.mode === 'net') { Net.drive(v, dt); if (v.hp < v.spec.hp * 0.45) this.burn(v, dt); v.ev.length = 0; if (max(abs(v.x - fx), abs(v.z - fz)) > 260 && !v.mate && v !== Player.car) this.remove(v); continue; }
+    if (v.mode === 'lane') Traffic.drive(v, dt); else if (v.mode === 'loose') Traffic.recover(v, dt); else if (v.mode === 'cop') Police.drive(v, dt); else if (v.mode === 'race') Racer.drive(v, dt); else if (v.mode === 'pull') Law.drive(v, dt); else if (v.mode === 'sail') Boats.drive(v, dt); else if (v.mode === 'sleep' && v.spec.boat && !v.spec.heli) Boats.bob(v); else if (v.mode === 'heli') Heli.drive(v, dt); else if (v.mode === 'army') Army.jet(v, dt); else if (v.mode === 'air') Flights.drive(v, dt); else if (v.mode === 'alien') Army.ufo(v, dt); else if (v.mode === 'net') { Net.drive(v, dt); if (v.hp < v.spec.hp * 0.45) this.burn(v, dt); v.ev.length = 0; if (max(abs(v.x - fx), abs(v.z - fz)) > 260 && !v.mate && v !== Player.car) this.remove(v); continue; }
     if (v.mode === 'loose' || v.mode === 'cop' || v.mode === 'player' || v.mode === 'race' || v.mode === 'sail' || v.mode === 'pull') movers.push(v);
-    const flown = v.mode === 'heli' || v.mode === 'army' || v.mode === 'alien'; if (v.hp < v.spec.hp * 0.45 && !flown && !v.squash) this.burn(v, dt);
+    if (v.gone) continue; const flown = v.mode === 'heli' || v.mode === 'army' || v.mode === 'alien' || v.mode === 'air'; if (v.hp < v.spec.hp * 0.45 && !flown && !v.squash) this.burn(v, dt);
     if (v.mode !== 'player' && v.ev.length) this.events(v, fx, fz);
     const d = max(abs(v.x - fx), abs(v.z - fz)); if (v.mode !== 'player' && !flown && v.mode !== 'race' && !v.keep && !(v.mode === 'sleep' && v.key && !v.moved && !v.sunk && d < 420) && (v.mode === 'lane' ? d > 142 : v.mode === 'cop' ? d > 230 : d > 190 || v.sunk && v.y < -4)) { if (v.key) plan.gone.add(v.key); this.remove(v); }
   }
-  for (const a of movers) if (a.mode !== 'player') for (const b of near) { if (a === b || b.gone || b.mode === 'heli' || b.mode === 'army' || b.mode === 'alien' || (movers.includes(b) && b.mode !== 'player' && b.id < a.id)) continue; const h = clash(a, b); if (h > 0.6) { if (a.spec.tracks !== b.spec.tracks && a.speed + b.speed > 3) { const T = a.spec.tracks ? a : b, o = T === a ? b : a; if (T.mode === 'cop' && o.mode !== 'player' && o.mode !== 'cop' && o.spec.mass < 4 && !o.mate) { Arms.crush(o, T); continue; } } if (b.mode !== 'player' && b.mode !== 'cop') Traffic.hit(b, a, h); else if (b.mode === 'player') a.calm = 0; } }
+  for (const a of movers) if (a.mode !== 'player') for (const b of near) { if (a === b || b.gone || b.mode === 'heli' || b.mode === 'army' || b.mode === 'alien' || b.mode === 'air' && b.sky || (movers.includes(b) && b.mode !== 'player' && b.id < a.id)) continue; const h = clash(a, b); if (h > 0.6) { if (a.spec.tracks !== b.spec.tracks && a.speed + b.speed > 3) { const T = a.spec.tracks ? a : b, o = T === a ? b : a; if (T.mode === 'cop' && o.mode !== 'player' && o.mode !== 'cop' && o.spec.mass < 4 && !o.mate) { Arms.crush(o, T); continue; } } if (b.mode !== 'player' && b.mode !== 'cop') Traffic.hit(b, a, h); else if (b.mode === 'player') a.calm = 0; } }
   Traffic.tick -= dt; if (Traffic.tick <= 0) { Traffic.tick = 0.15; let n = 0; for (const v of this.list) if (v.mode === 'lane' || v.mode === 'loose' && v.driver || v.mode === 'net' && v.driver && !v.mate && !v.siren && abs(v.x - fx) < 150 && abs(v.z - fz) < 150) n++; const drive = Player.mode === 'car' && Player.car; if (n < Traffic.want * Life.cars && state !== 'title') { if (drive) Traffic.spawn(fx, fz, 74, 132, Player.car.speed > 8 ? atan2(Player.car.vx, Player.car.vz) : null); else Traffic.spawn(fx, fz, 52, 126, null); } else if (n > Traffic.want * Life.cars * 1.2 + 2) { const v = this.list.find(v => v.mode === 'lane' && !v.park && !v.docking && abs(v.x - fx) + abs(v.z - fz) > 90 && !Life.seen(v.x, v.z)); if (v) this.remove(v); } } Life.leave(dt);
 };
 Fleet.burn = function (v, dt) {
@@ -4169,7 +4169,7 @@ function sparks(e, v) {
   if (hit > 12) { FX.burst(x, y + 0.5, z, 8, { c: [0xd8d2c6, 0xbdb6aa], s: 0.4, s1: 1.1, g: 0, up: 2, v: 3, life: 0.7, floor: y }); for (let k = 0; k < min(5, hit / 6); k++) Debris.add(x, y + 0.7, z, 0.12 + Math.random() * 0.4, 0.08, 0.2 + Math.random() * 0.5, Math.random() * 6, Math.random() < 0.6 ? v.paint : 0x2b2b33, nx * 4 + (Math.random() - 0.5) * 7, 4 + Math.random() * 5, nz * 4 + (Math.random() - 0.5) * 7, 3); }
 }
 function blast(x, y, z, R, power, from, remote) {
-  if (!remote) Net.say('b', put64(x, -XZ, XZ, 3) + put64(z, -XZ, XZ, 3) + put64(y, -12, SKY_TOP, 2) + put64(R, 0, 16, 1)); if (Inside.on !== x > 4000) return;
+  if (!remote) Net.say('b', put64(x, -XZ, XZ, 3) + put64(z, -XZ, XZ, 3) + put64(y, -12, SKY_TOP, 2) + put64(R, 0, 16, 1)); if (Inside.on !== x > 4000) return; if (!remote && from === null) Patrol.hit(x, y, z, R);
   Snd.boom(x, z); const D = hypot(x - Cam.x, z - Cam.z); Cam.hit(clamp(1.1 - D / 70, 0, 0.9) * power);
   FX.burst(x, y, z, 34, { c: [0xffd34e, 0xff8a2e, 0xff5a3a, 0xfff3c0], glow: 1, s: 1.1, s1: 0.2, g: 0, up: 8, v: 10, life: 0.55, r: 2, floor: 0 }); FX.burst(x, y, z, 26, { c: [0x55545c, 0x77757d, 0x3c3b42], s: 0.7, s1: 2.6, g: 0, up: 6, v: 6, life: 1.5, r: 2, floor: 0 }); FX.burst(x, y, z, 26, { c: [0xffe27a, 0xffb13d], glow: 1, s: 0.18, up: 13, v: 13, life: 1.1, floor: 0 });
   flashes.push({ x, z, r: 26, t: 0.35, m: 0.35, c: [1, 0.75, 0.4] });
@@ -6456,7 +6456,7 @@ const Arms = {
   reset() { this.rings.length = 0; this.mark = this.held = null; this.pan = 0; },
 
   pick(v, x, y, z, th, range, cone, low = -9) {
-    let b = null, bs = 1e9; for (const o of Fleet.list) { if (o === v || !isFoe(o)) continue; const dx = o.x - x, dz = o.z - z, d = hypot(dx, dz), a = abs(angDiff(th, atan2(dx, dz))), e = atan2(o.y + 1 - y, d); if (d > range || d < 3 || a > cone || e < low) continue; const s = d * 0.4 + a * 26 - (o === v.goal ? 8 : 0) - (o.mode === 'alien' ? 12 : 0); if (s < bs && clearLine(x, y, z, o.x, o.y + 1.2, o.z)) { bs = s; b = o; } } return b;
+    let b = null, bs = 1e9; for (const o of Fleet.list) { if (o === v || !isFoe(o) && !(o.mode === 'air' && v.mode === 'player')) continue; const dx = o.x - x, dz = o.z - z, d = hypot(dx, dz), a = abs(angDiff(th, atan2(dx, dz))) + (isFoe(o) ? 0 : 0.4), e = atan2(o.y + 1 - y, d); if (d > range || d < 3 || a > cone || e < low) continue; const s = d * 0.4 + a * 26 - (o === v.goal ? 8 : 0) - (o.mode === 'alien' ? 12 : 0); if (s < bs && clearLine(x, y, z, o.x, o.y + 1.2, o.z)) { bs = s; b = o; } } return b;
   },
   turn(v, x, y, z, dt, flat = 60) {
     if (v.aim === undefined) v.aim = v.th; const ox = v.x, oz = v.z, dx = x - ox, dz = z - oz, d = max(2, hypot(dx, dz)), want = atan2(dx, dz), e = angDiff(v.aim, want), k = 2.7 * dt; v.aim += clamp(e, -k, k); const T = d / flat; v.tilt = approach(v.tilt || 0, clamp(atan2(y - (v.y + 2) + 4 * T * T, d), -0.12, 1.1), 1.6 * dt); return abs(e) < 0.1;
@@ -6550,7 +6550,7 @@ const Army = {
     if (S === 7 && on && !Hunt.on) { this.ufoT -= dt; if (this.ufoT <= 0 && this.count('alien') < 2) { this.ufoT = this.count('alien') ? 22 : 9; this.visit(o); } } else if (S < 7) this.ufoT = 1.5;
     const c = o.car; if (c && c.tow && !Player.ride) { const s = abs(inp.steer) > 0.45 ? sign(inp.steer) : 0; if (s && s !== this.side) { this.side = s; if (++this.shake > 5) this.free(c); } } else { this.shake = 0; this.side = 0; } Snd.sky2(this.near(o));
   },
-  near(o) { let j = null, u = null; for (const v of Fleet.list) if (v !== Player.car && !v.wreck && (v.mode === 'army' || v.mode === 'alien' || v.mode === 'net' && v.sky)) { const d = hypot(v.x - o.x, v.z - o.z, v.y - o.y); if (v.spec.shape === 'jet') { if (!j || d < j[0]) j = [d, v]; } else if (v.spec.shape === 'saucer' && (!u || d < u[0])) u = [d, v]; } return [j, u]; },
+  near(o) { let j = null, u = null; for (const v of Fleet.list) if (v !== Player.car && !v.wreck && (v.mode === 'army' || v.mode === 'air' || v.mode === 'alien' || v.mode === 'net' && v.sky)) { const d = hypot(v.x - o.x, v.z - o.z, v.y - o.y); if (v.spec.shape === 'jet') { if (!j || d < j[0]) j = [d, v]; } else if (v.spec.shape === 'saucer' && (!u || d < u[0])) u = [d, v]; } return [j, u]; },
   free(c) { c.tow = null; this.shake = 0; for (const v of Fleet.list) if (v.mode === 'alien') { v.rest = 5; v.beam = v.holdT = 0; } Hud.pop('Shaken off!', '', true); Snd.chime(3); },
 
   guns(dt, o) {
@@ -6681,7 +6681,7 @@ const Hunt = {
   reset() { this.end(); this.cold = 0; Buyer.drop(); },
   took(v) { const S = v.spec, b = Base.owns(v); if (!S.fly || S.floats || S.boat || S.shape === 'saucer' || !(b ? Wanted.stars : Club.owns(v))) return; v.hot = 1; this.cold = b ? 3.4 : 2.4; if (!b) Wanted.raise(2); Hud.pop('Stolen!', 'The engine needs a moment', false, 2.2); },
   warm(dt) { this.cold -= dt; inp.gas = inp.up = 0; },
-  start(v, zone = 0) { Object.assign(this, { on: true, v, zone, t: 0, hide: 0, kills: 0, next: 5, off: 0, last: 0, aces: [], N: v.spec.arm ? 2 : 1 }); this.need = this.N > 1 ? 12 : 11; this.met = false; Hud.tip(zone ? 'The air force is coming' : 'Stolen! The air force is coming', 3.2); Snd.alarm(); },
+  start(v, zone = 0) { Object.assign(this, { on: true, v, zone, t: 0, hide: 0, kills: 0, next: 5, off: 0, last: 0, aces: [], N: v.spec.arm ? 2 : 1 }); this.need = this.N > 1 ? 12 : 11; this.met = false; Hud.tip(zone === 2 ? 'Turn hard and fly low to lose them' : zone ? 'The air force is coming' : 'Stolen! The air force is coming', 3.2); Snd.alarm(); },
   leave() { for (const a of this.aces) if (!a.gone && a.job) { a.job.ace = 0; a.job.hunt = false; a.job.n = 0; a.job.life = 0; } this.aces = []; },
   end() { if (!this.on) return; this.on = false; this.leave(); this.v = null; if (!Jobs.cur) Hud.job(null); },
   sees(a, o) { const dx = o.x - a.x, dz = o.z - a.z, D = hypot(dx, dz); return D < (o.y < 20 ? 75 : 150) && abs(angDiff(a.th, atan2(dx, dz))) < 0.95 && clearLine(a.x, a.y + 1, a.z, o.x, o.y + 1, o.z); },
@@ -10044,6 +10044,109 @@ Object.assign(LINES, {
   pal_crash: ['My donut!', 'Who gave you a licence?', 'Ow! I felt that one!', 'That was parked there!'], pal_air: ['We are flying! WHY?', 'Wheeee!', 'I left my stomach up there!'], pal_drift: ['My stomach! Again!', 'Sideways! I love it!'], pal_idle: ['Are we there yet?', 'I know a good taco place.', 'Nice and quiet. I do not like it.', 'Do you ever use the indicator?'], pal_rain: ['Careful, it is slippery!', 'I hate rain. My donut gets wet.'], pal_night: ['I should be in bed.', 'Nothing good happens at this hour.']
 });
 
+// ── Air traffic ──
+// Planes cross the city, land at the airport, roll to the end and take off again. Shoot one down, and the pilot jumps out with a parachute.
+const Flights = {
+  wait: 5, out: [],
+  reset() { this.out.length = 0; this.wait = 5; Patrol.reset(); },
+  strip() {
+    const A = plan.air; if (!A) return null; if (A.strip) return A.strip; const ax = A.x1 - A.x0 > A.z1 - A.z0, m = ax ? lerp(A.z0, A.z1, 0.68) : lerp(A.x0, A.x1, 0.68); return A.strip = { a0: (ax ? A.x0 : A.z0) + 16, a1: (ax ? A.x1 : A.z1) - 16, at: a => ax ? [a, m] : [m, a], along: v => ax ? v.x : v.z, off: v => (ax ? v.z : v.x) - m, th: d => ax ? d > 0 ? PI / 2 : -PI / 2 : d > 0 ? 0 : PI };
+  },
+  list() { return Fleet.list.filter(v => v.mode === 'air'); },
+  // is somebody standing on the runway?
+  busy(S, v, lo = -1e9, hi = 1e9) { for (const o of Fleet.list) { if (o === v || o.gone || o.sky || abs(S.off(o)) > 8) continue; const a = S.along(o); if (a > S.a0 - 18 && a < S.a1 + 18 && a > lo && a < hi) return o; } return null; },
+
+  add(id, x, y, z, th, sp, F) { const S = CARS[id], v = Fleet.add(id, x, z, th, S.paints[floor(Math.random() * S.paints.length)]); v.mode = 'air'; v.moved = true; v.driver = newLook(); v.y = y; v.sky = v.air = y > 2; v.gh = 0; v.gas = 1; v.vx = sin(th) * sp; v.vz = cos(th) * sp; v.speed = v.vf = sp; v.vy = 0; v.still(); v.fl = Object.assign({ st: 'fly', t: 0, hp: v.hp, way: [], h: 60, top: sp }, F); return v; },
+  // somebody new: he only crosses, he wants to land, or he takes off
+  spawn() {
+    const o = Army.me(), S = this.strip(), near = S && plan.air && hypot(plan.air.x - o.x, plan.air.z - o.z), r = Math.random(), id = r < 0.6 ? 'pigeon' : r < 0.82 ? 'pelican' : 'chopper', heli = id === 'chopper', sp = heli ? 27 : id === 'pelican' ? 34 : 31;
+    if (S && !heli && near < 620 && !this.list().some(v => v.fl.S)) {
+      const d = Math.random() < 0.5 ? 1 : -1, th = S.th(d), at = a => S.at(a), a = d > 0 ? S.a0 : S.a1; if (Math.random() < 0.6 || near < 130) { const [x, z] = at(a - d * 430); if (hypot(x - o.x, z - o.z) > 170) return this.add(id, x, 58, z, th, sp, { st: 'down', S, d, h: 58 }); } const [x, z] = at(a); if ((near > 150 || !Life.seen(x, z)) && !this.busy(S, null)) return this.add(id, x, CURB, z, th, 0, { st: 'go', S, d, top: sp });
+    }
+    const a = Math.random() * TAU, R = 300, b = (Math.random() - 0.5) * 170, x = o.x - sin(a) * R + cos(a) * b, z = o.z - cos(a) * R - sin(a) * b; return this.add(id, x, 62, z, a, sp, { h: (heli ? 40 : 50) + Math.random() * 28, way: [[x + sin(a) * 1000, z + cos(a) * 1000]] });
+  },
+
+  step(dt) {
+    Patrol.step(dt); this.jumpers(dt); if (Inside.on || Party.on && Party.g !== 'sky') return; if ((this.wait -= dt) > 0) return; const o = Army.me(), n = this.list().filter(v => !v.fl.cop).length, want = (o.sky ? 4 : 2) * (Life.hour > 6 && Life.hour < 22 ? 1 : 0.5); this.wait = 4 + Math.random() * 6; if (n < want && Town.first() && Fleet.list.length < 125) this.spawn();
+  },
+  drive(v, dt) {
+    const F = v.fl; if (!F || v.hp <= 0) { this.fall(v, dt); return; } if (F.cop) { Patrol.fly(v, dt); return; } F.t += dt; const o = Army.me(), D = hypot(o.x - v.x, o.z - v.z), S = F.S, fix = v.spec.wing;
+    if (v.hp < F.hp - 1) { if (F.st !== 'go' && F.st !== 'roll') { F.st = 'fly'; F.S = null; } F.hp = v.hp; F.fear = 9; if (D < 90) Bubbles.say(driverOf(v), pickLine('pilotHit'), 2.6); }
+    if (F.st === 'roll' || F.st === 'hold' || F.st === 'go') { this.ground(v, F, S, dt); return; }
+    let want = v.th, ty = F.h, sp = F.top, rate = 0.55;
+    if (F.st === 'down') {
+      const a = S.along(v), left = (F.d > 0 ? S.a0 - a : a - S.a1), e = S.off(v), th = S.th(F.d), s = sin(th), c = cos(th), side = abs(s) > 0.5 ? -sign(s) : sign(c); want = th + clamp(e * 0.05, -0.5, 0.5) * -side; ty = CURB + clamp((left + 24) * 0.13, 0, 58); sp = left < 120 ? max(21, F.top * 0.72) : F.top; rate = 0.9;
+      if (left < 4 && v.y < CURB + 0.7) { F.st = 'roll'; v.sky = v.air = false; v.y = CURB; v.vy = 0; Snd.land(3); FX.burst(v.x, CURB, v.z, 10, { c: [0xd8d2c6, 0xbdb6aa], s: 0.4, s1: 1.2, g: 0, up: 1, v: 3, life: 0.7, floor: CURB }); return; }
+      if (left < 130 && left > 14 && this.busy(S, v)) { F.st = 'fly'; F.S = null; F.h = 62; F.way = [[v.x + sin(th) * 900, v.z + cos(th) * 900]]; if (D < 130) Bubbles.say(driverOf(v), pickLine('pilotGo'), 2.8); return; }
+      if (left < -130) { F.st = 'fly'; F.S = null; F.way = [[v.x + sin(v.th) * 900, v.z + cos(v.th) * 900]]; }
+    } else {
+      const w = F.way[0]; if (w) { want = atan2(w[0] - v.x, w[1] - v.z); if (hypot(w[0] - v.x, w[1] - v.z) < 60) F.way.shift(); } else if (D > 330) { Fleet.remove(v); return; } if (D > 640) { Fleet.remove(v); return; }
+      if (F.fear > 0) { F.fear -= dt; want += sin(F.t * 2.1) * 1.1; sp *= 1.3; ty -= 12; rate = 1.2; }
+      if (o.sky && D < 48 && abs(o.y - v.y) < 14) { const dx = o.x - v.x, dz = o.z - v.z, q = dx * cos(v.th) - dz * sin(v.th); want = v.th - sign(q || 1) * 0.9; ty += o.y > v.y ? -9 : 9; rate = 1.2; if (!F.said && D < 40) { F.said = 1; Bubbles.say(driverOf(v), pickLine('pilot'), 2.6); } }
+      v.topT = (v.topT || 0) - dt; if (v.topT <= 0) { v.topT = 0.2; v.roof = max(Heli.top(v.x, v.z, 9), Heli.top(v.x + v.vx * 1.2, v.z + v.vz * 1.2, 9)); } ty = max(ty, v.roof + 9);
+    }
+    Army.steer(v, want, sp, ty, dt, rate, fix ? 0.03 : 0.014); if (!fix) v.pitch = damp(v.pitch, 0.12, 3, dt); v.smoke_ = v.hp < v.spec.hp * 0.5; if (v.smoke_) Army.smoke(v, 1);
+  },
+  // on the runway
+  ground(v, F, S, dt) {
+    const a = S.along(v), th = S.th(F.d), end = F.d > 0 ? S.a1 - a : a - S.a0; v.y = CURB; v.vy = 0; v.sky = v.air = false; v.pitch = damp(v.pitch, 0, 5, dt); v.roll = damp(v.roll, 0, 6, dt); v.gh = v.gy = CURB; v.gas = F.st === 'go' ? 1 : 0.2;
+    if (F.st === 'roll') { const jam = this.busy(S, v, F.d > 0 ? a + 3 : a - 42, F.d > 0 ? a + 42 : a - 3), want = end < 24 || jam ? 0 : max(9, sqrt(max(0, end - 20) * 9)); if (jam) v.speed = max(0, v.speed - 14 * dt); v.speed = approach(v.speed, want, (v.speed > want ? 8 : 3) * dt); v.braking = v.speed > want + 1; if (v.speed < 0.3 && end < 40) { F.st = 'hold'; F.wait = 4 + Math.random() * 7; } }
+    else if (F.st === 'hold') { v.speed = 0; v.braking = true; F.wait -= dt; if (F.wait <= 0 && !this.busy(S, v)) { const e = angDiff(v.th, S.th(-F.d)); v.th += clamp(e, -0.8 * dt, 0.8 * dt); v.speed = 1.5; if (abs(e) < 0.03) { F.d = -F.d; v.th = S.th(F.d); F.st = 'go'; } } }
+    else { v.braking = false; v.speed = min(v.speed + 8.5 * dt, 40); if (v.speed > 27) { F.st = 'fly'; F.S = null; F.h = 52 + Math.random() * 22; F.way = [[v.x + sin(th) * 900, v.z + cos(th) * 900]]; v.y = CURB + 0.3; v.vy = 3; } for (const o of Fleet.near) if (o !== v && !o.sky && abs(o.x - v.x) + abs(o.z - v.z) < 60) { const dx = o.x - v.x, dz = o.z - v.z; if (dx * sin(v.th) + dz * cos(v.th) > 0 && abs(dx * cos(v.th) - dz * sin(v.th)) < 6 && v.speed < 14) v.speed = max(0, v.speed - 22 * dt); } }
+    if (F.st !== 'hold') v.th += clamp(angDiff(v.th, th), -dt, dt); v.vf = v.speed; v.vx = sin(v.th) * v.speed; v.vz = cos(v.th) * v.speed; v.x += v.vx * dt; v.z += v.vz * dt; v.rot += v.speed / v.spec.wheel * dt; v.still(); if (hypot(v.x - Player.px(), v.z - Player.pz()) > 720) Fleet.remove(v);
+  },
+  fall(v, dt) {
+    if (!v.down) { v.down = 1; v.vy = max(v.vy || 0, 2); Snd.crash(20, v.x, v.z); if (v.driver && v.y > 9) { const p = new Person(v.x, v.z, v.th, v.driver); p.y = v.y + 1; p.pose = 'flail'; p.scale = 1; this.out.push({ p, vx: v.vx * 0.5, vy: 7, vz: v.vz * 0.5, t: 0, cop: !!(v.fl && v.fl.cop) }); } v.driver = null; }
+    v.down += dt; v.vy -= 13 * dt; const f = exp(-0.3 * dt); v.vx *= f; v.vz *= f; v.x += v.vx * dt; v.y += v.vy * dt; v.z += v.vz * dt; v.th += (1 + v.down * 1.4) * dt; v.roll += 1.6 * dt; v.pitch = damp(v.pitch, 0.7, 1.4, dt); v.air = v.sky = true; v.still(); Army.smoke(v, 1); FX.add(v.x, v.y + 1.4, v.z, (Math.random() - 0.5) * 3, 2, (Math.random() - 0.5) * 3, 0.4, 0.8, 0.2, 0, 0xff8a2e, 1, -9); const g = Heli.top(v.x, v.z, 0); if (v.y > g + 0.3) return;
+    blast(v.x, g + 0.6, v.z, 7, 0.9, v); for (let k = 0; k < 14; k++) Debris.add(v.x, g + 1, v.z, 0.2 + Math.random() * 1.2, 0.08, 0.3 + Math.random() * 1.3, Math.random() * 6, k % 3 ? v.paint : 0x2b2d34, (Math.random() - 0.5) * 16, 5 + Math.random() * 8, (Math.random() - 0.5) * 16, 9); Fleet.remove(v);
+  },
+  // pilots under a parachute. On the ground they are not happy
+  jumpers(dt) {
+    for (let i = this.out.length - 1; i >= 0; i--) {
+      const q = this.out[i], p = q.p; q.t += dt; p.t += dt; if (q.t < 0.9) q.vy -= 16 * dt; else { q.k = min(1, (q.k || 0) + dt * 2); q.vy = damp(q.vy, -4.2, 3, dt); q.vx = damp(q.vx, (Wind.x || 0) * 0.6, 1.2, dt); q.vz = damp(q.vz, (Wind.z || 0) * 0.6, 1.2, dt); p.pose = 'chute'; p.th += 0.25 * dt; } p.x += q.vx * dt; p.y += q.vy * dt; p.z += q.vz * dt; const g = Player.floor(p.x, p.z, p.y, 0.5);
+      if (p.y > max(g, SEA_Y) + 0.05 && q.t < 60) continue; this.out.splice(i, 1); if (g < SEA_Y - 0.1) { Snd.plop(); FX.burst(p.x, SEA_Y, p.z, 12, { c: [0xffffff, 0xd6f6fa], v: 3, up: 5, s: 0.2, life: 0.7, floor: SEA_Y - 0.2 }); continue; } const n = People.add(new Person(p.x, p.z, p.th, p.look)); n.y = g; n.set('angry', 6); n.talk(pickLine(q.cop ? 'copDown' : 'pilotDown'), 3.2);
+    }
+  },
+  draw() {
+    for (const q of this.out) { const p = q.p; if (hypot(p.x - Cam.x, p.z - Cam.z) > 260) continue; Crowd.person(p, hypot(p.x - camera.position.x, p.z - camera.position.z, p.y - camera.position.y) < 30); if (q.k) Air.canopy(p.x, p.y, p.z, p.th, q.k, q.cop ? 0x2f6bff : 0xff5f3d); }
+    const t = U.uTime.value, n = U.uNight.value; for (const v of Fleet.list) if (v.mode === 'air' && v.hp > 0) { const w = v.spec.wing ? v.spec.wing.tip : 1, k = 0.35 + n * 0.9; for (const s of [1, -1]) { const p = v.spot(s * w, 1.2, v.spec.wing ? v.spec.wing.z : -2); Glow.add(p[0], p[1], p[2], 1.1, s > 0 ? k : 0, s > 0 ? 0 : k, 0); } if (t % 1.3 < 0.09) { const p = v.spot(0, 2, -2); Glow.add(p[0], p[1], p[2], 2.6, k, k, k); } }
+  }
+};
+Object.assign(LINES, { pilot: ['Watch where you fly!', 'This lane is taken!', 'Do you have a licence for that?', 'I have PASSENGERS!'], pilotGo: ['Somebody is on my runway!', 'Runway blocked. Once more around!'], pilotHit: ['MAYDAY! MAYDAY!', 'He shoots at me! WHY?', 'This was not in the brochure!'], pilotDown: ['My plane! MY PLANE!', 'You owe me a plane!', 'I want to speak to the sky police!'], copDown: ['That was a NEW jet!', 'My mother will hear about this!', 'Okay. You can really fly.'] });
+
+// ── The air patrol ──
+// Shoot at somebody from the sky, and two jets come. They fly next to you and tell you to land. Listen to them and pay, or fight.
+const Patrol = {
+  st: 0, t: 0, bad: 0, left: 0, cool: 0, w: [], J: { k: 'law', text: '', sub: '', clock: null, bar: null }, shown: false,
+  reset() { this.leave(); this.st = this.bad = this.cool = 0; },
+  me() { const P = Player; return P.mode === 'car' && !P.ride && P.car && P.car.spec.fly ? P.car : null; },
+  // a blast of mine: who was there, and had nothing to do with it?
+  hit(x, y, z, R) { const c = this.me(); if (!c || !c.sky || Hunt.on || Party.on) return; let n = 0; for (const p of People.list) if (!p.cop && !p.dummy && !p.gone && p.state !== 'net' && hypot(p.x - x, p.z - z, p.y + 1 - y) < R + 1) n++; for (const v of Fleet.near) if (v !== c && (v.mode === 'lane' || v.mode === 'loose' && v.driver || v.mode === 'air') && hypot(v.x - x, v.z - z, v.y + 1 - y) < R + 3) n += v.mode === 'air' ? 3 : 1; if (n) this.crime(c, n); },
+  crime(c, n) { this.bad += n; if (this.st === 0) { if (this.bad > 1 && this.cool <= 0) this.start(c); } else if (this.t > 5) this.fight(c, 'You kept shooting'); },
+  start(c) {
+    this.st = 1; this.t = 0; this.left = 38; const a = c.th + PI, s = sin(a), k = cos(a), sp = 70; for (const u of [1, -1]) { const v = Flights.add('goose', c.x + s * 230 + k * u * 24, clamp(c.y + 14, 40, 100), c.z + k * 230 - s * u * 24, c.th, sp, { cop: u }); v.paint = 0xf1f4f6; v.driver = copLook(newLook()); v.siren = true; v.hp = 170; this.w.push(v); } Snd.radio(); Hud.pop('Air patrol!', 'Stop shooting and land', true, 2.2); Snd.alarm();
+  },
+  leave() { for (const v of this.w) if (!v.gone && v.fl) { v.siren = false; v.fl = { st: 'fly', t: 0, hp: v.hp, h: 95, top: 62, way: [[v.x + sin(v.th + 0.7) * 700, v.z + cos(v.th + 0.7) * 700]], cop: 0 }; } this.w = []; if (this.shown) { this.shown = false; if (!Jobs.cur) Hud.job(null); } },
+  step(dt) {
+    this.cool = max(0, this.cool - dt); if (!this.st) { this.bad = max(0, this.bad - dt * 0.05); return; } this.t += dt; const P = Player, c = this.me(), near = this.w.some(v => !v.gone && hypot(v.x - P.px(), v.z - P.pz()) < 70); this.w = this.w.filter(v => !v.gone && v.hp > 0);
+    if (P.ko || Inside.on || Party.on || !this.w.length) { this.leave(); this.st = 0; this.cool = 20; this.bad = 0; return; }
+    if (near && this.st === 1) { this.st = 2; Hud.tip('They fly next to you. Land and stop', 2.8); if (c) Bubbles.say(driverOf(this.w[0]), pickLine('patrol'), 3); } if (this.st === 2) this.left -= dt;
+    const down = c ? !c.sky && c.speed < 5 : P.mode === 'foot' ? !P.air && !P.chute : P.car && P.car.speed < 5; if (down && this.t > 3) { this.fine(); return; } if (this.left <= 0) { if (c && c.sky) this.fight(c, 'You did not land'); else this.fine(); return; }
+    if (!Jobs.cur) { const J = this.J; J.text = 'Air patrol'; J.sub = this.st === 1 ? 'They are on their way' : 'Land and stop'; J.clock = this.st === 2 ? this.left : null; J.bar = this.st === 2 ? this.left / 38 : null; J.hotbar = this.left < 12; this.shown = true; Hud.job(J); }
+  },
+  fine() { const n = min(Player.money, clamp(150 * this.bad, 300, 2500)); this.leave(); this.st = 0; this.cool = 45; this.bad = 0; Rich.on ? 0 : Player.earn(-n); Wanted.clear(true); Hud.pop('Fine: ' + cash$(n), 'Good landing. Fly nicely', false, 2.2); Snd.cash(); Player.save(); },
+  fight(c, why) {
+    const L = this.w; this.w = []; this.leave(); this.st = 0; this.bad = 0; this.cool = 60; Hunt.start(c, 2); for (const v of L) { v.mode = 'army'; v.fl = null; v.siren = true; v.job = { hunt: true, ace: 1, slow: c.spec.mass > 5 ? 0.6 : 0.95, n: 99, life: 1e9, t: 2.4, a: v.th }; Hunt.aces.push(v); } Hunt.N = max(Hunt.N, L.length); Hunt.last = 1; Hunt.next = 4; Hud.pop('They open fire!', why, true, 2.2);
+  },
+  // wing to wing with you
+  fly(v, dt) {
+    const o = Army.me(), F = v.fl, fast = hypot(o.vx, o.vz), h = o.sky && fast > 8 ? atan2(o.vx, o.vz) : o.car ? o.car.th : v.th, s = sin(h), c = cos(h); let want, sp, ty, rate = 1.5; if (o.sky && fast > 14) { const tx = o.x + c * F.cop * 15 - s * 4, tz = o.z - s * F.cop * 15 - c * 4, dx = tx - v.x, dz = tz - v.z, D = hypot(dx, dz), e = dx * s + dz * c, q = dx * c - dz * s; want = D > 90 ? atan2(dx, dz) : h + clamp(q * 0.035, -0.7, 0.7); sp = clamp(fast + clamp(e * 0.8, -16, 42), 24, 95); ty = o.y + 1.5; }
+    else { const dx = o.x - v.x, dz = o.z - v.z, D = hypot(dx, dz); want = atan2(dx, dz) + PI / 2 * F.cop * clamp(1.7 - D / 110, -0.2, 1.2); sp = 44; ty = max(46, o.y + 24); }
+    v.topT = (v.topT || 0) - dt; if (v.topT <= 0) { v.topT = 0.15; v.roof = max(Heli.top(v.x, v.z, 9), Heli.top(v.x + v.vx * 0.8, v.z + v.vz * 0.8, 9)); } Army.steer(v, want, sp, max(ty, v.roof + 6), dt, rate, 0.016);
+  }
+};
+Object.assign(LINES, { patrol: ['Air patrol. Land your plane. Now.', 'You in the plane! Down! Please!', 'Stop shooting and land. Last warning!'] });
+
 const Voices = {
   L: null, G: null, bin: null, at: 0, tries: 0, busy: false, cat: null, done: new Map(), live: [], heard: new Map(),
   ALSO: { fanCar: 'fan', fanSee: 'fan', fanAsk: 'fan' }, ROLE: { harry: 1, adam: 1, earl: 1 },
@@ -10209,6 +10312,7 @@ const Hud = {
     for (const [X, Y, r, col] of Crew.dots()) dot(at(X, Y, true), r, col || '#4fe08a', '#10302f'); if (Jobs.cur) { if (!Jobs.cur.prey) for (const v of Jobs.cur.cars) if (v.race && !v.race.done) { const p = at(v.x, v.z, true); dot(p, 8, '#ff4fa3', '#10302f'); } } else { let b = null, bd = 1e9; for (const s of Jobs.list) { const d = hypot(s.x - x, s.z - y); if (d < bd) { bd = d; b = s; } } for (const s of Jobs.list) { const p = at(s.x, s.z, s === b); if (p) this.jobMark(g, p, s.k, 12); } }
     if (!Jobs.cur) for (const [X, Y, col, edge] of [...Party.dots(), ...Town.dots(), ...Service.dots(), ...Law.dots()]) { const p = at(X, Y, edge); if (p) dot(p, 9, col, '#fffaf0'); }
     if (this.last && foot && !this.last.gone) { const p = at(this.last.x, this.last.z, true); if (p) dot(p, 7, '#ffc23d', '#10302f'); }
+    for (const v of Fleet.list) if (v.mode === 'air') { const q = v.fl && v.fl.cop, p = at(v.x, v.z, !!q); if (p) dot(p, q ? 9 : 6, q ? floor(U.uTime.value * 5) % 2 ? '#ff3b30' : '#2f6bff' : '#fffaf0', '#10302f'); }
     const blink = floor(U.uTime.value * 5) % 2; for (const v of Fleet.list) if (v.spec.heli && v.siren) { const p = at(v.x, v.z, true), r = U.uTime.value * 9; dot(p, 10, blink ? '#ff3b30' : '#2f6bff', '#fffaf0'); g.lineWidth = 3; g.strokeStyle = '#fffaf0'; g.beginPath(); for (const e of [0, PI / 2]) { g.moveTo(p[0] - cos(r + e) * 15, p[1] - sin(r + e) * 15); g.lineTo(p[0] + cos(r + e) * 15, p[1] + sin(r + e) * 15); } g.stroke(); }
     if (Wanted.stars) { for (const v of Fleet.list) if (v.mode === 'cop') { const p = at(v.x, v.z, true), A = v.spec.tracks || v.spec.extra === 'army'; dot(p, v.spec.tracks ? 11 : 9, A ? blink ? '#8fbf4a' : '#4c5a31' : blink ? '#ff3b30' : '#2f6bff', '#fffaf0'); } else if ((v.mode === 'army' || v.mode === 'alien') && v.hp > 0) { const p = at(v.x, v.z, true); if (v.mode === 'alien') { dot(p, 11, blink ? '#59ffd0' : '#ff7af0', '#10302f'); dot(p, 4, '#10302f'); } else { g.save(); g.translate(p[0], p[1]); g.rotate(-(v.th - a)); g.fillStyle = blink ? '#ff3b30' : '#4c5a31'; g.strokeStyle = '#fffaf0'; g.lineWidth = 4; g.beginPath(); g.moveTo(0, -17); g.lineTo(14, 11); g.lineTo(0, 5); g.lineTo(-14, 11); g.closePath(); g.stroke(); g.fill(); g.restore(); } } for (const q of People.list) if (q.cop) { const p = at(q.x, q.z); if (p) dot(p, 6, '#2f6bff', '#fffaf0'); } }
     for (const m of Net.mates.values()) if (m.here && m.px !== undefined) { const p = at(m.px, m.pz, true), t = m.mode === 'c' || m.mode === 'f' ? m.th : null; g.save(); g.translate(p[0], p[1]); if (t === null) dot([0, 0], 9, hex6(TEAM[m.col]), '#10302f'); else { g.rotate(-(t - a)); g.fillStyle = hex6(TEAM[m.col]); g.strokeStyle = '#10302f'; g.lineWidth = 4; g.lineJoin = 'round'; g.beginPath(); g.moveTo(0, -15); g.lineTo(10, 11); g.lineTo(0, 5); g.lineTo(-10, 11); g.closePath(); g.stroke(); g.fill(); } g.restore(); }
@@ -10473,7 +10577,7 @@ const Quality = {
 };
 
 function newCity(seed) {
-  Buddy.drop();
+  Buddy.drop(); Flights.reset();
   if (Player.car && Player.mode === 'car' && !Player.ride) Home.rescue(Player.car); else if (Player.last && Player.last.mode !== 'net') Home.rescue(Player.last); Mechanic.work = null; Mechanic.deeds.clear();
   if (Inside.on) Inside.leave(true); clearCity(); Debris.clear(); Loose.wheels.length = 0; Marks.clear(); jets.length = rockets.length = flashes.length = Cash.list.length = 0; Heli.reset(); Arms.reset(); Army.reset(); Base.reset(); Party.reset(); Jail.reset(); Strips.list.length = 0; Fleet.clear(); People.clear(); Bubbles.clear(); Wanted.clear(true); Game.reset(); Heist.reset(); Bag.lose(); Use.reset();
   plan = makePlan(seed === undefined ? (Math.random() * 4294967296) >>> 0 : seed); plan.broken = new Set(); plan.gone = new Set(); plan.robbed = new Set(); plan.mine = Net.on ? Net.col : 0;
@@ -10642,15 +10746,15 @@ function tick(dt, draw = true) {
       if (car.blocked > 0.7 && stuckTip <= 0) { stuckTip = 7; Hud.tip(!Input.touchMode ? 'Hold S to back up' : Input.now === 'wheel' ? 'Hold Brake to back up' : 'Hold both sides to back up', 2.6, 'car'); } stuckTip -= dt;
     } else P.walk(dt, inp);
     Game.step(dt); Act.update(dt); Jobs.step(dt); Mechanic.step(dt); Use.step(dt); if (Inside.on) { const W = Outlook.on && Inside.door; Inside.update(dt); if (W) Fleet.update(dt, W.x, W.z); if (Inside.on) People.update(dt, W ? W.x : P.x, W ? W.z : P.z, false); } else { const fx = P.mode === 'car' ? Cam.x : P.x, fz = P.mode === 'car' ? Cam.z : P.z; Fleet.update(dt, fx, fz); if (P.ride) P.rideStep(); People.update(dt, fx, fz, P.mode === 'car'); }
-    Buddy.step(dt); Gunner.step(dt); Crew.step(dt); Cabin.step(dt); Police.update(dt); Boats.step(dt); Heli.step(dt); Army.step(dt); Base.step(dt); Club.step(dt); Hunt.step(dt); Party.step(dt); Strips.step(dt); Kit.step(dt); Critters.step(dt); Scenes.step(dt); Horn.step(dt); Town.step(dt); Service.step(dt); Real.step(dt); Fires.step(dt); Fame.step(dt); Show.step(dt); Kit.mine(dt); if (!Inside.on) Pit.step(dt); Cash.step(dt); P.shotsStep(dt); Arms.step(dt); Wreck.step(dt); Net.update(dt);
+    Flights.step(dt); Buddy.step(dt); Gunner.step(dt); Crew.step(dt); Cabin.step(dt); Police.update(dt); Boats.step(dt); Heli.step(dt); Army.step(dt); Base.step(dt); Club.step(dt); Hunt.step(dt); Party.step(dt); Strips.step(dt); Kit.step(dt); Critters.step(dt); Scenes.step(dt); Horn.step(dt); Town.step(dt); Service.step(dt); Real.step(dt); Fires.step(dt); Fame.step(dt); Show.step(dt); Kit.mine(dt); if (!Inside.on) Pit.step(dt); Cash.step(dt); P.shotsStep(dt); Arms.step(dt); Wreck.step(dt); Net.update(dt);
   } else if (P.car) { P.car.step(idle, DT); P.car.ev.length = 0; P.car.blend(1); if (state === 'title') { Fleet.update(dt, P.car.x, P.car.z); People.update(dt, P.car.x, P.car.z, true); Cabin.step(dt); Front.step(dt); Kit.step(dt); Critters.step(dt); Scenes.step(dt); Show.step(dt); } }
-  if (!Inside.on) for (const v of Fleet.near) if (v !== P.car && (v.mode === 'cop' || v.mode === 'loose' || v.mode === 'net' || v.mode === 'race' || v.mode === 'sail' || v.mode === 'army' || v.mode === 'alien') && (v.speed > (v.spec.boat ? 1.5 : 4) || v.sky) && abs(v.x - Cam.x) < 70 && abs(v.z - Cam.z) < 70) trailFx(v, dt, false);
+  if (!Inside.on) for (const v of Fleet.near) if (v !== P.car && (v.mode === 'cop' || v.mode === 'loose' || v.mode === 'net' || v.mode === 'race' || v.mode === 'sail' || v.mode === 'army' || v.mode === 'air' && v.sky || v.mode === 'alien') && (v.speed > (v.spec.boat ? 1.5 : 4) || v.sky) && abs(v.x - Cam.x) < 70 && abs(v.z - Cam.z) < 70) trailFx(v, dt, false);
   Cam.update(dt); Wreck.shoot(dt); if (state === 'title') Front.tags(); Snd.engine(P.mode === 'car' ? P.car : null, dt); Radio.step(dt); Music.step(dt); Debris.step(dt); Loose.step(dt); stepJets(dt, Cam.x, Cam.z);
   const view = Outlook.on; if (!Inside.on) { world(dt); stream(Cam.x, Cam.z, on ? 3.2 : 8); } else if (view) { Outlook.range(); world(dt); stream(Inside.door.x, Inside.door.z, 3); } else if (Inside.kind === 'cops') stream(Inside.door.x, Inside.door.z, 2.5); if (on) Jail.tick(dt);
   const fw = lerp(lerp(8, 15, Cam.port), Inside.on ? 0 : 12, Cam.mix), ya = P.mode === 'foot' ? Cam.fyaw : Cam.yaw; Weather.step(dt); if (view) Sky.time(dt); else { Sky.update(dt, Cam.x + sin(ya) * fw, Cam.z + cos(ya) * fw); carLights(); }
   if (on) { Hud.update(dt); Tidy.step(dt); Route.step(dt); Bubbles.update(dt); if (Net.on) Net.tags(); }
   if (!draw) { Fleet.nb = 0; return; }
-  nearMode(Cam.mix > 0.25); if (Inside.on) Inside.peek(); if (on) { if (view) ROOMS.tower.draw(); markers(); Jobs.draw(); Party.draw(); Club.draw(); Mechanic.draw(); Use.draw(); Arms.draw(); } People.draw(Cam.x, Cam.z, Cam.mix > 0.5); Net.draw(); P.draw(); Front.draw(); Cabin.begin(); Home.draw(); if (view) { Outlook.go(); People.draw(Cam.x, Cam.z, true); } Fleet.draw(Cam.x, Cam.z, view ? 175 : Inside.on ? Inside.kind === 'mine' ? 40 : -1 : lerp(110, 160, Cam.mix)); Cabin.draw(); Gunner.draw(); if (on) Crew.draw(); Critters.draw(Cam.x, Cam.z); Scenes.draw(); Kit.draw(); Town.draw(); Service.draw(); Real.draw(); Fame.draw(); Props.draw(); Heli.draw(); Strips.draw(); Crowd.flush(); Fleet.drawBlobs();
+  nearMode(Cam.mix > 0.25); if (Inside.on) Inside.peek(); if (on) { if (view) ROOMS.tower.draw(); markers(); Jobs.draw(); Party.draw(); Club.draw(); Mechanic.draw(); Use.draw(); Arms.draw(); } People.draw(Cam.x, Cam.z, Cam.mix > 0.5); Net.draw(); P.draw(); Front.draw(); Cabin.begin(); Home.draw(); if (view) { Outlook.go(); People.draw(Cam.x, Cam.z, true); } Fleet.draw(Cam.x, Cam.z, view ? 175 : Inside.on ? Inside.kind === 'mine' ? 40 : -1 : lerp(110, 160, Cam.mix)); Cabin.draw(); Gunner.draw(); if (on) { Crew.draw(); Flights.draw(); } Critters.draw(Cam.x, Cam.z); Scenes.draw(); Kit.draw(); Town.draw(); Service.draw(); Real.draw(); Fame.draw(); Props.draw(); Heli.draw(); Strips.draw(); Crowd.flush(); Fleet.drawBlobs();
   if (view) { FX.flush(); Spark.flush(); Marks.flush(); Outlook.frame(dt); return; }
   flushPools(); FX.flush(); Spark.flush(); Marks.flush(); Lights.render(renderer, Cam.x, Cam.z); Gi.step(dt, Cam.x, Cam.z);
   Sky.water.position.x = round(camera.position.x / 6) * 6; Sky.water.position.z = round(camera.position.z / 6) * 6;
